@@ -1,0 +1,318 @@
+.canvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 158px;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(ellipse 70% 90% at 90% 0%, rgba(217, 245, 138, 0.09), transparent 70%),
+    var(--color-panel-inset);
+  overflow: hidden;
+}
+
+.canvasNote {
+  color: var(--color-text-faint);
+  font-size: 0.625rem;
+  letter-spacing: 0.02em;
+}
+
+/* 01 — task model */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.modelRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.42rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.modelRow[data-level='task'] {
+  border-color: rgba(217, 245, 138, 0.32);
+  background: rgba(217, 245, 138, 0.07);
+}
+
+.modelRow[data-level='attempt'] {
+  margin-inline: 0.9rem 0;
+  opacity: 0.82;
+}
+
+.modelKey {
+  min-width: 4.4rem;
+  color: var(--color-acid);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.12em;
+}
+
+.modelValue {
+  color: var(--color-text-secondary);
+  font-size: 0.6875rem;
+}
+
+/* 02 — handoff */
+.handoffRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.agentChip {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.agentChip[data-accent='true'] {
+  border-color: rgba(217, 245, 138, 0.4);
+  background: rgba(217, 245, 138, 0.08);
+  color: var(--color-acid);
+}
+
+.flowArrow {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  max-width: 26px;
+  background: linear-gradient(90deg, transparent, rgba(168, 215, 94, 0.6));
+}
+
+.flowArrow i {
+  position: absolute;
+  right: -1px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-right: 1px solid rgba(168, 215, 94, 0.75);
+  border-top: 1px solid rgba(168, 215, 94, 0.75);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.package {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid rgba(217, 245, 138, 0.28);
+  border-radius: 9px;
+  background: rgba(217, 245, 138, 0.06);
+  min-width: 6.6rem;
+}
+
+.packageHead {
+  color: var(--color-acid);
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.1em;
+}
+
+.packageLine {
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(194, 203, 192, 0.3);
+}
+
+.packageLine[data-short='true'] {
+  width: 78%;
+}
+
+.packageLine[data-short='shorter'] {
+  width: 54%;
+}
+
+/* 03 — recovery */
+.timeline {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.2rem;
+  padding-top: 0.35rem;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: calc(0.35rem + 4px);
+  left: 4px;
+  right: 4px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(159, 224, 172, 0.5),
+    rgba(216, 90, 81, 0.5) 28%,
+    rgba(217, 182, 110, 0.45) 55%,
+    rgba(217, 245, 138, 0.5)
+  );
+}
+
+.timelineItem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.timelineDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-strong);
+}
+
+.timelineItem[data-state='done'] .timelineDot {
+  border-color: rgba(159, 224, 172, 0.8);
+  background: rgba(159, 224, 172, 0.35);
+}
+
+.timelineItem[data-state='failed'] .timelineDot {
+  border-color: rgba(216, 90, 81, 0.85);
+  background: rgba(216, 90, 81, 0.45);
+}
+
+.timelineItem[data-state='checkpoint'] .timelineDot {
+  border-color: rgba(217, 182, 110, 0.8);
+  background: rgba(217, 182, 110, 0.4);
+}
+
+.timelineItem[data-state='retry'] .timelineDot {
+  border-color: rgba(217, 245, 138, 0.75);
+  background: rgba(217, 245, 138, 0.4);
+}
+
+.timelineLabel {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* 04 — evidence */
+.evidenceList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.evidenceList li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.36rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.evidenceList li:last-child {
+  border-style: dashed;
+  border-color: rgba(197, 218, 197, 0.22);
+  background: transparent;
+}
+
+.evidenceMark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid var(--color-border-strong);
+  position: relative;
+}
+
+.evidenceMark[data-mark='claim'] {
+  border-color: rgba(194, 203, 192, 0.45);
+}
+
+.evidenceMark[data-mark='claim']::after {
+  content: '';
+  position: absolute;
+  inset: 4px 3px;
+  border-top: 1px solid rgba(194, 203, 192, 0.7);
+}
+
+.evidenceMark[data-mark='pass'] {
+  border-color: rgba(159, 224, 172, 0.6);
+  background: rgba(159, 224, 172, 0.12);
+}
+
+.evidenceMark[data-mark='pass']::after,
+.evidenceMark[data-mark='check']::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3.5px;
+  width: 6px;
+  height: 3.5px;
+  border-left: 1px solid var(--color-ok);
+  border-bottom: 1px solid var(--color-ok);
+  transform: rotate(-45deg);
+}
+
+.evidenceMark[data-mark='check'] {
+  border-color: rgba(217, 182, 110, 0.55);
+  background: rgba(217, 182, 110, 0.1);
+}
+
+.evidenceMark[data-mark='check']::after {
+  border-color: var(--color-brand-gold);
+}
+
+.evidenceMark[data-mark='pending']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 5px;
+  width: 2px;
+  height: 5px;
+  background: rgba(135, 148, 138, 0.8);
+  transform: translateX(-50%);
+}
+
+.evidenceKey {
+  flex: 1;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+}
+
+.evidenceState {
+  color: var(--color-text-faint);
+  font-size: 0.5625rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .canvas {
+    min-height: 140px;
+    padding: 0.85rem;
+  }
+
+  .modelKey {
+    min-width: 3.9rem;
+  }
+
+  .timelineLabel {
+    font-size: 0.4375rem;
+  }
+}

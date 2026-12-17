@@ -1,0 +1,128 @@
+/**
+ * Crane website design tokens.
+ *
+ * Values are derived from the approved V2.1 website baseline and the V3.1
+ * product UI (docs/design/website-implementation-spec.md,
+ * Crane docs/task-013/TASK_013_DESIGN_TOKENS.md).
+ * Components must consume these variables — no hard-coded colours.
+ */
+
+:root {
+  /* Surfaces */
+  --color-bg: #090c0b;
+  --color-bg-elevated: #0d1210;
+  --color-panel: #111815;
+  --color-panel-raised: #151e19;
+  --color-panel-inset: rgba(0, 0, 0, 0.22);
+
+  /* Text */
+  --color-text-primary: #f2f5ee;
+  --color-text-secondary: #c2cbc0;
+  --color-text-muted: #87948a;
+  --color-text-faint: #78857a;
+
+  /* Brand accents */
+  --color-acid: #d9f58a;
+  --color-lime: #a8d75e;
+  --color-brand-red: #d85a51;
+  --color-brand-gold: #d9b66e;
+
+  /* Semantic states (status is never conveyed by colour alone) */
+  --color-ok: #9fe0ac;
+  --color-partial: #d9b66e;
+  --color-pending: #82906f;
+  --color-danger: #d85a51;
+
+  /* Lines */
+  --color-border: rgba(197, 218, 197, 0.13);
+  --color-border-strong: rgba(197, 218, 197, 0.24);
+  --color-border-accent: rgba(217, 245, 138, 0.32);
+
+  /* Typography */
+  --font-sans:
+    'Inter', 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono:
+    'SFMono-Regular', 'Cascadia Mono', 'Segoe UI Mono', Consolas, 'Liberation Mono', monospace;
+
+  --text-xs: 0.6875rem; /* 11px */
+  --text-sm: 0.8125rem; /* 13px */
+  --text-base: 0.9375rem; /* 15px */
+  --text-md: 1.0625rem; /* 17px */
+  --text-lg: 1.25rem; /* 20px */
+  --text-xl: clamp(1.375rem, 0.9rem + 1.2vw, 1.75rem);
+  --text-2xl: clamp(1.75rem, 1.1rem + 2vw, 2.5rem);
+  --text-3xl: clamp(2rem, 1.1rem + 3.1vw, 3.25rem);
+
+  --leading-tight: 1.18;
+  --leading-snug: 1.32;
+  --leading-base: 1.72;
+  --leading-relaxed: 1.95;
+
+  --tracking-tight: -0.035em;
+  --tracking-normal: -0.01em;
+  --tracking-wide: 0.14em;
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 2rem;
+  --space-8: 2.5rem;
+  --space-9: 3rem;
+  --space-10: 4rem;
+  --space-11: 5rem;
+  --space-12: 6.5rem;
+
+  /* Radius */
+  --radius-xs: 8px;
+  --radius-sm: 11px;
+  --radius-md: 15px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-panel: 0 24px 70px rgba(0, 0, 0, 0.38);
+  --shadow-float: 0 8px 30px rgba(0, 0, 0, 0.35);
+  --shadow-accent: 0 10px 36px rgba(197, 239, 112, 0.16);
+
+  /* Layout */
+  --container-max: 1240px;
+  --container-narrow: 880px;
+  --gutter: clamp(1.125rem, 3.4vw, 2rem);
+  --header-height: 82px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 140ms;
+  --duration-base: 240ms;
+  --duration-slow: 700ms;
+
+  color-scheme: dark;
+}
+
+/* CJK and Latin headings need different rhythm; never force one width. */
+:root {
+  --heading-tracking: -0.045em;
+  --heading-line-height: 1.2;
+}
+
+:root:lang(zh-CN) {
+  --heading-tracking: -0.022em;
+  --heading-line-height: 1.28;
+}
+
+/*
+ * Breakpoints (media queries cannot consume custom properties; documented here
+ * and used consistently in CSS Modules):
+ *   320 · 375 · 390  small phones
+ *   768             phone landscape / small tablet
+ *   1024            tablet / small laptop
+ *   1280 · 1440     desktop
+ *   1920            wide desktop
+ */

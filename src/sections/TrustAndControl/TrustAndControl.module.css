@@ -1,0 +1,328 @@
+.section {
+  position: relative;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(0.9rem, 0.5rem + 1.2vw, 1.35rem);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding: clamp(1.15rem, 0.8rem + 1.2vw, 1.8rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01));
+}
+
+.panelHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.panelIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 1px solid rgba(217, 245, 138, 0.24);
+  border-radius: 10px;
+  background: rgba(217, 245, 138, 0.06);
+  color: var(--color-acid);
+}
+
+.panelTitle {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.panelLead {
+  margin-top: 0.3rem;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.75;
+}
+
+.guards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.guard {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.guardMark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-top: 0.1rem;
+  border-radius: 6px;
+  background: rgba(217, 245, 138, 0.1);
+  color: var(--color-acid);
+}
+
+.guardTitle {
+  display: block;
+  color: var(--color-text-primary);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.guardDetail {
+  margin-top: 0.15rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+
+.layers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.6rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.layer[data-state='pending'] {
+  border-style: dashed;
+  background: transparent;
+}
+
+.layerIcon {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.1rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-muted);
+}
+
+.layer[data-state='verified'] .layerIcon {
+  border-color: rgba(159, 224, 172, 0.45);
+  color: var(--color-ok);
+}
+
+.layer[data-state='partial'] .layerIcon {
+  border-color: rgba(217, 182, 110, 0.45);
+  color: var(--color-brand-gold);
+}
+
+.layerBody {
+  min-width: 0;
+}
+
+.layerKey {
+  display: block;
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.1em;
+}
+
+.layerLabel {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--color-text-primary);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.layerDetail {
+  margin-top: 0.15rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.65;
+}
+
+.layerState {
+  align-self: center;
+  padding: 0.18rem 0.45rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.layer[data-state='verified'] .layerState {
+  border-color: rgba(159, 224, 172, 0.4);
+  color: var(--color-ok);
+}
+
+.layer[data-state='partial'] .layerState {
+  border-color: rgba(217, 182, 110, 0.4);
+  color: var(--color-brand-gold);
+}
+
+.panelFoot {
+  margin-top: auto;
+  padding-top: 0.2rem;
+  color: var(--color-text-faint);
+  font-size: 0.7rem;
+  line-height: 1.7;
+}
+
+.localFirst {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin-top: clamp(0.9rem, 0.5rem + 1.2vw, 1.35rem);
+  padding: clamp(1rem, 0.7rem + 1vw, 1.4rem);
+  border: 1px solid rgba(217, 182, 110, 0.22);
+  border-radius: var(--radius-md);
+  background: rgba(217, 182, 110, 0.045);
+}
+
+.localFirstIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 9px;
+  border: 1px solid rgba(217, 182, 110, 0.3);
+  color: var(--color-brand-gold);
+}
+
+.localFirstTitle {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--color-text-primary);
+}
+
+.localFirstBody {
+  margin-top: 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.78125rem;
+  line-height: 1.85;
+}
+
+.evidence {
+  margin-top: clamp(2.5rem, 1.6rem + 3vw, 4rem);
+}
+
+.evidenceHead {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-width: 46rem;
+  margin-bottom: 1.6rem;
+}
+
+.evidenceBadge {
+  align-self: flex-start;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid rgba(159, 224, 172, 0.4);
+  border-radius: var(--radius-pill);
+  background: rgba(159, 224, 172, 0.08);
+  color: var(--color-ok);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.evidenceTitle {
+  font-size: clamp(1.25rem, 1rem + 0.8vw, 1.55rem);
+  font-weight: 700;
+}
+
+.evidenceBody {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.85;
+}
+
+.evidenceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.9rem, 0.5rem + 1.2vw, 1.35rem);
+}
+
+.evidenceItem {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.evidenceFrame {
+  padding: 0.4rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: linear-gradient(150deg, rgba(159, 224, 172, 0.06), rgba(255, 255, 255, 0.015));
+}
+
+.evidenceFrame img {
+  width: 100%;
+  height: auto;
+  border-radius: 9px;
+}
+
+.evidenceEyebrow {
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.12em;
+}
+
+.evidenceCaption {
+  margin-top: 0.3rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.8;
+}
+
+@media (max-width: 900px) {
+  .panels,
+  .evidenceGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .layer {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+  }
+
+  .layerState {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 0.35rem;
+  }
+
+  .localFirst {
+    flex-direction: column;
+  }
+}

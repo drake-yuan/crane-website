@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+next-env.d.ts
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Test and report output
+test-results/
+playwright-report/
+blob-report/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local temporary files
+.tmp/
+temp/
+.cache/
+*.tsbuildinfo
+
+# Local certificates and keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Internal material (never public)
+docs/
+internal/
+private/
+research/
+prompts/
+figma-export/

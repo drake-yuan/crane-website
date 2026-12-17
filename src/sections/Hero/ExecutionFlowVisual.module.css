@@ -1,0 +1,319 @@
+.visual {
+  position: relative;
+  min-width: 0;
+}
+
+/* V2.1 `.orbit`: decorative ellipse ring with two glowing dots, behind the card. */
+.orbit {
+  position: absolute;
+  inset: 5% 2%;
+  border: 1px solid rgba(217, 245, 138, 0.12);
+  border-radius: 50%;
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+.orbit::before,
+.orbit::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: var(--color-acid);
+  border-radius: 50%;
+  box-shadow: 0 0 18px var(--color-acid);
+}
+
+.orbit::before {
+  top: 8%;
+  left: 22%;
+}
+
+.orbit::after {
+  right: 9%;
+  bottom: 19%;
+  background: var(--color-brand-gold);
+  box-shadow: 0 0 18px var(--color-brand-gold);
+}
+
+/* V2.1 `.flow-card` */
+.card {
+  position: relative;
+  padding: 22px;
+  border: 1px solid rgba(217, 245, 138, 0.2);
+  border-radius: 26px;
+  background: linear-gradient(145deg, rgba(24, 35, 28, 0.96), rgba(13, 19, 16, 0.94));
+  box-shadow:
+    0 35px 100px rgba(0, 0, 0, 0.45),
+    inset 0 1px rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+/* V2.1 sweep animation */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(217, 245, 138, 0.055) 48%,
+    transparent 72%
+  );
+  transform: translateX(-100%);
+  animation: sweep 8s ease-in-out infinite;
+}
+
+.head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardTitle {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ok);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.liveDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+
+/* V2.1 `.goal` */
+.goal {
+  position: relative;
+  margin: 22px 0 18px;
+  padding: 16px 17px;
+  border: 1px solid var(--color-border);
+  border-radius: 15px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.goalLabel {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.goalText {
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+/* V2.1 `.flow-rail` + `.node` */
+.rail {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.node {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid var(--color-border);
+  border-left: 2px solid rgba(217, 245, 138, 0.42);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.nodeIcon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(217, 245, 138, 0.25);
+  border-radius: 11px;
+  background: rgba(217, 245, 138, 0.08);
+  color: var(--color-acid);
+}
+
+/* Connector lives only in the 10px gap between nodes; it never crosses an
+   icon or text. Kept from the first implementation (user preference). */
+.node[data-connector='true']::before {
+  content: '';
+  position: absolute;
+  top: -0.625rem;
+  left: 1.95rem;
+  width: 1px;
+  height: 0.625rem;
+  background: linear-gradient(to bottom, transparent, rgba(217, 245, 138, 0.45));
+}
+
+.nodeBody {
+  display: block;
+  min-width: 0;
+}
+
+.nodeMeta {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.nodeTitle {
+  display: block;
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.nodeDetail {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.nodeTag {
+  color: var(--color-ok);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* V2.1 `.flow-foot` */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin-top: 16px;
+  padding: 14px 15px;
+  border: 1px solid rgba(217, 245, 138, 0.15);
+  border-radius: 13px;
+  background: rgba(217, 245, 138, 0.045);
+  color: var(--color-text-secondary);
+  font-size: 10px;
+}
+
+.footLabel {
+  color: var(--color-text-muted);
+}
+
+.footItems {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footItems li {
+  position: relative;
+  color: var(--color-acid);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.footItems li + li::before {
+  content: '';
+  position: absolute;
+  left: -5.5px;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-lime);
+  transform: translateY(-50%);
+}
+
+.note {
+  margin-top: 10px;
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-align: right;
+}
+
+@keyframes sweep {
+  0%,
+  60% {
+    transform: translateX(-100%);
+  }
+  85%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (max-width: 700px) {
+  .card {
+    padding: 15px;
+    border-radius: 20px;
+  }
+
+  .goal {
+    margin: 16px 0 14px;
+    padding: 13px 14px;
+  }
+
+  .node {
+    grid-template-columns: 32px 1fr;
+    gap: 10px;
+    padding: 12px 12px;
+  }
+
+  .node[data-connector='true']::before {
+    left: 1.75rem;
+  }
+
+  .nodeIcon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .nodeTag {
+    grid-column: 2;
+  }
+
+  .foot {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .note {
+    text-align: left;
+  }
+}

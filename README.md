@@ -1,0 +1,228 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/crane-app-icon.png" />
+    <img src="public/brand/crane-app-icon.png" alt="Crane" width="96" height="92" />
+  </picture>
+</p>
+
+<h1 align="center">Crane Website</h1>
+
+<p align="center">
+  Official website for <strong>Crane</strong> — a task execution and agent coordination system.<br />
+  Bilingual (Simplified Chinese / English), static-first, accessible.
+</p>
+
+<p align="center">
+  <em>Put your agents to work as one.</em>
+</p>
+
+<p align="center">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-15.5-000000?logo=nextdotjs&logoColor=white" />
+  <img alt="React" src="https://img.shields.io/badge/React-19-087ea4?logo=react&logoColor=white" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" />
+  <a href="LICENSE"><img alt="License: MIT for code" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
+</p>
+
+---
+
+## What is Crane?
+
+Crane is a **local-first task execution and agent coordination system** for AI-native software
+development. It does not replace the coding agents you already use; it organizes them around one
+task — goal and constraints, project context, execution, handoffs, recovery, and delivery that can
+be inspected.
+
+Crane follows an **Execution-First** approach: make real task execution reliable, traceable,
+recoverable and verifiable before widening autonomous decision-making.
+
+> Crane is not a single coding agent, not an agent chat client, not a “multi-agent dashboard”, and
+> not a fully autonomous software engineer.
+
+## Screenshots
+
+| Chinese homepage (`/`)                                 | English homepage (`/en`)                               |
+| ------------------------------------------------------ | ------------------------------------------------------ |
+| ![Chinese homepage](public/repository/homepage-zh.png) | ![English homepage](public/repository/homepage-en.png) |
+
+<p align="center">
+  <img src="public/repository/mobile-homepage.png" alt="Mobile homepage" width="320" />
+</p>
+
+Screenshots are captured from the built site in this repository. Product screens shown inside the
+page are clearly labelled: four screens are high-fidelity design previews (sample data), and two
+are real host captures of a demo task executed with a mock executor.
+
+## Features
+
+- **Bilingual by URL** — Simplified Chinese at `/`, English at `/en`; language is part of the URL,
+  so refresh, bookmarks and sharing keep the chosen language.
+- **Static-first rendering** — every page is prerendered at build time; only the header is a
+  client component.
+- **Design tokens** — colors, type, spacing, radius, motion and layout live in CSS variables; no
+  UI framework and no web font requests.
+- **Accessible by default** — semantic landmarks, a single `H1`, skip link, visible focus states,
+  keyboard-operable FAQ and mobile navigation, WCAG AA contrast, `prefers-reduced-motion` support.
+- **Responsive** — verified at 320 / 375 / 390 / 768 / 1024 / 1280 / 1440 / 1920 px with zero
+  horizontal overflow.
+- **SEO and machine-readable** — per-language metadata, canonical URLs, `hreflang`, Open Graph,
+  Twitter cards, `sitemap.xml`, `robots.txt` (AI crawlers explicitly allowed) and `llms.txt`.
+- **No third-party scripts** — no analytics, no cookies, no external SDKs.
+
+## Tech Stack
+
+| Layer                | Choice                                                         |
+| -------------------- | -------------------------------------------------------------- |
+| Framework            | Next.js 15.5 (App Router)                                      |
+| UI                   | React 19                                                       |
+| Language             | TypeScript (strict, `noUncheckedIndexedAccess`)                |
+| Styling              | CSS Modules + CSS custom properties                            |
+| Linting / formatting | ESLint 9 (`next/core-web-vitals`, `next/typescript`), Prettier |
+| Tests                | Playwright (desktop + mobile projects)                         |
+
+Production dependencies are only `next`, `react` and `react-dom`.
+
+## Getting Started
+
+Requirements: Node.js 22+ and npm 10+.
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+```
+
+Set the site origin for correct canonical URLs and social metadata:
+
+```bash
+cp .env.example .env.local
+# NEXT_PUBLIC_SITE_URL=https://your-domain.example
+```
+
+## Development
+
+```bash
+npm run dev          # development server
+npm run typecheck    # tsc --noEmit
+npm run lint         # eslint .
+npm run format:check # prettier --check .
+```
+
+### Content and i18n
+
+All visible copy lives in `src/content/zh.ts` and `src/content/en.ts`, typed by
+`src/content/types.ts`. Headlines are arrays of semantic lines — never HTML strings with `<br>`.
+Routes are produced by `src/app/[locale]` plus a small middleware rewrite: `/` serves the Chinese
+page, `/en` serves English, and `/zh` permanently redirects to `/`.
+
+### Project structure
+
+```text
+src/
+├── app/[locale]/        # root layout (html lang), homepage, 404
+├── app/                 # sitemap.ts · robots.ts · llms.txt
+├── components/          # layout, navigation, common UI
+├── sections/            # Hero · ProductShowcase · CoreAdvantages · HowItWorks
+│                        # TrustAndControl · FAQ · ClosingCta · ProofStrip
+├── content/             # zh.ts · en.ts · types.ts
+├── config/site.ts       # site config; unconfirmed links stay null
+├── i18n/config.ts       # locales, URL prefixes, hreflang mapping
+├── styles/              # tokens.css · global.css
+└── middleware.ts        # locale routing
+```
+
+## Build
+
+```bash
+npm run build   # production build
+npm run start   # serve the production build (default port 3000)
+```
+
+The build prerenders `/zh`, `/en`, `sitemap.xml`, `robots.txt` and `llms.txt`.
+
+## Testing
+
+```bash
+npm run build
+npm run test:e2e
+```
+
+The Playwright suite runs against a production server on port 3200 (configurable via `E2E_PORT` /
+`PLAYWRIGHT_BASE_URL`) and covers metadata, locale switching, keyboard interaction, image loading
+and horizontal overflow at eight breakpoints. If Chromium is already installed elsewhere, point to
+it with `CHROMIUM_PATH=/path/to/chrome`.
+
+## Deployment
+
+Any platform that can run Next.js works. Typical flow:
+
+```bash
+npm ci
+npm run build
+npm run start -- -p 3000
+```
+
+- Set `NEXT_PUBLIC_SITE_URL` to the final origin in every environment.
+- The locale rewrite runs in Next middleware, so server or edge hosting is required (a purely
+  static export would need a routing change).
+- Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
+  `Permissions-Policy`) are configured in `next.config.ts`. Enable HSTS only after HTTPS is live.
+
+## Security
+
+- All pages are static HTML generated from typed content; there is no server input, database or
+  upload path, and no user-generated HTML (`dangerouslySetInnerHTML` is used only for a JSON-LD
+  payload built from local constants).
+- No secrets are required or stored in this repository. `.env*` files are ignored except
+  `.env.example`, which contains placeholders only.
+- Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md). Do not open a public
+  issue with exploit details.
+
+## License
+
+The website source code is released under the [MIT License](LICENSE) — © 2026 drake-yuan.
+
+The **brand assets are excluded** from that grant: the Crane name, the crane logo and mark,
+`public/brand/*`, `public/og/*`, `public/images/product/*`, `public/favicon.ico` and the marketing
+copy remain proprietary and may not be reused or redistributed without permission. “Crane” and the
+crane mark are trademarks of the project owner.
+
+Third-party licenses for dependencies are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+## Links
+
+- Repository: <https://github.com/drake-yuan/crane-website>
+- Product site, documentation, downloads and community links are not published yet. They will be
+  added here and on the website once confirmed.
+
+---
+
+## 中文说明
+
+Crane 是面向 AI Native 软件研发的**任务执行与 Agent 协作系统**：不替代你已经在用的 Coding Agent，
+而是在它们之上围绕同一个任务组织目标、项目上下文、执行、交接、恢复与可检查的交付。
+
+本仓库是 **Crane 官网**的公开镜像工程：默认中文（`/`）、英文（`/en`），静态优先、双语、可访问。
+产品能力包含已验证、部分实现与开发中的部分，页面对此有明确标注。
+
+### 本地运行
+
+```bash
+npm install
+npm run dev
+```
+
+### 常用命令
+
+```bash
+npm run build        # 生产构建
+npm run start        # 运行生产构建
+npm run typecheck    # 类型检查
+npm run lint         # 代码检查
+npm run test:e2e     # Playwright 端到端回归
+```
+
+### 说明
+
+- 文案集中在 `src/content/zh.ts` 与 `src/content/en.ts`，标题使用语义行数组，不使用 `<br>` 字符串。
+- 本站不接入任何第三方脚本与统计；安全响应头配置在 `next.config.ts`。
+- 本项目仅公开官网实现，不包含 Crane 桌面端产品源码、内部设计资产与研发文档。
+- 代码以 [MIT](LICENSE) 发布；Crane 名称、Logo、文案与视觉素材为品牌资产，不在 MIT 授权范围内，保留所有权利。
