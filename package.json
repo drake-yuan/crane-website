@@ -12,7 +12,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:e2e": "playwright test",
-    "test:e2e:update": "playwright test --update-snapshots"
+    "test:e2e:update": "playwright test --update-snapshots",
+    "preview": "node scripts/serve-out.mjs",
+    "clean": "node -e \"import('node:fs').then(fs=>{fs.rmSync('out',{recursive:true,force:true});fs.rmSync('.next',{recursive:true,force:true})})\""
   },
   "dependencies": {
     "next": "15.5.31",

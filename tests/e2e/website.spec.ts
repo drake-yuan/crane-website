@@ -43,9 +43,11 @@ test.describe('Chinese locale (default)', () => {
     expect(errors).toEqual([]);
   });
 
-  test('/zh redirects to the canonical root locale', async ({ page }) => {
-    await page.goto('/zh');
-    await expect(page).toHaveURL(/\/$/);
+  test('unknown routes render the branded 404 page', async ({ page }) => {
+    const response = await page.goto('/no-such-page');
+    expect(response?.status()).toBe(404);
+    await expect(page.locator('h1')).toContainText('这个页面不在这里');
+    await expect(page.getByRole('link', { name: 'Go to the English site' })).toBeVisible();
   });
 
   test('every in-page anchor points at a real section', async ({ page }) => {
@@ -91,7 +93,7 @@ test.describe('English locale', () => {
     expect(text).not.toMatch(/[\u4e00-\u9fff]/);
 
     const canonical = page.locator('link[rel="canonical"]');
-    await expect(canonical).toHaveAttribute('href', /\/en$/);
+    await expect(canonical).toHaveAttribute('href', /\/en\/$/);
 
     await expect(page.getByRole('link', { name: 'Explore the product' }).first()).toBeVisible();
     expect(errors).toEqual([]);
@@ -113,7 +115,7 @@ test.describe('Language switching', () => {
         .click();
     }
 
-    await expect(page).toHaveURL(/\/en#faq$/);
+    await expect(page).toHaveURL(/\/en\/#faq$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 

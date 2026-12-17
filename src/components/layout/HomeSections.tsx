@@ -1,6 +1,5 @@
-import { notFound } from 'next/navigation';
 import { getContent } from '@/content';
-import { defaultLocale, isLocale } from '@/i18n/config';
+import type { Locale } from '@/i18n/config';
 import { HeroSection } from '@/sections/Hero/HeroSection';
 import { ProofStrip } from '@/sections/ProofStrip/ProofStrip';
 import { ProductShowcase } from '@/sections/ProductShowcase/ProductShowcase';
@@ -10,15 +9,11 @@ import { TrustAndControl } from '@/sections/TrustAndControl/TrustAndControl';
 import { FaqSection } from '@/sections/FAQ/FaqSection';
 import { ClosingCta } from '@/sections/ClosingCta/ClosingCta';
 
-type PageProps = {
-  params: Promise<{ locale: string }>;
-};
-
-export default async function HomePage({ params }: PageProps) {
-  const { locale: rawLocale } = await params;
-  if (!isLocale(rawLocale)) notFound();
-
-  const locale = isLocale(rawLocale) ? rawLocale : defaultLocale;
+/**
+ * One page body per locale. Both `/` (Chinese) and `/en` (English) render the
+ * same section tree with their own dictionary, so the two locales cannot drift.
+ */
+export function HomeSections({ locale }: { locale: Locale }) {
   const content = getContent(locale);
 
   return (

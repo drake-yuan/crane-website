@@ -36,10 +36,11 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
     : {
-        command: `npm run start -- -p ${PORT}`,
+        command: 'npm run preview',
         url: baseURL,
         reuseExistingServer: true,
         timeout: 120_000,
+        env: { PORT: String(PORT) },
         stdout: 'ignore',
         stderr: 'pipe',
       },

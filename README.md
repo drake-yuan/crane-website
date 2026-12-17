@@ -54,7 +54,7 @@ are real host captures of a demo task executed with a mock executor.
 
 ## Features
 
-- **Bilingual by URL** — Simplified Chinese at `/`, English at `/en`; language is part of the URL,
+- **Bilingual by URL** — Simplified Chinese at `/`, English at `/en/`; language is part of the URL,
   so refresh, bookmarks and sharing keep the chosen language.
 - **Static-first rendering** — every page is prerendered at build time; only the header is a
   client component.
@@ -117,26 +117,27 @@ page, `/en` serves English, and `/zh` permanently redirects to `/`.
 
 ```text
 src/
-├── app/[locale]/        # root layout (html lang), homepage, 404
-├── app/                 # sitemap.ts · robots.ts · llms.txt
+├── app/(zh)/            # Chinese root layout (html lang=zh-CN) + homepage at /
+├── app/(en)/en/         # English root layout (html lang=en) + homepage at /en/
+├── app/                 # sitemap.ts · robots.ts · llms.txt · 404
 ├── components/          # layout, navigation, common UI
 ├── sections/            # Hero · ProductShowcase · CoreAdvantages · HowItWorks
 │                        # TrustAndControl · FAQ · ClosingCta · ProofStrip
 ├── content/             # zh.ts · en.ts · types.ts
 ├── config/site.ts       # site config; unconfirmed links stay null
 ├── i18n/config.ts       # locales, URL prefixes, hreflang mapping
-├── styles/              # tokens.css · global.css
-└── middleware.ts        # locale routing
+└── styles/              # tokens.css · global.css
 ```
 
 ## Build
 
 ```bash
-npm run build   # production build
-npm run start   # serve the production build (default port 3000)
+npm run build    # static export → out/
+npm run preview  # serve out/ locally (http://localhost:3200)
 ```
 
-The build prerenders `/zh`, `/en`, `sitemap.xml`, `robots.txt` and `llms.txt`.
+The build emits a fully static bundle: `/` (Chinese), `/en/` (English), `404.html`,
+`sitemap.xml`, `robots.txt` and `llms.txt`.
 
 ## Testing
 
@@ -145,26 +146,31 @@ npm run build
 npm run test:e2e
 ```
 
-The Playwright suite runs against a production server on port 3200 (configurable via `E2E_PORT` /
-`PLAYWRIGHT_BASE_URL`) and covers metadata, locale switching, keyboard interaction, image loading
+The Playwright suite runs against the exported bundle served by `npm run preview` on port 3200
+(configurable via `E2E_PORT` / `PLAYWRIGHT_BASE_URL`) and covers metadata, locale switching, keyboard interaction, image loading
 and horizontal overflow at eight breakpoints. If Chromium is already installed elsewhere, point to
 it with `CHROMIUM_PATH=/path/to/chrome`.
 
 ## Deployment
 
-Any platform that can run Next.js works. Typical flow:
+The build output is a fully static bundle (`out/`), so no Node runtime is needed in production.
+Recommended host: **Cloudflare Pages** (free plan, static requests unmetered, commercial use not
+restricted by its terms):
 
-```bash
-npm ci
-npm run build
-npm run start -- -p 3000
-```
+1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git** →
+   `drake-yuan/crane-website`
+2. Build command `npm run build`, build output directory `out`
+3. Environment variables: `NODE_VERSION=22`,
+   `NEXT_PUBLIC_SITE_URL=https://<project>.pages.dev`
+4. Save → first deploy. Every push to `main` rebuilds and deploys automatically.
 
-- Set `NEXT_PUBLIC_SITE_URL` to the final origin in every environment.
-- The locale rewrite runs in Next middleware, so server or edge hosting is required (a purely
-  static export would need a routing change).
-- Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
-  `Permissions-Policy`) are configured in `next.config.ts`. Enable HSTS only after HTTPS is live.
+GitHub Pages is intentionally **not** used: its terms prohibit hosting a site that primarily
+promotes a commercial business on the free tier, and this site does exactly that.
+
+Security headers (`Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`,
+`X-Frame-Options`, `Cross-Origin-Opener-Policy`, `Permissions-Policy`) are shipped via
+`public/_headers`; legacy `/zh` URLs are redirected by `public/_redirects`. Enable HSTS only after
+HTTPS is live on the final domain.
 
 ## Security
 

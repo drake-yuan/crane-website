@@ -1,7 +1,11 @@
 import Link from 'next/link';
-import styles from './not-found.module.css';
+import styles from './NotFoundView.module.css';
 
-export default function NotFound() {
+/**
+ * Bilingual 404 body. Static export generates a single `404.html`, which the
+ * host serves for any unknown path; both locale roots share this view.
+ */
+export function NotFoundView() {
   return (
     <main id="main" className={styles.main}>
       <div className={`container ${styles.inner}`}>

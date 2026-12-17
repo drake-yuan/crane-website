@@ -36,7 +36,9 @@ export function localePath(locale: Locale, path = '/'): string {
   const clean = base.startsWith('/') ? base : `/${base}`;
   const prefix = localeMeta[locale].path;
   const resolved = `${prefix}${clean === '/' ? '' : clean}`;
-  return `${resolved === '' ? '/' : resolved}${hash}`;
+  // Static hosts redirect `/en` to `/en/`; emit the slash form so canonical URLs
+  // match what is actually served.
+  return `${resolved === '' ? '/' : `${resolved}/`}${hash}`;
 }
 
 /** The other locale, used by the language switcher. */

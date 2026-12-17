@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     alternates: {
       languages: {
         'zh-CN': `${siteConfig.url}/`,
-        en: `${siteConfig.url}/en`,
+        en: `${siteConfig.url}/en/`,
         'x-default': `${siteConfig.url}/`,
       },
     },

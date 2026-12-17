@@ -19,7 +19,7 @@ Category: A local-first agent task execution and coordination platform for AI-na
 ## Site
 
 - [Crane — 中文首页](${siteConfig.url}/): 品牌主张、核心优势、工作方式、可信交付、常见问题（简体中文，默认语言）
-- [Crane — English home](${siteConfig.url}/en): the same content in English
+- [Crane — English home](${siteConfig.url}/en/): the same content in English
 - Sitemap: ${siteConfig.url}/sitemap.xml
 - Robots policy: ${siteConfig.url}/robots.txt
 
