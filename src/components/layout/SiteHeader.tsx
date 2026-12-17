@@ -6,6 +6,7 @@ import { Icon } from '@/components/common/Icon';
 import type { NavContent } from '@/content/types';
 import { localeMeta, localePath, otherLocale, type Locale } from '@/i18n/config';
 import { siteConfig } from '@/config/site';
+import { assetPath } from '@/lib/asset';
 import styles from './SiteHeader.module.css';
 
 type SiteHeaderProps = {
@@ -59,7 +60,7 @@ export function SiteHeader({ locale, nav }: SiteHeaderProps) {
     const hash = window.location.hash;
     if (!hash) return;
     event.preventDefault();
-    window.location.href = `${localePath(targetLocale)}${hash}`;
+    window.location.href = `${assetPath(localePath(targetLocale))}${hash}`;
   };
 
   return (
@@ -90,7 +91,7 @@ export function SiteHeader({ locale, nav }: SiteHeaderProps) {
 
         <div className={styles.actions}>
           <a
-            href={localePath(targetLocale)}
+            href={assetPath(localePath(targetLocale))}
             hrefLang={localeMeta[targetLocale].htmlLang}
             lang={localeMeta[targetLocale].htmlLang}
             className={styles.langSwitch}
@@ -148,7 +149,7 @@ export function SiteHeader({ locale, nav }: SiteHeaderProps) {
             <Icon name="arrow-up-right" size={16} strokeWidth={1.8} />
           </Link>
           <a
-            href={localePath(targetLocale)}
+            href={assetPath(localePath(targetLocale))}
             hrefLang={localeMeta[targetLocale].htmlLang}
             lang={localeMeta[targetLocale].htmlLang}
             className={styles.mobileLang}

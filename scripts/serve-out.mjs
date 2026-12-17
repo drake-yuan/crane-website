@@ -9,6 +9,11 @@ import path from 'node:path';
 
 const root = path.resolve(process.cwd(), 'out');
 const port = Number(process.env.PORT ?? 3200);
+/**
+ * Set BASE_PATH=/crane-website to mimic the GitHub Pages project-site layout:
+ * the bundle is served under that prefix, exactly like the real host.
+ */
+const basePath = process.env.BASE_PATH ?? '';
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -48,7 +53,22 @@ async function resolveFile(urlPath) {
 }
 
 const server = createServer(async (req, res) => {
-  const file = await resolveFile(req.url ?? '/');
+  let urlPath = req.url ?? '/';
+  if (basePath) {
+    if (urlPath === basePath) {
+      // Match the host: /crane-website -> /crane-website/
+      res.writeHead(301, { location: `${basePath}/` });
+      res.end();
+      return;
+    }
+    if (!urlPath.startsWith(`${basePath}/`)) {
+      res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end(`Not found: everything lives under ${basePath}/`);
+      return;
+    }
+    urlPath = urlPath.slice(basePath.length);
+  }
+  const file = await resolveFile(urlPath);
   if (!file) {
     try {
       const notFound = await readFile(path.join(root, '404.html'));
@@ -69,5 +89,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-  console.log(`[preview] serving ${root} at http://127.0.0.1:${port}`);
+  console.log(`[preview] serving ${root} at http://127.0.0.1:${port}${basePath}/`);
 });

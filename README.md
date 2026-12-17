@@ -87,14 +87,15 @@ Requirements: Node.js 22+ and npm 10+.
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
+npm run dev      # http://localhost:3000/crane-website/
 ```
 
-Set the site origin for correct canonical URLs and social metadata:
+Build variables default to the production GitHub Pages deployment (`/crane-website/` sub-path). To work
+on a root-domain setup instead, copy `.env.example` to `.env.local` and set:
 
 ```bash
-cp .env.example .env.local
-# NEXT_PUBLIC_SITE_URL=https://your-domain.example
+NEXT_PUBLIC_BASE_PATH=
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
 ## Development
@@ -153,27 +154,34 @@ it with `CHROMIUM_PATH=/path/to/chrome`.
 
 ## Deployment
 
-The build output is a fully static bundle (`out/`), hosted on **Cloudflare Workers static assets**
-(free plan — requests to static assets are free and unmetered). The repository ships
-`wrangler.jsonc`, which pins the deployment to the static `out/` bundle (no server runtime, no
-OpenNext adapter):
+The build output is a fully static bundle (`out/`) published to **GitHub Pages** at
+<https://drake-yuan.github.io/crane-website/>. `.github/workflows/pages.yml` builds and deploys on every
+push to `main`; `ci.yml` runs the type check, lint, format check, build and end-to-end tests.
 
-1. Cloudflare dashboard → **Workers & Pages → Create → Connect to Git** → `drake-yuan/crane-website`
-2. Build command `npm run build`, deploy command `npx wrangler deploy` (the defaults)
-3. Build variable (Settings → Build → Variables and secrets, Production):
-   `NEXT_PUBLIC_SITE_URL=https://<worker-subdomain>.workers.dev` — retry the build after adding it,
-   because canonical / OG / sitemap URLs are baked at build time
-4. Every push to `main` rebuilds and deploys automatically.
+Because this is a GitHub Pages _project_ site, the bundle is served from `/crane-website/`. Two build
+variables describe that, and both are baked into the HTML at build time:
 
-GitHub Pages is intentionally **not** used: its terms prohibit hosting a site that primarily
-promotes a commercial business on the free tier, and this site does exactly that. The classic
-Cloudflare **Pages** product is equally suitable (`out/` as build output) if an account still
-offers it — `wrangler.jsonc` is only needed for the Workers deployment path.
+| Variable                | Default                                      | Meaning                                                                                 |
+| ----------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_BASE_PATH` | `/crane-website`                             | Sub-path Next.js prefixes onto `_next/*` and public assets. Empty for a root domain.    |
+| `NEXT_PUBLIC_SITE_URL`  | `https://drake-yuan.github.io/crane-website` | Absolute origin used for canonical, hreflang, Open Graph, sitemap, robots and llms.txt. |
 
-Security headers (`Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`,
-`X-Frame-Options`, `Cross-Origin-Opener-Policy`, `Permissions-Policy`) are shipped via
-`public/_headers`; legacy `/zh` URLs are redirected by `public/_redirects`. Enable HSTS only after
-HTTPS is live on the final domain.
+**Repository setup (one time):** Settings → Pages → _Build and deployment_ → Source = **GitHub Actions**.
+
+**Local checks of the sub-path build**
+
+```bash
+npm run build                                   # builds the /crane-website/ variant
+PORT=3210 BASE_PATH=/crane-website npm run preview   # serves it exactly like Pages does
+```
+
+**Moving to a custom domain:** set `NEXT_PUBLIC_SITE_URL=https://your.domain` and
+`NEXT_PUBLIC_BASE_PATH=` (empty), rebuild and redeploy. Nothing else in the code changes.
+
+Known limitation of the static host: GitHub Pages cannot set custom response headers, so the
+Content-Security-Policy and related headers used on a Node/Workers deployment are not sent here. The
+site ships no third-party scripts and no remote fonts, and all content is prerendered, which keeps the
+practical exposure small.
 
 ## Security
 

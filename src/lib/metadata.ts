@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { getContent } from '@/content';
 import { siteConfig } from '@/config/site';
 import { localeMeta, localePath, type Locale } from '@/i18n/config';
+import { assetPath } from '@/lib/asset';
 
 /**
  * Per-locale metadata. Both root layouts call this with a fixed locale, so the
@@ -9,11 +10,13 @@ import { localeMeta, localePath, type Locale } from '@/i18n/config';
  */
 export function buildMetadata(locale: Locale): Metadata {
   const content = getContent(locale);
-  const canonical = localePath(locale);
+  // Absolute URLs resolve against `metadataBase`; the sub-path has to be part of
+  // the path itself because the site is served from `/crane-website/`.
+  const canonical = assetPath(localePath(locale));
   const ogImage = siteConfig.ogImage[locale];
 
   return {
-    metadataBase: new URL(siteConfig.url),
+    metadataBase: new URL(siteConfig.origin),
     title: content.meta.title,
     description: content.meta.description,
     keywords: content.meta.keywords,
@@ -24,9 +27,9 @@ export function buildMetadata(locale: Locale): Metadata {
     alternates: {
       canonical,
       languages: {
-        'zh-CN': '/',
-        en: '/en/',
-        'x-default': '/',
+        'zh-CN': assetPath(localePath('zh')),
+        en: assetPath(localePath('en')),
+        'x-default': assetPath(localePath('zh')),
       },
     },
     openGraph: {
@@ -54,13 +57,13 @@ export function buildMetadata(locale: Locale): Metadata {
     },
     icons: {
       icon: [
-        { url: '/favicon.ico', sizes: 'any' },
-        { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' },
-        { url: '/icons/icon-512.png', type: 'image/png', sizes: '512x512' },
+        { url: assetPath('/favicon.ico'), sizes: 'any' },
+        { url: assetPath('/icons/icon-192.png'), type: 'image/png', sizes: '192x192' },
+        { url: assetPath('/icons/icon-512.png'), type: 'image/png', sizes: '512x512' },
       ],
-      apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],
+      apple: [{ url: assetPath('/icons/apple-touch-icon.png'), sizes: '180x180' }],
     },
-    manifest: '/manifest.webmanifest',
+    manifest: assetPath('/manifest.webmanifest'),
     robots: {
       index: true,
       follow: true,

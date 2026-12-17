@@ -1,6 +1,7 @@
 import { SectionHeader } from '@/components/common/SectionHeader';
 import type { ProductContent } from '@/content/types';
 import { siteConfig } from '@/config/site';
+import { assetPath, assetSrcSet } from '@/lib/asset';
 import styles from './ProductShowcase.module.css';
 
 type Props = {
@@ -52,8 +53,8 @@ export function ProductShowcase({ content }: Props) {
                   </div>
                   <div className={styles.frameScreen}>
                     <img
-                      src={screen.image.src}
-                      srcSet={screen.image.srcSet}
+                      src={assetPath(screen.image.src)}
+                      srcSet={assetSrcSet(screen.image.srcSet)}
                       sizes="(max-width: 980px) 100vw, 740px"
                       width={screen.image.width}
                       height={screen.image.height}

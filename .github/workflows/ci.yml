@@ -48,6 +48,11 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # Tests run against a root-served build; the Pages deploy job builds the
+          # sub-path variant separately.
+          NEXT_PUBLIC_BASE_PATH: ''
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3200
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium

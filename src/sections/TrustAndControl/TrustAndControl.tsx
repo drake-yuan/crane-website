@@ -1,6 +1,7 @@
 import { Icon } from '@/components/common/Icon';
 import { SectionHeader } from '@/components/common/SectionHeader';
 import type { TrustContent } from '@/content/types';
+import { assetPath, assetSrcSet } from '@/lib/asset';
 import styles from './TrustAndControl.module.css';
 
 type Props = {
@@ -105,8 +106,8 @@ export function TrustAndControl({ content }: Props) {
               <figure key={item.src} className={styles.evidenceItem}>
                 <div className={styles.evidenceFrame}>
                   <img
-                    src={item.src}
-                    srcSet={item.srcSet}
+                    src={assetPath(item.src)}
+                    srcSet={assetSrcSet(item.srcSet)}
                     sizes="(max-width: 900px) 100vw, 560px"
                     width={item.width}
                     height={item.height}
