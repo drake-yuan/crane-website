@@ -153,19 +153,22 @@ it with `CHROMIUM_PATH=/path/to/chrome`.
 
 ## Deployment
 
-The build output is a fully static bundle (`out/`), so no Node runtime is needed in production.
-Recommended host: **Cloudflare Pages** (free plan, static requests unmetered, commercial use not
-restricted by its terms):
+The build output is a fully static bundle (`out/`), hosted on **Cloudflare Workers static assets**
+(free plan — requests to static assets are free and unmetered). The repository ships
+`wrangler.jsonc`, which pins the deployment to the static `out/` bundle (no server runtime, no
+OpenNext adapter):
 
-1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git** →
-   `drake-yuan/crane-website`
-2. Build command `npm run build`, build output directory `out`
-3. Environment variables: `NODE_VERSION=22`,
-   `NEXT_PUBLIC_SITE_URL=https://<project>.pages.dev`
-4. Save → first deploy. Every push to `main` rebuilds and deploys automatically.
+1. Cloudflare dashboard → **Workers & Pages → Create → Connect to Git** → `drake-yuan/crane-website`
+2. Build command `npm run build`, deploy command `npx wrangler deploy` (the defaults)
+3. Build variable (Settings → Build → Variables and secrets, Production):
+   `NEXT_PUBLIC_SITE_URL=https://<worker-subdomain>.workers.dev` — retry the build after adding it,
+   because canonical / OG / sitemap URLs are baked at build time
+4. Every push to `main` rebuilds and deploys automatically.
 
 GitHub Pages is intentionally **not** used: its terms prohibit hosting a site that primarily
-promotes a commercial business on the free tier, and this site does exactly that.
+promotes a commercial business on the free tier, and this site does exactly that. The classic
+Cloudflare **Pages** product is equally suitable (`out/` as build output) if an account still
+offers it — `wrangler.jsonc` is only needed for the Workers deployment path.
 
 Security headers (`Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`,
 `X-Frame-Options`, `Cross-Origin-Opener-Policy`, `Permissions-Policy`) are shipped via
