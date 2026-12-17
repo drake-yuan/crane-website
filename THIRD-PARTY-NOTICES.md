@@ -4,8 +4,8 @@ This project uses the following third-party software and assets. The list covers
 dependencies declared in `package.json`; transitive dependencies are summarised below with their
 license families. Full license texts are distributed with each package in `node_modules/`.
 
-All third-party components remain under their own licenses; nothing in this repository's license
-terms overrides them.
+All third-party components remain under their own licenses; nothing in this repository (which is
+All Rights Reserved, see [README.md](README.md#license--copyright)) overrides them.
 
 ## Runtime dependencies
 

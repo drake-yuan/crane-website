@@ -20,7 +20,7 @@
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-15.5-000000?logo=nextdotjs&logoColor=white" />
   <img alt="React" src="https://img.shields.io/badge/React-19-087ea4?logo=react&logoColor=white" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" />
-  <a href="LICENSE"><img alt="License: MIT for code" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
+  <img alt="License: all rights reserved" src="https://img.shields.io/badge/license-all_rights_reserved-lightgrey" />
 </p>
 
 ---
@@ -182,14 +182,18 @@ HTTPS is live on the final domain.
 - Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md). Do not open a public
   issue with exploit details.
 
-## License
+## License & Copyright
 
-The website source code is released under the [MIT License](LICENSE) — © 2026 drake-yuan.
+Copyright © 2026 Crane. All rights reserved.
 
-The **brand assets are excluded** from that grant: the Crane name, the crane logo and mark,
-`public/brand/*`, `public/og/*`, `public/images/product/*`, `public/favicon.ico` and the marketing
-copy remain proprietary and may not be reused or redistributed without permission. “Crane” and the
-crane mark are trademarks of the project owner.
+This repository is publicly accessible for viewing and reference.
+No license is granted to use, reproduce, modify, distribute, or
+create derivative works from the source code or associated assets,
+except as permitted by applicable law or with prior written
+permission from the copyright holder.
+
+Crane, its logo, product identity, and associated brand assets
+are protected intellectual property.
 
 Third-party licenses for dependencies are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
@@ -231,4 +235,4 @@ npm run test:e2e     # Playwright 端到端回归
 - 文案集中在 `src/content/zh.ts` 与 `src/content/en.ts`，标题使用语义行数组，不使用 `<br>` 字符串。
 - 本站不接入任何第三方脚本与统计；安全响应头配置在 `next.config.ts`。
 - 本项目仅公开官网实现，不包含 Crane 桌面端产品源码、内部设计资产与研发文档。
-- 代码以 [MIT](LICENSE) 发布；Crane 名称、Logo、文案与视觉素材为品牌资产，不在 MIT 授权范围内，保留所有权利。
+- 本仓库公开供查阅与参考，不授予使用、复制、修改、再分发或衍生创作的许可；版权策略为 All Rights Reserved。

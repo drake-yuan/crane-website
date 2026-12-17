@@ -74,7 +74,7 @@ screenshot if it helps. Please do not paste personal data or non-public informat
 
 ## License
 
-By contributing, you agree that your contribution may be published in this repository under the
-[MIT License](LICENSE) as it applies to source code. Brand assets — the Crane name, logo and mark,
-imagery and marketing copy — are excluded from that grant and remain proprietary; see
-[README.md](README.md#license).
+By contributing, you agree that your contribution becomes part of this repository and that the
+project owner may use, modify and distribute it without restriction, under the terms described in
+[README.md](README.md#license--copyright). No license is granted to third parties to reuse the
+code, brand assets or copy.
