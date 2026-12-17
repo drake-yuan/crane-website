@@ -47,6 +47,10 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          # Explicit token lets the action create the Pages site on first run
+          # (the REST endpoint 404s until the site exists).
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
