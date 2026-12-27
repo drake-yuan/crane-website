@@ -2,16 +2,28 @@ import rawManifest from '@/content/release-manifest.json';
 import { siteConfig } from '@/config/site';
 import type { Locale } from '@/i18n/config';
 
+export const ARTIFACT_STATUSES = ['AVAILABLE', 'COMING_SOON', 'BLOCKED'] as const;
+
+export type ArtifactStatus = (typeof ARTIFACT_STATUSES)[number];
+
 export type ReleaseArtifact = {
   platform: string;
   architecture: string;
-  filename: string;
-  sizeBytes: number;
-  sha256: string;
-  signature: string;
-  notarization: string;
-  downloadUrl: string | null;
+  version: string;
+  /**
+   * Publication state, set by the release process — never inferred from a file
+   * name or from the mere presence of a URL. Only `AVAILABLE` can render a
+   * download button, and only when the verified release fields are complete.
+   */
+  status: ArtifactStatus;
+  fileName: string | null;
+  fileSize: number | null;
+  sha256: string | null;
+  signatureStatus: string;
+  notarizationStatus: string;
   installVerification: string;
+  downloadUrl: string | null;
+  releaseUrl: string | null;
   workflowUrl: string | null;
 };
 
@@ -31,7 +43,8 @@ export type ReleaseManifest = {
 /**
  * Single source of truth for the download page. In the release workflow this
  * file is generated from the real Release Manifest (`release-manifest.json`)
- * produced by `scripts/release/finalize-release-manifest.mjs`.
+ * produced by `scripts/release/finalize-release-manifest.mjs`, then validated
+ * by `npm run verify:manifest` before the site is built.
  */
 export const releaseManifest = rawManifest as ReleaseManifest;
 
@@ -42,14 +55,25 @@ export function getArtifact(platform: 'windows' | 'macos', architecture?: string
   );
 }
 
+const GITHUB_RELEASE_DOWNLOAD =
+  /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/releases\/download\/v[^/]+\/[^/]+$/u;
+const SHA256_HEX = /^[a-f0-9]{64}$/u;
+
+/**
+ * A download link is rendered only when the manifest marks the artifact as
+ * `AVAILABLE` AND every verified field is present: a GitHub Release asset URL
+ * whose file name matches `fileName`, a positive `fileSize` and a SHA-256.
+ * Configuring a URL alone never makes an artifact downloadable.
+ */
 export function isPubliclyDownloadable(
   artifact: ReleaseArtifact | undefined,
 ): artifact is ReleaseArtifact {
-  return Boolean(
-    artifact &&
-    typeof artifact.downloadUrl === 'string' &&
-    /^https:\/\//u.test(artifact.downloadUrl),
-  );
+  if (!artifact || artifact.status !== 'AVAILABLE') return false;
+  const { downloadUrl, fileName, fileSize, sha256 } = artifact;
+  if (typeof downloadUrl !== 'string' || !GITHUB_RELEASE_DOWNLOAD.test(downloadUrl)) return false;
+  if (!fileName || typeof fileSize !== 'number' || fileSize <= 0) return false;
+  if (!sha256 || !SHA256_HEX.test(sha256)) return false;
+  return downloadUrl.endsWith(`/${fileName}`);
 }
 
 export function formatBytes(bytes: number): string {

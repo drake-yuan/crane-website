@@ -24,22 +24,25 @@ function ArtifactDetails({
   locale: Locale;
   labels: ReturnType<typeof getBetaPages>['download'];
 }) {
+  const fileSize = artifact.fileSize ?? 0;
   const rows: Array<[string, string, boolean]> = [
-    [labels.labelFilename, artifact.filename, true],
+    [labels.labelFilename, artifact.fileName ?? labels.publishedNo, true],
     [
       labels.labelSize,
-      `${formatBytes(artifact.sizeBytes)} (${artifact.sizeBytes.toLocaleString('en-US')} bytes)`,
+      fileSize > 0
+        ? `${formatBytes(fileSize)} (${fileSize.toLocaleString('en-US')} bytes)`
+        : labels.publishedNo,
       false,
     ],
-    [labels.labelSha, artifact.sha256, true],
-    [labels.labelSignature, signatureLabel(artifact.signature, locale), false],
-    [labels.labelNotarization, notarizationLabel(artifact.notarization, locale), false],
+    [labels.labelSha, artifact.sha256 ?? labels.publishedNo, true],
+    [labels.labelSignature, signatureLabel(artifact.signatureStatus, locale), false],
+    [labels.labelNotarization, notarizationLabel(artifact.notarizationStatus, locale), false],
     [
       labels.labelVerification,
       installVerificationLabel(artifact.installVerification, locale),
       false,
     ],
-    [labels.labelPublished, artifact.downloadUrl ?? labels.publishedNo, true],
+    [labels.labelPublished, artifact.releaseUrl ?? labels.publishedNo, true],
   ];
   return (
     <dl className={styles.metaList}>
@@ -78,18 +81,19 @@ function PlatformCard({
   comingSoonHint: string;
   platform: 'windows' | 'macos';
 }) {
+  const status = artifact?.status ?? 'COMING_SOON';
   const downloadable = isPubliclyDownloadable(artifact);
-  const tone: IntroChip['tone'] =
-    artifact && artifact.installVerification === 'verified' ? 'ok' : 'pending';
+  const showDetails = Boolean(artifact) && status !== 'COMING_SOON';
+  const tone: IntroChip['tone'] = status === 'AVAILABLE' ? 'ok' : 'pending';
   const badgeLabel =
-    artifact && artifact.installVerification === 'verified'
+    status === 'AVAILABLE'
       ? labels.verifiedBadge
-      : artifact
+      : status === 'BLOCKED'
         ? labels.pendingBadge
         : labels.comingSoonBadge;
 
   return (
-    <article className={`${styles.card} ${artifact ? '' : styles.cardMuted}`}>
+    <article className={`${styles.card} ${status === 'COMING_SOON' ? styles.cardMuted : ''}`}>
       <div className={styles.cardHead}>
         <div>
           <h2 className={styles.cardTitle}>{name}</h2>
@@ -109,26 +113,28 @@ function PlatformCard({
             rel="noopener noreferrer"
             data-analytics-event="download_click"
             data-platform={platform}
-            data-artifact={artifact.filename}
+            data-artifact={artifact.fileName ?? undefined}
           >
             {downloadLabel}
           </a>
         ) : (
           <span className={`${styles.button} ${styles.buttonDisabled}`} aria-disabled="true">
-            {artifact ? pendingLabel : comingSoonLabel}
+            {status === 'COMING_SOON' ? comingSoonLabel : pendingLabel}
           </span>
         )}
       </div>
 
       <p className={styles.hint}>
         {downloadable
-          ? `${artifact.filename} · ${formatBytes(artifact.sizeBytes)}`
-          : artifact
-            ? pendingHint
-            : comingSoonHint}
+          ? `${artifact.fileName} · ${formatBytes(artifact.fileSize as number)}`
+          : status === 'COMING_SOON'
+            ? comingSoonHint
+            : pendingHint}
       </p>
 
-      {artifact ? <ArtifactDetails artifact={artifact} locale={locale} labels={labels} /> : null}
+      {showDetails && artifact ? (
+        <ArtifactDetails artifact={artifact} locale={locale} labels={labels} />
+      ) : null}
     </article>
   );
 }
@@ -138,14 +144,12 @@ export function DownloadPage({ locale }: { locale: Locale }) {
   const c = pages.download;
   const windows = getArtifact('windows', 'x64');
   const macos = getArtifact('macos', 'arm64');
-  const windowsVerified = Boolean(windows && windows.installVerification === 'verified');
+  const windowsAvailable = windows?.status === 'AVAILABLE' && isPubliclyDownloadable(windows);
 
   return (
     <main id="main" className={styles.page}>
       <div className="container">
         <PageIntro
-          locale={locale}
-          homeLabel={pages.common.breadcrumbHome}
           eyebrow={c.eyebrow}
           title={c.title}
           lead={c.lead}
@@ -156,8 +160,8 @@ export function DownloadPage({ locale }: { locale: Locale }) {
               tone: releaseManifest.channel === 'closed-beta' ? 'pending' : 'default',
             },
             {
-              label: windowsVerified ? c.verifiedBadge : c.comingSoonBadge,
-              tone: windowsVerified ? 'ok' : 'pending',
+              label: windowsAvailable ? c.verifiedBadge : c.pendingBadge,
+              tone: windowsAvailable ? 'ok' : 'pending',
             },
           ]}
         />

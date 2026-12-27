@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "product": "Crane",
   "version": "0.1.0",
   "tag": "v0.1.0",
@@ -12,13 +12,31 @@
     {
       "platform": "windows",
       "architecture": "x64",
-      "filename": "Crane-Setup-0.1.0-win-x64.exe",
-      "sizeBytes": 181750742,
+      "version": "0.1.0",
+      "status": "BLOCKED",
+      "fileName": "Crane-Setup-0.1.0-win-x64.exe",
+      "fileSize": 181750742,
       "sha256": "0b953ebf6c7fe6423e10e2acc17f0a9b93b0c79395222b1cf1941334a373f11c",
-      "signature": "unsigned",
-      "notarization": "not_applicable",
-      "downloadUrl": null,
+      "signatureStatus": "unsigned",
+      "notarizationStatus": "not_applicable",
       "installVerification": "verified",
+      "downloadUrl": null,
+      "releaseUrl": null,
+      "workflowUrl": null
+    },
+    {
+      "platform": "macos",
+      "architecture": "arm64",
+      "version": "0.1.0",
+      "status": "COMING_SOON",
+      "fileName": null,
+      "fileSize": null,
+      "sha256": null,
+      "signatureStatus": "unknown",
+      "notarizationStatus": "unknown",
+      "installVerification": "unverified",
+      "downloadUrl": null,
+      "releaseUrl": null,
       "workflowUrl": null
     }
   ]
