@@ -41,6 +41,11 @@ jobs:
           # Project site: everything is served from /crane-website/.
           NEXT_PUBLIC_BASE_PATH: /crane-website
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
+          # Optional public analytics identifiers. Empty when repository
+          # variables are unset — the site then loads no analytics at all.
+          NEXT_PUBLIC_CRANE_POSTHOG_KEY: ${{ vars.CRANE_POSTHOG_KEY }}
+          NEXT_PUBLIC_CRANE_POSTHOG_HOST: ${{ vars.CRANE_POSTHOG_HOST || 'https://eu.i.posthog.com' }}
+          NEXT_PUBLIC_CRANE_BAIDU_SITE_ID: ${{ vars.CRANE_BAIDU_SITE_ID }}
 
       - name: Disable Jekyll processing
         run: touch out/.nojekyll

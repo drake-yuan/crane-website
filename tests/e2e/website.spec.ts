@@ -95,7 +95,10 @@ test.describe('English locale', () => {
     const canonical = page.locator('link[rel="canonical"]');
     await expect(canonical).toHaveAttribute('href', /\/en\/$/);
 
-    await expect(page.getByRole('link', { name: 'Explore the product' }).first()).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Download Crane (Windows)' }).first(),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Read the docs' }).first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 });

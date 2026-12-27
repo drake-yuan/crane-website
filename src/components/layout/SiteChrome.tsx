@@ -5,6 +5,8 @@ import type { Locale } from '@/i18n/config';
 import { localePath } from '@/i18n/config';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
+import { releaseManifest } from '@/lib/release';
 
 /**
  * Shared page chrome for both locale roots: skip link, header, footer and the
@@ -19,7 +21,8 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
     name: 'Crane',
     applicationCategory: 'DeveloperApplication',
     applicationSubCategory: 'AI-native software development',
-    operatingSystem: 'Windows',
+    operatingSystem: 'Windows 10, Windows 11',
+    softwareVersion: releaseManifest.version,
     description: content.meta.description,
     url: `${siteConfig.url}${localePath(locale)}`,
     inLanguage: locale === 'zh' ? 'zh-CN' : 'en',
@@ -35,8 +38,8 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
       availability: 'https://schema.org/PreOrder',
       description:
         locale === 'zh'
-          ? '产品预览阶段，正式下载与定价尚未公布。'
-          : 'Product preview stage; public download and pricing are not announced yet.',
+          ? 'Controlled Beta 0.1：Windows x64 受控测试包；公开发布审批完成前不提供公开下载链接，macOS 版本待真机验证。'
+          : 'Controlled Beta 0.1: controlled-test build for Windows x64; no public download link until release approval, macOS pending real-device verification.',
     },
   };
 
@@ -48,6 +51,7 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
       <SiteHeader locale={locale} nav={content.nav} />
       {children}
       <SiteFooter content={content.footer} locale={locale} />
+      <AnalyticsProvider locale={locale} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

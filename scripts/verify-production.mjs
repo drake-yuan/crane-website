@@ -1,0 +1,257 @@
+#!/usr/bin/env node
+/**
+ * Production-layout verification of the exported site (`out/` served under
+ * `/crane-website`, exactly like the GitHub Pages project site).
+ *
+ * Requires a production build (`npm run build` with default basePath). Uses the
+ * local Chrome/Chromium binary (CHROMIUM_PATH or the Windows default) and does
+ * not add any dependencies.
+ */
+import { spawn } from 'node:child_process';
+import { existsSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { chromium } from '@playwright/test';
+
+const port = Number(process.env.PORT ?? 3210);
+const basePath = '/crane-website';
+const origin = `http://127.0.0.1:${port}`;
+const baseUrl = `${origin}${basePath}`;
+const chromePath =
+  process.env.CHROMIUM_PATH ??
+  (process.platform === 'win32'
+    ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+    : undefined);
+
+const routes = [
+  { path: '/', lang: 'zh-CN', heading: 'Crane' },
+  { path: '/en/', lang: 'en', heading: 'Crane' },
+  { path: '/download/', lang: 'zh-CN' },
+  { path: '/en/download/', lang: 'en' },
+  { path: '/docs/', lang: 'zh-CN' },
+  { path: '/en/docs/', lang: 'en' },
+  { path: '/feedback/', lang: 'zh-CN' },
+  { path: '/en/feedback/', lang: 'en' },
+  { path: '/privacy/', lang: 'zh-CN' },
+  { path: '/en/privacy/', lang: 'en' },
+];
+const viewports = [
+  { name: 'desktop', width: 1440, height: 900 },
+  { name: 'mobile', width: 390, height: 844 },
+];
+
+const server = spawn(process.execPath, ['scripts/serve-out.mjs'], {
+  cwd: process.cwd(),
+  env: { ...process.env, PORT: String(port), BASE_PATH: basePath },
+  stdio: ['ignore', 'pipe', 'pipe'],
+});
+
+async function waitForServer() {
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    try {
+      const response = await fetch(`${baseUrl}/`);
+      if (response.ok) return;
+    } catch {
+      /* not ready yet */
+    }
+    await new Promise((resolveDelay) => setTimeout(resolveDelay, 200));
+  }
+  throw new Error('preview server did not start');
+}
+
+const errors = [];
+const pages = [];
+
+try {
+  await waitForServer();
+  const browser = await chromium.launch({
+    executablePath: chromePath && existsSync(chromePath) ? chromePath : undefined,
+    headless: true,
+  });
+  const allInternalHrefs = new Set();
+
+  for (const viewport of viewports) {
+    for (const route of routes) {
+      const context = await browser.newContext({
+        viewport: { width: viewport.width, height: viewport.height },
+        locale: route.lang,
+      });
+      const page = await context.newPage();
+      const consoleErrors = [];
+      const pageErrors = [];
+      const failedRequests = [];
+      const analyticsRequests = [];
+      page.on('console', (message) => {
+        if (message.type() === 'error') consoleErrors.push(message.text());
+      });
+      page.on('pageerror', (error) => pageErrors.push(String(error)));
+      page.on('requestfailed', (request) => failedRequests.push(request.url()));
+      page.on('request', (request) => {
+        const url = request.url();
+        if (/posthog\.com|hm\.baidu\.com/iu.test(url)) analyticsRequests.push(url);
+      });
+
+      const response = await page.goto(`${baseUrl}${route.path}`, { waitUntil: 'networkidle' });
+      // Scroll through the page so lazy-loaded images are requested before checking.
+      // A lazy <img> can report complete=true with naturalWidth=0 before its
+      // request starts, so give each viewport step time to trigger loading.
+      await page.evaluate(async () => {
+        for (let y = 0; y <= document.body.scrollHeight; y += 500) {
+          window.scrollTo(0, y);
+          await new Promise((resolveDelay) => setTimeout(resolveDelay, 150));
+        }
+        window.scrollTo(0, 0);
+      });
+      await page.waitForTimeout(800);
+      const status = response?.status() ?? 0;
+      const snapshot = await page.evaluate(() => {
+        const images = [...document.images].map((image) => ({
+          src: image.currentSrc || image.src,
+          complete: image.complete,
+          naturalWidth: image.naturalWidth,
+        }));
+        const links = [...document.querySelectorAll('a[href]')].map((anchor) =>
+          anchor.getAttribute('href'),
+        );
+        return {
+          title: document.title,
+          lang: document.documentElement.lang,
+          h1Count: document.querySelectorAll('h1').length,
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+          images,
+          links,
+          bodyTextLength: document.body.innerText.trim().length,
+        };
+      });
+      if (status !== 200) errors.push(`${viewport.name} ${route.path}: HTTP ${status}`);
+      if (route.lang && snapshot.lang !== route.lang)
+        errors.push(`${viewport.name} ${route.path}: lang ${snapshot.lang} != ${route.lang}`);
+      if (snapshot.h1Count !== 1)
+        errors.push(`${viewport.name} ${route.path}: H1 count ${snapshot.h1Count}`);
+      if (snapshot.overflow > 1)
+        errors.push(`${viewport.name} ${route.path}: horizontal overflow ${snapshot.overflow}px`);
+      if (snapshot.bodyTextLength < 100)
+        errors.push(`${viewport.name} ${route.path}: unexpectedly little content`);
+      for (const image of snapshot.images) {
+        if (!image.complete || image.naturalWidth === 0)
+          errors.push(`${viewport.name} ${route.path}: broken image ${image.src}`);
+      }
+      for (const href of snapshot.links) {
+        if (!href) continue;
+        if (href.startsWith('#') || /^https?:\/\//u.test(href) || href.startsWith('mailto:'))
+          continue;
+        if (href.startsWith(basePath)) allInternalHrefs.add(href);
+        else if (href.startsWith('/'))
+          errors.push(`${viewport.name} ${route.path}: unprefixed internal link ${href}`);
+      }
+      if (consoleErrors.length > 0)
+        errors.push(`${viewport.name} ${route.path}: console errors ${consoleErrors.join(' | ')}`);
+      if (pageErrors.length > 0)
+        errors.push(`${viewport.name} ${route.path}: page errors ${pageErrors.join(' | ')}`);
+      if (failedRequests.length > 0)
+        errors.push(
+          `${viewport.name} ${route.path}: failed requests ${failedRequests.join(' | ')}`,
+        );
+      if (analyticsRequests.length > 0)
+        errors.push(
+          `${viewport.name} ${route.path}: unexpected analytics request (no key configured) ${analyticsRequests.join(' | ')}`,
+        );
+      pages.push({
+        viewport: viewport.name,
+        route: route.path,
+        status,
+        title: snapshot.title,
+        lang: snapshot.lang,
+        h1Count: snapshot.h1Count,
+        images: snapshot.images.length,
+        overflow: snapshot.overflow,
+      });
+      await context.close();
+    }
+  }
+
+  // Route-specific assertions on a desktop page.
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+  const heroHrefs = await page.evaluate(() =>
+    [...document.querySelectorAll('a[href]')].map((anchor) => anchor.getAttribute('href')),
+  );
+  if (!heroHrefs.includes(`${basePath}/download/`))
+    errors.push('home: missing Windows download CTA target /crane-website/download/');
+  if (!heroHrefs.includes(`${basePath}/docs/`))
+    errors.push('home: missing docs CTA target /crane-website/docs/');
+
+  await page.goto(`${baseUrl}/download/`, { waitUntil: 'networkidle' });
+  const downloadInfo = await page.evaluate(() => ({
+    executableAnchors: [...document.querySelectorAll('a[href]')]
+      .map((anchor) => anchor.getAttribute('href') ?? '')
+      .filter((href) => /\.(exe|dmg|zip|msi)(\?|$)/iu.test(href)),
+    text: document.body.innerText,
+  }));
+  for (const required of [
+    'Crane-Setup-0.1.0-win-x64.exe',
+    '0b953ebf6c7fe6423e10e2acc17f0a9b93b0c79395222b1cf1941334a373f11c',
+    '0.1.0',
+  ]) {
+    if (!downloadInfo.text.includes(required))
+      errors.push(`download page missing manifest string: ${required}`);
+  }
+  if (downloadInfo.executableAnchors.length > 0)
+    errors.push(
+      `download page exposes unavailable artifact links: ${downloadInfo.executableAnchors.join(', ')}`,
+    );
+
+  await page.goto(`${baseUrl}/docs/`, { waitUntil: 'networkidle' });
+  const langHref = await page
+    .locator('a[data-analytics-event="language_switch"]')
+    .first()
+    .getAttribute('href');
+  if (langHref !== `${basePath}/en/docs/`)
+    errors.push(`docs language switch href ${langHref} != ${basePath}/en/docs/`);
+  if (langHref) {
+    await page.goto(`${origin}${langHref}`, { waitUntil: 'networkidle' });
+    const backHref = await page
+      .locator('a[data-analytics-event="language_switch"]')
+      .first()
+      .getAttribute('href');
+    if (backHref !== `${basePath}/docs/`)
+      errors.push(`en docs language switch href ${backHref} != ${basePath}/docs/`);
+  }
+
+  const notFound = await page.goto(`${baseUrl}/does-not-exist/`, { waitUntil: 'networkidle' });
+  if (notFound?.status() !== 404) errors.push(`unknown route status ${notFound?.status()} != 404`);
+
+  await context.close();
+  await browser.close();
+
+  // Verify every internal link collected from rendered pages responds 200 (or redirects to 200).
+  const checkedHrefs = [...allInternalHrefs].sort();
+  const linkResults = [];
+  for (const href of checkedHrefs) {
+    const target = `${origin}${href.split('#')[0]}`;
+    const response = await fetch(target, { redirect: 'follow' });
+    linkResults.push({ href, status: response.status });
+    if (response.status !== 200)
+      errors.push(`rendered internal link ${href} -> HTTP ${response.status}`);
+  }
+
+  const report = {
+    baseUrl,
+    generatedAt: new Date().toISOString(),
+    browser: chromePath && existsSync(chromePath) ? chromePath : 'playwright chromium',
+    routeChecks: pages.length,
+    routesChecked: routes.map((route) => route.path),
+    viewports: viewports.map((viewport) => viewport.name),
+    renderedInternalLinksChecked: linkResults.length,
+    downloadPageArtifactAnchors: downloadInfo.executableAnchors,
+    analyticsRequestsSeen: 0,
+    errors,
+    result: errors.length === 0 ? 'pass' : 'fail',
+  };
+  const outPath = process.env.PRODUCTION_REPORT_PATH;
+  if (outPath) writeFileSync(resolve(outPath), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+  console.log(JSON.stringify(report, null, 2));
+  process.exitCode = errors.length === 0 ? 0 : 1;
+} finally {
+  server.kill();
+}

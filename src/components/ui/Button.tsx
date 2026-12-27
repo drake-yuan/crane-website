@@ -9,6 +9,8 @@ type ButtonProps = {
   variant?: 'primary' | 'secondary' | 'quiet';
   withArrow?: boolean;
   className?: string;
+  analyticsEvent?: string;
+  analyticsPlatform?: string;
 };
 
 export function Button({
@@ -17,9 +19,16 @@ export function Button({
   variant = 'primary',
   withArrow = false,
   className,
+  analyticsEvent,
+  analyticsPlatform,
 }: ButtonProps) {
   return (
-    <Link href={href} className={`${styles.button} ${styles[variant]} ${className ?? ''}`}>
+    <Link
+      href={href}
+      className={`${styles.button} ${styles[variant]} ${className ?? ''}`}
+      data-analytics-event={analyticsEvent}
+      data-platform={analyticsPlatform}
+    >
       <span>{children}</span>
       {withArrow ? <Icon name="arrow-up-right" size={16} strokeWidth={1.8} /> : null}
     </Link>

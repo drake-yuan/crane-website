@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Icon } from '@/components/common/Icon';
 import type { NavContent } from '@/content/types';
 import { localeMeta, localePath, otherLocale, type Locale } from '@/i18n/config';
@@ -19,7 +20,24 @@ export function SiteHeader({ locale, nav }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname() || '/';
   const targetLocale = otherLocale(locale);
+
+  const resolveNavHref = (href: string) => {
+    if (href.startsWith('#')) return assetPath(`${localePath(locale)}${href}`);
+    if (href.startsWith('/')) return assetPath(localePath(locale, href));
+    return href;
+  };
+
+  let neutralRoute = pathname;
+  if (siteConfig.basePath && neutralRoute.startsWith(siteConfig.basePath)) {
+    neutralRoute = neutralRoute.slice(siteConfig.basePath.length) || '/';
+  }
+  if (neutralRoute === '/en' || neutralRoute.startsWith('/en/')) {
+    neutralRoute = neutralRoute.slice(3) || '/';
+  }
+  neutralRoute = neutralRoute.replace(/\/+$/u, '') || '/';
+  const targetLocaleHref = assetPath(localePath(targetLocale, neutralRoute));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -60,7 +78,7 @@ export function SiteHeader({ locale, nav }: SiteHeaderProps) {
     const hash = window.location.hash;
     if (!hash) return;
     event.preventDefault();
-    window.location.href = `${assetPath(localePath(targetLocale))}${hash}`;
+    window.location.href = `${targetLocaleHref}${hash}`;
   };
 
   return (
@@ -81,7 +99,7 @@ export function SiteHeader({ locale, nav }: SiteHeaderProps) {
           <ul className={styles.navList}>
             {nav.links.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className={styles.navLink}>
+                <a href={resolveNavHref(link.href)} className={styles.navLink}>
                   {link.label}
                 </a>
               </li>
@@ -91,12 +109,14 @@ export function SiteHeader({ locale, nav }: SiteHeaderProps) {
 
         <div className={styles.actions}>
           <a
-            href={assetPath(localePath(targetLocale))}
+            href={targetLocaleHref}
             hrefLang={localeMeta[targetLocale].htmlLang}
             lang={localeMeta[targetLocale].htmlLang}
             className={styles.langSwitch}
             aria-label={`${nav.languageLabel}: ${localeMeta[targetLocale].label}`}
             onClick={handleLanguageSwitch}
+            data-analytics-event="language_switch"
+            data-platform={targetLocale}
           >
             <Icon name="globe" size={15} />
             <span>{localeMeta[targetLocale].shortLabel}</span>
@@ -131,7 +151,11 @@ export function SiteHeader({ locale, nav }: SiteHeaderProps) {
           <ul>
             {nav.links.map((link, index) => (
               <li key={link.href}>
-                <a href={link.href} className={styles.mobileLink} onClick={() => setOpen(false)}>
+                <a
+                  href={resolveNavHref(link.href)}
+                  className={styles.mobileLink}
+                  onClick={() => setOpen(false)}
+                >
                   <span className={styles.mobileIndex}>{String(index + 1).padStart(2, '0')}</span>
                   {link.label}
                 </a>
@@ -149,7 +173,7 @@ export function SiteHeader({ locale, nav }: SiteHeaderProps) {
             <Icon name="arrow-up-right" size={16} strokeWidth={1.8} />
           </Link>
           <a
-            href={assetPath(localePath(targetLocale))}
+            href={targetLocaleHref}
             hrefLang={localeMeta[targetLocale].htmlLang}
             lang={localeMeta[targetLocale].htmlLang}
             className={styles.mobileLang}
@@ -157,6 +181,8 @@ export function SiteHeader({ locale, nav }: SiteHeaderProps) {
               setOpen(false);
               handleLanguageSwitch(event);
             }}
+            data-analytics-event="language_switch"
+            data-platform={targetLocale}
           >
             <Icon name="globe" size={15} />
             {localeMeta[targetLocale].label}

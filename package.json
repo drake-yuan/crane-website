@@ -9,12 +9,15 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "verify:analytics": "node scripts/verify-analytics-config.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:e2e": "playwright test",
     "test:e2e:update": "playwright test --update-snapshots",
     "preview": "node scripts/serve-out.mjs",
-    "clean": "node -e \"import('node:fs').then(fs=>{fs.rmSync('out',{recursive:true,force:true});fs.rmSync('.next',{recursive:true,force:true})})\""
+    "clean": "node -e \"import('node:fs').then(fs=>{fs.rmSync('out',{recursive:true,force:true});fs.rmSync('.next',{recursive:true,force:true})})\"",
+    "verify:links": "node scripts/check-static-links.mjs",
+    "verify:production": "node scripts/verify-production.mjs"
   },
   "dependencies": {
     "next": "15.5.31",

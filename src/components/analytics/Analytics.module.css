@@ -1,0 +1,110 @@
+.bannerWrap {
+  position: fixed;
+  z-index: 80;
+  left: 0;
+  right: 0;
+  bottom: 1rem;
+  padding-inline: var(--gutter);
+  pointer-events: none;
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0.85rem 1rem 0.85rem 1.15rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: rgba(13, 18, 16, 0.97);
+  box-shadow: var(--shadow-panel);
+  pointer-events: auto;
+}
+
+.bannerText {
+  flex: 1 1 28rem;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+
+.bannerLink {
+  color: var(--color-acid);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.bannerActions,
+.consentButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.allowButton,
+.denyButton {
+  min-height: 36px;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.allowButton {
+  border: 1px solid transparent;
+  background: var(--color-acid);
+  color: #10150b;
+}
+
+.allowButton:hover {
+  filter: brightness(1.06);
+}
+
+.denyButton {
+  border: 1px solid var(--color-border-strong);
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.denyButton:hover {
+  border-color: var(--color-border-accent);
+  color: var(--color-text-primary);
+}
+
+.consentControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.consentState {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+  .banner {
+    padding: 0.85rem;
+  }
+
+  .bannerActions {
+    width: 100%;
+  }
+
+  .bannerActions button {
+    flex: 1;
+  }
+}

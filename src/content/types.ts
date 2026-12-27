@@ -46,6 +46,14 @@ export type HeroContent = {
   description: string;
   primaryCta: CtaLink;
   secondaryCta: CtaLink;
+  realShot: {
+    src: string;
+    srcSet: string;
+    width: number;
+    height: number;
+    alt: string;
+    caption: string;
+  };
   proofPoints: string[];
   visual: {
     title: string;

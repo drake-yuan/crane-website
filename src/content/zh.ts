@@ -37,10 +37,10 @@ export const zhCN: SiteContent = {
       { label: '产品界面', href: '#product' },
       { label: '核心优势', href: '#advantages' },
       { label: '工作方式', href: '#workflow' },
-      { label: '可信交付', href: '#trust' },
+      { label: '文档', href: '/docs' },
       { label: '常见问题', href: '#faq' },
     ],
-    cta: { label: '探索产品界面', href: '#product' },
+    cta: { label: '下载', href: '/download' },
   },
 
   hero: {
@@ -50,8 +50,17 @@ export const zhCN: SiteContent = {
     category: '本地优先的 Agent 任务执行与协作平台，面向 AI Native 软件研发工作流。',
     description:
       '从任务目标到执行接力，再到验证与交付，Crane 把分散的 Agent 能力组织成一条更连贯、可追踪的软件研发工作流。',
-    primaryCta: { label: '探索 Crane 工作界面', href: '#product' },
-    secondaryCta: { label: '了解核心优势', href: '#advantages' },
+    primaryCta: { label: '下载 Crane（Windows）', href: '/download' },
+    secondaryCta: { label: '阅读文档', href: '/docs' },
+    realShot: {
+      src: '/images/product/real/agents-real-800.webp',
+      srcSet:
+        '/images/product/real/agents-real-800.webp 800w, /images/product/real/agents-real-1600.webp 1600w',
+      width: 1600,
+      height: 1171,
+      alt: 'Crane Desktop Agents 页面真实 Host 截图：显示已发现的 Agent 与能力验证状态。',
+      caption: '真实 Host 界面截图 · Agents（演示仓库，由 mock 执行器运行）',
+    },
     proofPoints: ['以任务为中心', '上下文可交接', '交付可检查'],
     visual: {
       title: '从目标到交付 · 任务执行链',
@@ -522,9 +531,9 @@ export const zhCN: SiteContent = {
     kicker: 'MAKE WORK FLOW',
     titleLines: ['让 Agent 更好地工作。', '让你更清楚地交付。'],
     body: 'Crane 把任务、执行过程和结果证据连接起来，让智能协作不止于「跑起来」，而是看得见、查得到、交得出去。',
-    primaryCta: { label: '查看产品界面', href: '#product' },
-    secondaryCta: { label: '了解可信交付', href: '#trust' },
-    note: '当前为产品预览阶段，下载与社区入口将在正式发布时开放。',
+    primaryCta: { label: '下载 Crane Beta 0.1', href: '/download' },
+    secondaryCta: { label: '查看使用文档', href: '/docs' },
+    note: '当前为 Controlled Beta 0.1：Windows x64 受控测试包；下载按钮在公开审批通过后开放，macOS 版本待真机验证。',
   },
 
   footer: {
@@ -545,16 +554,16 @@ export const zhCN: SiteContent = {
         title: '资源',
         links: [
           { label: '常见问题', href: '#faq' },
-          { label: '文档', href: null },
-          { label: 'GitHub', href: null },
-          { label: '下载', href: null },
-          { label: '社区', href: null },
+          { label: '文档', href: '/docs' },
+          { label: '下载', href: '/download' },
+          { label: '反馈', href: '/feedback' },
+          { label: 'GitHub', href: 'https://github.com/drake-yuan/crane-website' },
         ],
       },
       {
         title: '法律',
         links: [
-          { label: '隐私政策', href: null },
+          { label: '隐私与遥测', href: '/privacy' },
           { label: '服务条款', href: null },
         ],
       },

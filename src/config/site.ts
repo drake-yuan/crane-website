@@ -31,16 +31,24 @@ export const siteConfig = {
   tagline: 'Put your agents to work as one.',
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? null,
   /**
-   * Every external destination below is unconfirmed. The footer lists them as
-   * "coming soon" until the product owner confirms the real address.
+   * Destinations confirmed for the Beta 0.1 website. `terms` stays `null` until
+   * a reviewed terms document exists — the footer renders it as "coming soon".
+   * GitHub points at the public website repository, which is also the feedback
+   * intake (GitHub Issues).
    */
   links: {
-    github: null,
-    download: null,
-    docs: null,
-    community: null,
-    privacy: null,
+    github: 'https://github.com/drake-yuan/crane-website',
+    download: '/download',
+    docs: '/docs',
+    community: '/feedback',
+    privacy: '/privacy',
     terms: null,
+  },
+  /** Public issue tracker used as the static site's feedback intake. */
+  feedback: {
+    repository: 'drake-yuan/crane-website',
+    issuesUrl: 'https://github.com/drake-yuan/crane-website/issues',
+    newIssueUrl: 'https://github.com/drake-yuan/crane-website/issues/new',
   },
   assets: {
     appIcon: withBasePath('/brand/crane-app-icon.png'),

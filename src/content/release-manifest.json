@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "product": "Crane",
+  "version": "0.1.0",
+  "tag": "v0.1.0",
+  "channel": "closed-beta",
+  "releaseDate": "2026-12-27",
+  "gitCommit": "214f2f04aa1847b19885972e50851448a02b29f0",
+  "generatedAt": "2026-12-27T03:07:18.133Z",
+  "workflowUrl": null,
+  "artifacts": [
+    {
+      "platform": "windows",
+      "architecture": "x64",
+      "filename": "Crane-Setup-0.1.0-win-x64.exe",
+      "sizeBytes": 181750742,
+      "sha256": "0b953ebf6c7fe6423e10e2acc17f0a9b93b0c79395222b1cf1941334a373f11c",
+      "signature": "unsigned",
+      "notarization": "not_applicable",
+      "downloadUrl": null,
+      "installVerification": "verified",
+      "workflowUrl": null
+    }
+  ]
+}

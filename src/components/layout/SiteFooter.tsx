@@ -34,9 +34,24 @@ export function SiteFooter({ content, locale }: Props) {
                 {column.links.map((link) =>
                   link.href ? (
                     <li key={link.label}>
-                      <Link href={localePath(locale, link.href)} className={styles.link}>
-                        {link.label}
-                      </Link>
+                      {/^https?:\/\//u.test(link.href) ? (
+                        <a
+                          href={link.href}
+                          className={styles.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-analytics-event={
+                            link.href.includes('github.com') ? 'github_click' : undefined
+                          }
+                          data-placement="footer"
+                        >
+                          {link.label}
+                        </a>
+                      ) : (
+                        <Link href={localePath(locale, link.href)} className={styles.link}>
+                          {link.label}
+                        </Link>
+                      )}
                     </li>
                   ) : (
                     <li key={link.label} className={styles.soon}>

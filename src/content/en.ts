@@ -37,10 +37,10 @@ export const en: SiteContent = {
       { label: 'Product', href: '#product' },
       { label: 'Why Crane', href: '#advantages' },
       { label: 'How it works', href: '#workflow' },
-      { label: 'Trust & control', href: '#trust' },
+      { label: 'Docs', href: '/docs' },
       { label: 'FAQ', href: '#faq' },
     ],
-    cta: { label: 'Explore the product', href: '#product' },
+    cta: { label: 'Download', href: '/download' },
   },
 
   hero: {
@@ -51,8 +51,17 @@ export const en: SiteContent = {
       'A local-first agent task execution and coordination platform for AI-native software development.',
     description:
       'From task intent and execution handoffs to verification and delivery, Crane brings the agents you already use into a more coordinated, inspectable software workflow.',
-    primaryCta: { label: 'Explore the product interface', href: '#product' },
-    secondaryCta: { label: 'See what makes Crane different', href: '#advantages' },
+    primaryCta: { label: 'Download Crane (Windows)', href: '/download' },
+    secondaryCta: { label: 'Read the docs', href: '/docs' },
+    realShot: {
+      src: '/images/product/real/agents-real-800.webp',
+      srcSet:
+        '/images/product/real/agents-real-800.webp 800w, /images/product/real/agents-real-1600.webp 1600w',
+      width: 1600,
+      height: 1171,
+      alt: 'Real Host screenshot of Crane Desktop Agents page showing detected agents and capability verification states.',
+      caption: 'Real Host screenshot · Agents (demo repo, run by mock executor)',
+    },
     proofPoints: ['Task-centric', 'Handoff-ready context', 'Inspectable delivery'],
     visual: {
       title: 'From intent to outcome · Execution flow',
@@ -535,9 +544,9 @@ export const en: SiteContent = {
     kicker: 'MAKE WORK FLOW',
     titleLines: ['Help agents work better.', 'Make delivery clearer.'],
     body: 'Crane connects the task, the execution process and the evidence behind the result — so intelligent collaboration is not just running, but visible, inspectable and ready to hand off.',
-    primaryCta: { label: 'Explore the product', href: '#product' },
-    secondaryCta: { label: 'Understand the trust model', href: '#trust' },
-    note: 'Crane is in product preview. Download and community entries will open at public release.',
+    primaryCta: { label: 'Download Crane Beta 0.1', href: '/download' },
+    secondaryCta: { label: 'Read the docs', href: '/docs' },
+    note: 'Controlled Beta 0.1: controlled-test build for Windows x64. The download button opens after public-release approval; macOS awaits real-device verification.',
   },
 
   footer: {
@@ -561,16 +570,16 @@ export const en: SiteContent = {
         title: 'Resources',
         links: [
           { label: 'FAQ', href: '#faq' },
-          { label: 'Documentation', href: null },
-          { label: 'GitHub', href: null },
-          { label: 'Download', href: null },
-          { label: 'Community', href: null },
+          { label: 'Documentation', href: '/docs' },
+          { label: 'Download', href: '/download' },
+          { label: 'Feedback', href: '/feedback' },
+          { label: 'GitHub', href: 'https://github.com/drake-yuan/crane-website' },
         ],
       },
       {
         title: 'Legal',
         links: [
-          { label: 'Privacy policy', href: null },
+          { label: 'Privacy & telemetry', href: '/privacy' },
           { label: 'Terms of service', href: null },
         ],
       },
