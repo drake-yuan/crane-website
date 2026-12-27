@@ -7,6 +7,7 @@ type ButtonProps = {
   href: string;
   children: ReactNode;
   variant?: 'primary' | 'secondary' | 'quiet';
+  inverse?: boolean;
   withArrow?: boolean;
   className?: string;
   analyticsEvent?: string;
@@ -17,6 +18,7 @@ export function Button({
   href,
   children,
   variant = 'primary',
+  inverse = false,
   withArrow = false,
   className,
   analyticsEvent,
@@ -25,7 +27,7 @@ export function Button({
   return (
     <Link
       href={href}
-      className={`${styles.button} ${styles[variant]} ${className ?? ''}`}
+      className={`${styles.button} ${styles[variant]} ${inverse ? styles.inverse : ''} ${className ?? ''}`}
       data-analytics-event={analyticsEvent}
       data-platform={analyticsPlatform}
     >

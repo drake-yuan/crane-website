@@ -2,10 +2,10 @@ import { getContent } from '@/content';
 import type { Locale } from '@/i18n/config';
 import { HeroSection } from '@/sections/Hero/HeroSection';
 import { ProofStrip } from '@/sections/ProofStrip/ProofStrip';
-import { ProductShowcase } from '@/sections/ProductShowcase/ProductShowcase';
-import { CoreAdvantages } from '@/sections/CoreAdvantages/CoreAdvantages';
-import { HowItWorks } from '@/sections/HowItWorks/HowItWorks';
-import { TrustAndControl } from '@/sections/TrustAndControl/TrustAndControl';
+import { ProblemSection } from '@/sections/Problem/ProblemSection';
+import { WorkflowSection } from '@/sections/Workflow/WorkflowSection';
+import { ReviewSection } from '@/sections/Review/ReviewSection';
+import { AgentsSection } from '@/sections/Agents/AgentsSection';
 import { FaqSection } from '@/sections/FAQ/FaqSection';
 import { ClosingCta } from '@/sections/ClosingCta/ClosingCta';
 
@@ -20,10 +20,10 @@ export function HomeSections({ locale }: { locale: Locale }) {
     <main id="main">
       <HeroSection hero={content.hero} locale={locale} />
       <ProofStrip label={content.proof.label} items={content.proof.items} />
-      <ProductShowcase content={content.product} />
-      <CoreAdvantages content={content.advantages} />
-      <HowItWorks content={content.workflow} />
-      <TrustAndControl content={content.trust} />
+      <ProblemSection content={content.problem} />
+      <WorkflowSection content={content.workflow} stages={content.hero.visual.stages} locale={locale} />
+      <ReviewSection content={content.trust} />
+      <AgentsSection content={content.agents} />
       <FaqSection content={content.faq} />
       <ClosingCta content={content.closing} locale={locale} />
     </main>

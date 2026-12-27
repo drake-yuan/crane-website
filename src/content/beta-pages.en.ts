@@ -3,7 +3,7 @@ import type { BetaPagesContent } from './beta-pages.types';
 export const betaPagesEn: BetaPagesContent = {
   common: {
     breadcrumbHome: 'Home',
-    versionBadge: 'Controlled Beta 0.1',
+    versionBadge: 'Beta 0.1 · Windows x64',
     comingSoon: 'Coming soon',
     backHome: 'Back to home',
     docsLinkLabel: 'Read the docs',
@@ -13,16 +13,16 @@ export const betaPagesEn: BetaPagesContent = {
   },
 
   download: {
-    metaTitle: 'Download Crane 0.1.0 — Controlled Beta',
+    metaTitle: 'Download Crane 0.1.0 — Beta 0.1',
     metaDescription:
-      'Crane Controlled Beta 0.1 downloads: Windows x64 installer, SHA-256, signature status, install and upgrade notes, known issues.',
-    eyebrow: 'DOWNLOAD · CONTROLLED BETA 0.1',
+      'Crane Beta 0.1 downloads: Windows x64 installer, SHA-256, signature status, install and upgrade notes, known issues.',
+    eyebrow: 'DOWNLOAD · BETA 0.1',
     title: 'Download Crane Beta 0.1',
-    lead: 'Crane is a local-first agent task execution and coordination platform. Beta 0.1 prioritizes controlled-test users on Windows x64; the macOS build opens only after build and real-device install verification pass.',
+    lead: 'Crane is a local-first task execution and delivery verification layer for coding agents. The Windows x64 Beta 0.1 installer has passed real installation and launch verification; macOS opens after build and real-device install verification pass.',
     versionLabel: 'Version',
     releaseDateLabel: 'Release date',
     channelLabel: 'Channel',
-    channelValue: 'Closed Beta (controlled test)',
+    channelValue: 'Closed Beta (early access)',
     commitLabel: 'Build commit',
     windowsName: 'Windows x64 installer',
     windowsRequirement: 'Windows 10 / 11 (x64)',
@@ -127,55 +127,62 @@ export const betaPagesEn: BetaPagesContent = {
     metaTitle: 'Crane Docs — Installation, Agent Setup and Task Lifecycle',
     metaDescription:
       'Crane Beta 0.1 documentation: installation, system requirements, agent setup and compatibility, creating your first task, Builder/Reviewer, Review/Fix/Re-review, diff and delivery, troubleshooting, privacy and telemetry.',
-    eyebrow: 'DOCUMENTATION · BETA 0.1',
-    title: 'Crane documentation',
-    lead: 'From installation and configuring the coding agent you already use, to completing a task, inspecting an independent review, verifying the diff and accepting delivery. This page covers Controlled Beta 0.1 (Windows x64).',
+    eyebrow: 'Documentation · Beta 0.1',
+    title: 'Get started with Crane',
+    lead: 'Install Crane, connect the coding agent you already use, and complete your first verifiable delivery in minutes. This guide covers Beta 0.1 (Windows x64).',
     tocLabel: 'On this page',
     versionNote:
-      'Doc version: Beta 0.1 (Windows x64 verified; macOS ARM64 pending real-device verification). Unverified capabilities are marked explicitly and never described as supported.',
+      'Applies to Beta 0.1 · Windows x64 verified; macOS ARM64 pending real-device verification. Unverified capabilities are marked explicitly.',
     sections: [
       {
         id: 'introduction',
-        title: '1. Introduction',
+        title: 'What Crane does for you',
         paragraphs: [
-          'Crane is a local-first agent task execution and coordination platform that sits above the coding agents you already use. It organizes task goals, isolated workspaces, execution handoffs, independent review, verification evidence and human delivery into one traceable flow.',
-          'Crane is not a new underlying coding agent and does not claim to replace developers autonomously. You still choose and sign in to your own agent and model; Crane owns deterministic scheduling, permission boundaries, evidence and delivery gates.',
+          'Describe your goal in one sentence. Crane runs the coding agents already installed on your machine inside an isolated workspace, then collects what happened, which files changed and what passed verification into one delivery you can inspect.',
+          'You keep your existing agents and sessions. Crane handles task structure, preserves work across interruptions, and separates “the agent said it is done” from “it is actually verified”.',
         ],
         bullets: [
-          'Task: goal, acceptance criteria and task state.',
-          'Run: one execution and recovery cycle in an isolated Git worktree; your main branch is not modified directly.',
-          'Attempt: one agent try; failures, cancellations and interruptions leave inspectable state.',
-          'Evidence layers: Agent Reported → Tool Verified → Policy Passed → Human Accepted. An agent’s own report is never treated as verification.',
+          'Task: holds your goal, acceptance criteria and full history.',
+          'Run: one execution cycle in an isolated Git worktree; your main branch stays clean.',
+          'Attempt: one concrete agent try, with inspectable state even on failure or cancellation.',
+          'Four evidence layers: agent report → tool verification → policy check → human acceptance. An agent report is never verification.',
         ],
+        links: [{ label: 'Go to your first task', href: '#create-your-first-task' }],
       },
       {
         id: 'installation',
-        title: '2. Installation',
-        steps: [
-          'Open /download, confirm the Windows x64 installer is publicly released, and record the SHA-256 shown on the page.',
-          'Download Crane-Setup-0.1.0-win-x64.exe and verify it in PowerShell with Get-FileHash .\\Crane-Setup-0.1.0-win-x64.exe -Algorithm SHA256.',
-          'Run the installer and follow the wizard (per-user install, usually no administrator rights). Beta 0.1 is unsigned; verify the source and hash if SmartScreen warns.',
-          'Launch Crane. The app starts its bundled Host service and opens the local data directory.',
-          'Open the Agents page, detect and configure your coding agent, then create your first task.',
+        title: 'Install Crane on Windows x64',
+        paragraphs: [
+          'Before you start: Windows 10/11 x64 and the Beta 0.1 installer from your release channel.',
         ],
-        note: 'Node.js, pnpm and Git are not required just to launch Crane; agent CLI prerequisites depend on how that agent is installed. Installing a newer version over an existing one keeps the user data directory.',
+        steps: [
+          'Open the Download page and check version 0.1.0, filename Crane-Setup-0.1.0-win-x64.exe and the published SHA-256. If no public download entry is available yet, do not use an installer from an unverified source.',
+          'In PowerShell run Get-FileHash .\\Crane-Setup-0.1.0-win-x64.exe -Algorithm SHA256 and confirm it matches the published hash.',
+          'Run the installer and follow the wizard. Beta 0.1 is unsigned; if SmartScreen warns about an unknown publisher, proceed only after the source and hash both match.',
+          'Launch Crane. The bundled local Host comes online automatically; you do not need Node.js, pnpm or Git just to start the app.',
+          'Open Agent environment in the sidebar and click Re-check environment to confirm your local agents.',
+        ],
+        note: 'Installing a newer version over an existing one keeps your local task data directory. Agent CLI prerequisites depend on how that agent is installed.',
       },
       {
         id: 'quick-start',
-        title: '3. Quick Start',
-        steps: [
-          'First launch: wait for system checks and confirm Host status is online.',
-          'Open Agents: detect an installed agent and follow the prompts to sign in or configure it.',
-          'Go to the task composer: pick a local Git repository as the workspace, enter the goal and acceptance criteria.',
-          'Create the task and start a Run: watch the Builder work inside the isolated worktree.',
-          'Inspect the independent Reviewer result; if blocking findings exist, trigger Fix and re-review.',
-          'On the Delivery page inspect the real diff and verification evidence, then accept or reject the delivery yourself.',
+        title: 'Complete your first task in five steps',
+        paragraphs: [
+          'Prerequisites: Crane is running, local Host is online, and at least one agent shows Run ready.',
         ],
-        note: 'If Host is offline, no agent is detected or sign-in fails, the UI explains why and offers a retry entry; see Troubleshooting for the full list.',
+        steps: [
+          'On first launch, wait for environment checks and confirm the Host is online.',
+          'Open Agent environment, click Re-check environment, then select Set as preferred for a verified agent.',
+          'Return to Workbench, pick a local Git repository and branch, write the goal and acceptance criteria, and click Confirm and launch.',
+          'In Execution process follow the six-stage flow, timestamped events and the boundary panel on the right; resolve blocking findings when prompted.',
+          'In Delivery & acceptance review changed files, verification results and evidence, then click Accept this delivery.',
+        ],
+        note: 'If the Host is offline, no agent is detected or sign-in fails, the UI shows the reason and a retry action. See Troubleshooting for symptom-by-symptom fixes.',
+        links: [{ label: 'Jump to troubleshooting', href: '#troubleshooting' }],
       },
       {
         id: 'system-requirements',
-        title: '4. System Requirements',
+        title: 'What your machine needs',
         table: {
           headers: ['Item', 'Minimum', 'Beta 0.1 status'],
           rows: [
@@ -198,26 +205,29 @@ export const betaPagesEn: BetaPagesContent = {
       },
       {
         id: 'agent-setup',
-        title: '5. Agent Setup',
+        title: 'Connect your coding agent',
+        paragraphs: [
+          'Install and sign in to your coding agent CLI in a terminal first so Crane can detect and invoke it. The agent verified end to end on real development tasks in Beta 0.1 is CodeBuddy CLI.',
+        ],
         steps: [
-          'Install and sign in to the coding agent CLI you already use in a terminal (the end-to-end verified agent for Beta 0.1 is CodeBuddy CLI).',
-          'Confirm the agent command works and is signed in; if it is not on PATH, follow the hint on Crane’s Agents page or restart the app after fixing PATH.',
-          'Open Crane’s Agents page, click detect/refresh, and confirm the agent is ready.',
-          'Choose a controlled permission scope and create a task. Model usage and account billing are settled between you and that agent provider.',
+          'Install CodeBuddy CLI (or your preferred agent) and sign in to its service in a terminal.',
+          'Confirm the command runs directly; if it is not found, add its directory to PATH and restart Crane.',
+          'Open Agent environment in Crane, click Re-check environment, and confirm the card shows Run ready.',
+          'Click Set as preferred before creating a task. Model usage and billing stay between you and that provider.',
         ],
         image: {
-          src: '/images/product/real/agents-real-1600.webp',
-          alt: 'Real Crane Host screenshot of the Agents page showing detected agents and capability verification states',
+          src: '/images/product/en-agents-1440.webp',
+          alt: 'Crane Desktop Agent environment: discovery counters and detected agent capability and permission states',
           caption:
-            'Real Host screenshot: Agents page (archived Electron run evidence; the demo repository was run by the mock executor, consuming no model quota).',
+            'Crane Desktop · Agent environment: locally detected agents and permission support.',
         },
-        note: 'Crane does not bundle agent accounts or purchase model credits for you.',
+        note: 'Crane does not bundle agent accounts or purchase model credits. A listed adapter does not mean end-to-end verification.',
       },
       {
         id: 'agent-compatibility',
-        title: '6. Agent Compatibility',
+        title: 'Which agents are verified',
         paragraphs: [
-          '“Detected in the list” is not the same as “fully supported”. The matrix below separates the Beta 0.1 acceptance scope from agents that only have an adapter.',
+          'Check the status label, not just whether a name appears in the list. This matrix separates Beta 0.1 real-task verification from adapters that are present but unverified.',
         ],
         table: {
           headers: ['Agent', 'Beta 0.1 status', 'Notes'],
@@ -243,35 +253,38 @@ export const betaPagesEn: BetaPagesContent = {
       },
       {
         id: 'create-your-first-task',
-        title: '7. Create Your First Task',
+        title: 'Create your first task',
+        paragraphs: [
+          'Prerequisites: a clean local Git repository and at least one agent showing Run ready.',
+        ],
         steps: [
-          'Prepare a local Git repository with a clean working tree or committed current changes.',
-          'Create a task in Crane with a clear goal and acceptance criteria (for example: fix a module defect and add a regression test).',
-          'Choose the workspace, permission scope and configured agent.',
-          'Create the task. Crane creates an isolated worktree for the Run; inspect status, logs and changes on the Run page.',
+          'Open Workbench and select the repository and target branch in New task.',
+          'Write a concrete goal and acceptance criteria, for example “fix add in src/calculator.js and add regression tests”.',
+          'Confirm the permission scope and strategy such as Quality & cost balance, then click Confirm and launch.',
+          'Crane creates an isolated Git worktree from the recorded baseline; follow status, events and changes in Execution process.',
         ],
         bullets: [
-          'Specific task descriptions and verifiable acceptance criteria make delivery easier to judge.',
+          'Specific acceptance criteria make the final decision much easier.',
           'Task titles, prompts, source code and paths are never collected by telemetry.',
-          'Do not put production secrets or personal data into task descriptions.',
+          'Do not run Beta 0.1 on repositories with production secrets or personal data.',
         ],
       },
       {
         id: 'task-lifecycle',
-        title: '8. Task Lifecycle',
+        title: 'When execution stops or fails',
         paragraphs: [
-          'The lifecycle is Task → Run → Attempt. Each Run is one execution and recovery cycle in an isolated Git worktree; an Attempt is one agent try.',
+          'Every task is recorded as Task → Run → Attempt. Runs use an isolated Git worktree and persist state and events to local SQLite, so an interruption never forces you to restate the brief from scratch.',
         ],
         bullets: [
-          'While a Run is active, status, agent output and verification progress are persisted to the local SQLite event store.',
-          'Cancel: Crane stops the current execution and keeps state without deleting your files.',
-          'Host crash: after relaunching Crane, interrupted Runs show an interrupted state and support controlled resume; nothing is silently re-run.',
-          'Failure or blockage: failure classification, logs and a retry entry remain available for you to retry or abandon.',
+          'While running: inspect the event timeline, stage durations and the boundary panel in Execution process.',
+          'Cancel: click Cancel execution; Crane stops the run and keeps completed work without deleting your files.',
+          'Host crash: relaunch Crane, inspect the interrupted state and use controlled resume; nothing is silently re-run.',
+          'Failure or blocked review: inspect the failure classification and logs, then retry, switch executor or handle it manually.',
         ],
       },
       {
         id: 'builder-reviewer',
-        title: '9. Builder / Reviewer',
+        title: 'How independent review stays separate',
         paragraphs: [
           'The Builder is the selected agent that executes the task and edits files in the isolated worktree. The independent Reviewer reads a read-only snapshot materialized from Git commit blobs, not the Builder’s writable workspace.',
           'Reviewer output is structurally validated and constrained by an allowlist; if the Reviewer fails or cannot satisfy the isolation policy, the flow fails closed and never treats unverified output as PASS.',
@@ -280,7 +293,7 @@ export const betaPagesEn: BetaPagesContent = {
       },
       {
         id: 'review-fix-re-review',
-        title: '10. Review / Fix / Re-review',
+        title: 'Fix blocking review findings',
         steps: [
           'After the Builder finishes, the independent Reviewer examines the change and returns a verdict with blocking findings.',
           'If blocking findings exist, Crane runs a Fix round where the Builder repairs them in the isolated workspace.',
@@ -291,26 +304,29 @@ export const betaPagesEn: BetaPagesContent = {
       },
       {
         id: 'diff-delivery',
-        title: '11. Diff & Delivery',
+        title: 'Inspect and accept a delivery',
         paragraphs: [
-          'The Delivery page shows the real Git diff, tool verification results, review results and the four evidence layers: Agent Reported → Tool Verified → Policy Passed → Human Accepted.',
-          'Only after you explicitly accept does delivery move to human_accepted; you can reject, request changes or leave it as is.',
+          'In Delivery & acceptance, review changed files, tool verification results, review verdict and four evidence layers: agent report → tool verification → policy check → human acceptance.',
+          'Only after you click Accept this delivery and confirm does the state become human_accepted; you can also reject, request changes or leave it open.',
         ],
         image: {
-          src: '/images/product/real/delivery-real-1600.webp',
-          alt: 'Real Crane Host screenshot of the Delivery page showing verification evidence, diff and manual acceptance',
+          src: '/images/product/en-light-delivery-1440.webp',
+          alt: 'Crane Desktop delivery verification: changed files, tool verification, independent review and human acceptance shown as separate evidence layers',
           caption:
-            'Real Host screenshot: Delivery page (archived Electron run evidence; the demo repository was run by the mock executor).',
+            'Crane Desktop · Delivery verification: changed files, tool verification and layered evidence.',
         },
         bullets: [
-          'Before accepting, check that the actual diff matches the expected scope.',
-          'If tool verification fails or a Policy Gate blocks the run, do not bypass the gate to force acceptance.',
-          'Accepting a delivery does not automatically merge your main branch; handle it with your own Git workflow.',
+          'Open View Diff before accepting and confirm the changes stay within scope.',
+          'If tool verification fails or a policy gate blocks the run, resolve the cause instead of bypassing the gate.',
+          'Accepting a delivery does not automatically merge your main branch; use your own Git workflow.',
         ],
       },
       {
         id: 'troubleshooting',
-        title: '12. Troubleshooting',
+        title: 'Troubleshoot by symptom',
+        paragraphs: [
+          'Find the symptom you see in the UI, then apply the matching fix. Checking the installer hash and PATH first resolves most setup issues.',
+        ],
         table: {
           headers: ['Symptom', 'Likely cause', 'What to do'],
           rows: [
@@ -359,9 +375,9 @@ export const betaPagesEn: BetaPagesContent = {
       },
       {
         id: 'privacy-telemetry',
-        title: '13. Privacy & Telemetry',
+        title: 'How analytics is off by default',
         paragraphs: [
-          'Crane has usage analytics off by default. Desktop telemetry requires explicit opt-in in Settings; website analytics requires explicit consent in the banner. Declining never affects core functionality.',
+          'Everything is off by default. Desktop telemetry requires explicit opt-in in Settings; website analytics requires clicking Allow anonymous statistics in the bottom-docked bar. Declining never affects core functionality.',
           'Even when enabled, only allowlisted events and constrained properties are sent. Source code, prompts, task descriptions, terminal output, diffs, absolute paths, repository names/URLs, API keys, environment variables, credentials and model context are never collected.',
         ],
         bullets: [
@@ -375,15 +391,16 @@ export const betaPagesEn: BetaPagesContent = {
       },
       {
         id: 'faq',
-        title: '14. FAQ',
+        title: 'Questions before you begin',
         paragraphs: [
-          'Q: Is Crane a new coding agent? A: No. Crane sits above the coding agents you already use and owns task execution, coordination, review, verification and delivery gates.',
-          'Q: Do I need Node.js to install Crane? A: No. The Host runtime is bundled in the installer; your agent CLI may need its own runtime.',
-          'Q: Can I use Claude Code, Codex or other agents? A: Beta 0.1 completed end-to-end acceptance only on CodeBuddy CLI; Codex CLI is Experimental and the remaining adapters are not Beta-accepted.',
-          'Q: Why does Windows warn about an unknown publisher? A: The Beta 0.1 installer is not code-signed; verify the SHA-256 before deciding to run it.',
-          'Q: Is macOS supported? A: macOS ARM64 is under construction and opens on the download page only after build and real-device install verification pass.',
-          'Q: Does Crane auto-merge to main or auto-update? A: No. Accepting a delivery does not auto-merge; Beta 0.1 has no auto-updater, and upgrades install over the previous version while keeping user data.',
+          'Is Crane a new coding agent? No. Crane sits above the coding agents you already use and owns task execution, coordination, review, verification and delivery gates.',
+          'Do I need Node.js to install Crane? No. The Host runtime is bundled in the installer; your agent CLI may need its own runtime.',
+          'Can I use Claude Code, Codex or other agents? Beta 0.1 completed end-to-end acceptance only on CodeBuddy CLI; Codex CLI is Experimental and the remaining adapters are not Beta-accepted.',
+          'Why does Windows warn about an unknown publisher? The Beta 0.1 installer is not code-signed; verify the SHA-256 before deciding to run it.',
+          'Is macOS supported? macOS ARM64 is under construction and opens on the download page only after build and real-device install verification pass.',
+          'Does Crane auto-merge to main or auto-update? No. Accepting a delivery does not auto-merge; Beta 0.1 has no auto-updater, and upgrades install over the previous version while keeping user data.',
         ],
+        links: [{ label: 'Tell us what happened', href: '/feedback' }],
       },
     ],
   },
@@ -487,7 +504,7 @@ export const betaPagesEn: BetaPagesContent = {
     updatedValue: '2026-12-27',
     consentTitle: 'Website analytics choice',
     consentBody:
-      'Website analytics are off by default. No analytics script loads and no event is sent before you explicitly allow it. You can change this choice at any time here; declining or withdrawing clears the anonymous id and attribution stored in your browser.',
+      'Website analytics are off by default and no event is sent to any analytics platform before you explicitly allow it. This release uses PostHog Cloud EU as its only website analytics platform. You can change this choice at any time here; declining or withdrawing clears the anonymous id and attribution stored in your browser.',
     consentStateLabel: 'Current state',
     consentStateAllowed: 'Analytics allowed',
     consentStateDenied: 'Analytics declined',
@@ -503,7 +520,7 @@ export const betaPagesEn: BetaPagesContent = {
           'We do not sell personal data, run ad profiles or train models on your source code, prompts or repositories. Third-party agents and model services apply their own privacy policies to content you send them.',
         ],
         bullets: [
-          'Website: static site with no login and no advertising cookies; analytics only after explicit consent.',
+          'Website: static site with no login and no advertising cookies; analytics only after explicit consent, through PostHog Cloud EU (the only platform in this release).',
           'Desktop: usage analytics off by default and require explicit opt-in in Settings.',
           'Feedback: received through public GitHub Issues; Issues are publicly visible, so redact before submitting.',
         ],
@@ -512,7 +529,8 @@ export const betaPagesEn: BetaPagesContent = {
         id: 'telemetry-disclosure',
         title: '2. Telemetry Disclosure',
         paragraphs: [
-          'Website analytics (consent required): a shared adapter sends events to PostHog EU when a project key is configured at build time, and optionally to Baidu Analytics for page views in China when a site id is configured at build time. Without configured ids the adapter loads nothing and sends nothing.',
+          'Website analytics (consent required): a shared adapter sends allowlisted anonymous events to PostHog Cloud EU (host: https://eu.i.posthog.com), only when a project key is configured and enabled at build time. Session Replay, heatmaps and advertising tracking are not enabled. Without consent or configured credentials the adapter loads nothing and sends nothing.',
+          'Baidu Analytics: the adapter code is retained in the repository but is not enabled in this release. The site does not load its script, does not create an `_hmt` queue and sends no data to Baidu Analytics.',
           'Desktop analytics (off by default, explicit opt-in in Settings): a local queue batches events to PostHog EU when a token is configured. Delivery failures never block the product; the queue has a size cap and retry backoff.',
         ],
         table: {
@@ -552,14 +570,8 @@ export const betaPagesEn: BetaPagesContent = {
             [
               'PostHog EU',
               'Website / desktop event analytics',
-              'Website: consent + build key; desktop: opt-in + token',
+              'Website: consent + build-time key enabled; desktop: opt-in + token',
               'EU region',
-            ],
-            [
-              'Baidu Analytics (optional)',
-              'Website page views',
-              'Consent + build site id; not loaded when unset',
-              'Mainland China',
             ],
             [
               'GitHub Issues',
@@ -576,7 +588,7 @@ export const betaPagesEn: BetaPagesContent = {
           ],
         },
         paragraphs: [
-          'Beta 0.1 has no other third-party analytics SDKs, ad services or data brokers.',
+          'Website analytics in this release uses PostHog Cloud EU only; the Baidu Analytics adapter is retained but not enabled and receives no data. Beta 0.1 has no other third-party analytics SDKs, ad services or data brokers.',
         ],
       },
       {
@@ -585,7 +597,7 @@ export const betaPagesEn: BetaPagesContent = {
         bullets: [
           'Local data: tasks, logs, SQLite and worktree metadata stay in your data directory until you delete them; uninstalling Crane keeps the user data directory by default for upgrades and recovery.',
           'Website anonymous id and attribution: stored only in your browser localStorage; attribution expires after 90 days and is cleared immediately when consent is withdrawn.',
-          'Server-side analytics events: retained according to your PostHog / Baidu project settings; if no project is configured there is no server-side data.',
+          'Server-side analytics events: retained according to your PostHog project settings; if no project is configured there is no server-side data.',
           'GitHub Issues: publicly visible on the repository unless deleted by you or a maintainer.',
         ],
       },

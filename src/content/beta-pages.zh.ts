@@ -3,7 +3,7 @@ import type { BetaPagesContent } from './beta-pages.types';
 export const betaPagesZh: BetaPagesContent = {
   common: {
     breadcrumbHome: '首页',
-    versionBadge: 'Controlled Beta 0.1',
+    versionBadge: 'Beta 0.1 · Windows x64',
     comingSoon: '即将开放',
     backHome: '返回首页',
     docsLinkLabel: '阅读文档',
@@ -13,16 +13,16 @@ export const betaPagesZh: BetaPagesContent = {
   },
 
   download: {
-    metaTitle: '下载 Crane 0.1.0 — Controlled Beta',
+    metaTitle: '下载 Crane 0.1.0 — Beta 0.1',
     metaDescription:
-      'Crane Controlled Beta 0.1 下载页：Windows x64 安装包、SHA-256、签名状态、安装与升级说明、已知问题。',
-    eyebrow: 'DOWNLOAD · CONTROLLED BETA 0.1',
+      'Crane Beta 0.1 下载页：Windows x64 安装包、SHA-256、签名状态、安装与升级说明、已知问题。',
+    eyebrow: '下载 · Beta 0.1',
     title: '下载 Crane Beta 0.1',
-    lead: 'Crane 是本地优先的 Agent 任务执行与协作平台。本次 Beta 优先面向 Windows x64 受控测试用户；macOS 版本将在构建与真机安装验证通过后开放。',
+    lead: 'Crane 是本地优先的 Coding Agent 任务执行与交付验证层。Windows x64 Beta 0.1 安装包已完成真实安装与启动验证；macOS 版本将在构建与真机安装验证通过后开放。',
     versionLabel: '版本',
     releaseDateLabel: '发布日期',
     channelLabel: '渠道',
-    channelValue: 'Closed Beta（受控测试）',
+    channelValue: 'Closed Beta（首批体验）',
     commitLabel: '构建 Commit',
     windowsName: 'Windows x64 安装包',
     windowsRequirement: 'Windows 10 / 11（x64）',
@@ -117,55 +117,58 @@ export const betaPagesZh: BetaPagesContent = {
     metaTitle: 'Crane 文档 — 安装、Agent 配置与任务生命周期',
     metaDescription:
       'Crane Beta 0.1 使用文档：安装、系统要求、Agent 设置与兼容性、创建第一个任务、Builder/Reviewer、Review/Fix/Re-review、Diff 与交付、故障排查、隐私与遥测。',
-    eyebrow: 'DOCUMENTATION · BETA 0.1',
-    title: 'Crane 使用文档',
-    lead: '从安装、配置你已经在用的 Coding Agent，到完成任务、检查独立 Review、验证 Diff 并接受交付。本页内容对应 Controlled Beta 0.1（Windows x64）。',
+    eyebrow: '使用文档 · Beta 0.1',
+    title: '开始使用 Crane',
+    lead: '十分钟内完成安装、连接你已在用的 Coding Agent，并跑通第一个可检查的交付任务。以下适用于 Beta 0.1（Windows x64）。',
     tocLabel: '本页目录',
     versionNote:
-      '文档版本：Beta 0.1（Windows x64 已验证；macOS ARM64 待真机验证）。未验证的能力会明确标记，不会写成已支持。',
+      '适用版本：Beta 0.1 · Windows x64 已验证；macOS ARM64 待真机验证。未验证能力会明确标注。',
     sections: [
       {
         id: 'introduction',
-        title: '1. Introduction',
+        title: 'Crane 能帮你做什么',
         paragraphs: [
-          'Crane 是一个本地优先的 Agent 任务执行与协作平台，位于你已经在使用的 Coding Agent 之上：它把任务目标、隔离工作区、执行接力、独立 Review、验证证据和人工交付组织成同一条可追踪的流程。',
-          'Crane 不是新的底层 Coding Agent，也不宣称全自动替代开发者。你仍然选择并登录自己的 Agent 与模型；Crane 负责确定性调度、权限边界、证据与交付闸门。',
+          '用一句话说明目标，Crane 会调用你本机已经安装的 Coding Agent，在独立工作区里执行，并把它做了什么、改了哪些文件、验证结果如何整理成一份你可以检查的交付。',
+          '你不需要换掉现有 Agent，也不需要自己串联会话记录。Crane 负责组织任务、保留执行现场、处理中断，并把「Agent 说完成了」与「已经验证通过」严格分开。',
         ],
         bullets: [
-          'Task：目标、验收条件与任务状态。',
-          'Run：一次执行与恢复周期，使用独立 Git worktree，不直接改动你的主分支。',
-          'Attempt：Agent 的一次尝试；失败、取消或中断都会留下可检查的状态。',
-          'Evidence layers：Agent Reported → Tool Verified → Policy Passed → Human Accepted。Agent 自述永远不等同于验证通过。',
+          'Task：保存你的目标、验收条件和完整任务历史。',
+          'Run：一次执行周期，使用独立 Git worktree，主分支保持干净。',
+          'Attempt：Agent 的一次具体尝试，失败或中断都会留下可检查的状态。',
+          '四层证据：Agent 自述 → 工具验证 → 策略检查 → 人工接受，Agent 自述永远不等于验证通过。',
         ],
+        links: [{ label: '按步骤完成第一个任务', href: '#create-your-first-task' }],
       },
       {
         id: 'installation',
-        title: '2. Installation',
+        title: '安装 Crane（Windows x64）',
+        paragraphs: ['开始前确认：你使用 Windows 10/11 x64，并已从 Beta 发布渠道获取安装包。'],
         steps: [
-          '打开下载页 /download，确认 Windows x64 安装包已经公开发布并记录页面上的 SHA-256。',
-          '下载 Crane-Setup-0.1.0-win-x64.exe，在 PowerShell 中运行 Get-FileHash .\\Crane-Setup-0.1.0-win-x64.exe -Algorithm SHA256 核对哈希。',
-          '双击安装包按向导完成安装（当前用户安装，通常不需要管理员权限）。Beta 0.1 安装包未签名，SmartScreen 提示时请先核对来源与哈希。',
-          '启动 Crane。应用会启动内置 Host 服务，并打开本地数据目录。',
-          '进入 Agents 页面，检测并配置你的 Coding Agent，然后创建第一个任务。',
+          '打开下载页，核对版本号 0.1.0、文件名 Crane-Setup-0.1.0-win-x64.exe 与页面公布的 SHA-256；如页面尚未开放公开下载入口，请勿使用来源不明的安装包。',
+          '在 PowerShell 中运行 Get-FileHash .\\Crane-Setup-0.1.0-win-x64.exe -Algorithm SHA256，确认结果与下载页一致。',
+          '双击安装包按向导完成安装。Beta 0.1 安装包未签名，SmartScreen 提示「发布者未知」时，仅在来源与哈希都核对一致后选择「更多信息 → 仍要运行」。',
+          '启动 Crane，内置本地 Host 自动上线；无需单独安装 Node.js、pnpm 或 Git 来启动应用。',
+          '在左侧进入「Agent 环境」，点击「重新检查环境」确认本机 Agent 状态。',
         ],
-        note: '不需要安装 Node.js、pnpm 或 Git 来启动 Crane；Agent CLI 自身的依赖由其安装方式决定。覆盖安装新版本会保留用户数据目录。',
+        note: '覆盖安装新版本会保留你的本地任务数据目录。Agent CLI 自身的运行时依赖由其安装方式决定。',
       },
       {
         id: 'quick-start',
-        title: '3. Quick Start',
+        title: '五步跑通第一个任务',
+        paragraphs: ['前置条件：Crane 已启动、本地 Host 在线，且至少有一个 Agent 显示「可运行」。'],
         steps: [
-          '首次启动：等待系统检查完成，确认 Host 状态为 online。',
-          '打开 Agents 页面：检测已安装的 Agent，按提示完成登录或配置。',
-          '回到任务页：选择一个本地 Git 仓库作为工作区，填写任务目标与验收条件。',
-          '创建任务并启动 Run：在隔离 worktree 中观察 Builder 执行。',
-          '查看独立 Reviewer 的结果；如发现阻塞问题，触发 Fix 并重新 Review。',
-          '在 Delivery 页面检查真实 Diff 与验证证据，最后由你接受或拒绝交付。',
+          '首次启动等待环境检查完成，确认 Host 状态为在线。',
+          '打开「Agent 环境」，点击「重新检查环境」，再点「设为首选」选定一个已验证可用的 Agent。',
+          '回到「工作台」，选择本地 Git 仓库与分支，用自然语言写下目标和验收条件，点击「确认并启动」。',
+          '在「执行过程」查看六阶段执行流、带时间戳的事件和右侧执行边界；出现阻塞问题时按页面提示触发修复与重审。',
+          '在「交付与验收」核对文件变更、测试结论和验证证据，确认无误后再点「接受这份交付」。',
         ],
-        note: '如果 Host 未上线、Agent 未检测到或登录失败，页面会给出原因与重试入口；完整排查见 Troubleshooting。',
+        note: '如果 Host 未在线、Agent 未检测到或登录失败，页面会直接显示原因和重试入口，可跳到「常见问题排查」按现象处理。',
+        links: [{ label: '查看常见问题排查', href: '#troubleshooting' }],
       },
       {
         id: 'system-requirements',
-        title: '4. System Requirements',
+        title: '你的电脑需要满足什么条件',
         table: {
           headers: ['项目', '最低要求', 'Beta 0.1 状态'],
           rows: [
@@ -180,26 +183,28 @@ export const betaPagesZh: BetaPagesContent = {
       },
       {
         id: 'agent-setup',
-        title: '5. Agent Setup',
+        title: '连接你已在用的 Coding Agent',
+        paragraphs: [
+          '先在终端安装并登录你的 Coding Agent CLI，Crane 才能发现并调用它。Beta 0.1 完成真实研发任务端到端验证的对象是 CodeBuddy CLI。',
+        ],
         steps: [
-          '先在终端中安装并登录你已经在用的 Coding Agent CLI（Beta 0.1 的端到端验证对象是 CodeBuddy CLI）。',
-          '在终端确认 Agent 命令可用且已完成登录；如果不在 PATH 中，请按 Crane Agents 页面的提示修复或重启应用。',
-          '打开 Crane 的 Agents 页面，点击检测/刷新，确认 Agent 状态为可用。',
-          '选择一个受控权限范围后创建任务。模型调用与账号费用由你和该 Agent 服务商结算。',
+          '在终端安装 CodeBuddy CLI 等 Agent 命令，并完成该服务的登录。',
+          '在终端确认命令可以直接执行；若提示找不到命令，把安装目录加入 PATH 后重启 Crane。',
+          '在 Crane 左侧进入「Agent 环境」，点击「重新检查环境」，确认目标 Agent 卡片显示「可运行」。',
+          '点击「设为首选」后创建任务。模型调用与账号费用仍由你和对应 Agent 服务商结算。',
         ],
         image: {
-          src: '/images/product/real/agents-real-1600.webp',
-          alt: 'Crane Agents 页面真实 Host 截图：显示已检测到的 Agent 环境与能力验证状态',
-          caption:
-            '真实 Host 界面截图：Agents 页面（已归档的 Electron 运行证据；演示仓库由 mock 执行器运行，未消耗模型额度）。',
+          src: '/images/product/product-agent-env-1440.webp',
+          alt: 'Crane Desktop Agent 环境：本机发现总数、可运行数量与已发现 Agent 的能力和权限状态',
+          caption: 'Crane Desktop · Agent 环境：检测到的本机 Agent 与权限支持状态。',
         },
-        note: 'Crane 不内置 Agent 账号，也不代你购买模型额度。',
+        note: 'Crane 不内置 Agent 账号，也不代你购买模型额度。列表里出现某个 Adapter 不代表它已完成端到端验证。',
       },
       {
         id: 'agent-compatibility',
-        title: '6. Agent Compatibility',
+        title: '哪些 Agent 已经过验证',
         paragraphs: [
-          '“能在列表中检测到”不等于“全部能力已支持”。以下矩阵区分 Beta 0.1 验收范围与仅存在 Adapter 的对象。',
+          '看状态标签，不只看列表里有没有名字。下表把 Beta 0.1 已完成真实任务验证的对象与仅有 Adapter 的对象分开标注。',
         ],
         table: {
           headers: ['Agent', 'Beta 0.1 状态', '说明'],
@@ -225,74 +230,79 @@ export const betaPagesZh: BetaPagesContent = {
       },
       {
         id: 'create-your-first-task',
-        title: '7. Create Your First Task',
+        title: '创建第一个任务',
+        paragraphs: [
+          '前置条件：本地 Git 仓库工作区干净，且「Agent 环境」中已有「可运行」的 Agent。',
+        ],
         steps: [
-          '准备一个本地 Git 仓库，确保工作区干净或已提交当前改动。',
-          '在 Crane 中新建任务，填写清晰的目标与验收条件（例如：修复某模块缺陷并补充回归测试）。',
-          '选择工作区、权限范围与已配置好的 Agent。',
-          '创建任务。Crane 会为 Run 创建隔离 worktree；你可以在 Run 页面查看执行状态、日志与变更。',
+          '打开「工作台」，在「新建一个任务」中选择仓库与目标分支。',
+          '写下具体目标与验收条件，例如「修复 src/calculator.js 的 add 函数，并补充回归测试」。',
+          '确认权限范围与「质量与成本平衡」等策略，点击「确认并启动」。',
+          'Crane 会基于当前基线创建独立 Git worktree；在「执行过程」查看实时状态、事件与变更。',
         ],
         bullets: [
-          '任务描述越具体，验收条件越可验证，交付越容易判断。',
+          '验收条件越具体，最后越容易判断是否可以接受交付。',
           '任务标题、Prompt、源码与路径不会被遥测采集。',
-          '不要将生产密钥、个人隐私数据放入任务描述。',
+          '不要在生产密钥或包含个人隐私数据的仓库中运行 Beta 版本。',
         ],
       },
       {
         id: 'task-lifecycle',
-        title: '8. Task Lifecycle',
+        title: '执行中断或失败后怎么办',
         paragraphs: [
-          '任务生命周期为 Task → Run → Attempt。每个 Run 对应一次执行与恢复周期，使用独立 Git worktree；Attempt 是 Agent 的一次尝试。',
+          '每个任务按 Task → Run → Attempt 记录。Run 使用独立 Git worktree，状态与事件持续写入本机 SQLite，因此中断不会让你从头重讲需求。',
         ],
         bullets: [
-          'Run 进行中：状态、Agent 输出与验证进度持续写入本地事件存储（SQLite）。',
-          '取消任务：Crane 停止当前执行并保留状态，不删除你的文件。',
-          'Host 意外退出：重新启动 Crane 后，未完成的 Run 会显示中断状态并支持受控恢复，不会静默重跑。',
-          '失败或阻塞：保留失败分类、日志与可重试入口，由你决定重试或放弃。',
+          '正在执行：在「执行过程」查看事件时间线、阶段耗时与右侧执行边界。',
+          '主动取消：点击「取消执行」，Crane 停止当前运行并保留已完成的工作现场，不会删除你的文件。',
+          'Host 意外退出：重新启动 Crane，在任务页查看中断状态并使用受控恢复，不会静默重跑已有改动。',
+          '执行失败或审查阻塞：查看失败分类与日志，再决定重试、切换执行者或交由人工处理。',
         ],
       },
       {
         id: 'builder-reviewer',
-        title: '9. Builder / Reviewer',
+        title: '独立审查如何与执行分开',
         paragraphs: [
-          'Builder 是被选中执行任务的 Agent；它在隔离 worktree 中修改文件。独立 Reviewer 读取的是从 Git commit blob 物化的只读快照，而不是 Builder 的可写工作区。',
-          'Reviewer 输出经过结构化校验与白名单限制；当 Reviewer 失败或无法满足隔离策略时，流程 fail-closed，不会把未验证结果当作 PASS。',
+          '执行者（Builder）在隔离工作区中改代码；独立 Reviewer 读取从 Git commit blob 物化的只读快照，不共享可写工作区。',
+          'Reviewer 结果经过结构化校验；如果审查失败或无法满足隔离策略，流程会直接阻塞，不会把未验证结果标成通过。',
         ],
-        note: '安全限制（必须知晓）：Beta 0.1 的 Reviewer 隔离等级为 REVIEWER_SECURITY_PARTIAL。尚未实现 OS 级沙箱、Windows NTFS ACL 或容器级隔离；因此 Beta 仅面向受控邀请的开发者，请勿在包含高敏感密钥或不受信任内容的仓库中运行。',
+        note: '安全边界（使用前必读）：Beta 0.1 的 Reviewer 隔离等级为 REVIEWER_SECURITY_PARTIAL，尚未提供 OS 级沙箱、Windows NTFS ACL 或容器级隔离。请勿在包含高敏感密钥或不受信任内容的仓库中运行。',
       },
       {
         id: 'review-fix-re-review',
-        title: '10. Review / Fix / Re-review',
+        title: '审查发现问题时如何修复',
         steps: [
-          'Builder 完成后，独立 Reviewer 检查变更并给出结论与阻塞问题列表。',
-          '若存在阻塞问题，Crane 组织 Fix 轮次，由 Builder 在隔离工作区修复。',
-          '修复后重新执行 Review（Re-review），直到通过或达到边界。',
-          '若 Fix 或 Re-review 失败，交付会被阻塞并展示原因；你可以重试、取消或交由人工处理。',
+          'Builder 完成后，在「执行过程 / 审查发现」查看独立 Reviewer 的结论与阻塞项。',
+          '如果存在阻塞项，Crane 组织 Fix 轮次，由 Builder 在同一隔离工作区修复。',
+          '修复后自动触发重新审查（Re-review），直到通过或达到轮次边界。',
+          '若 Fix 或 Re-review 失败，交付会被阻塞并显示原因；你可以重试、取消或转为人工处理。',
         ],
-        note: 'Reviewer 的 PASS 只表示独立审查通过，不等于你已经接受交付。',
+        note: 'Reviewer 通过只表示独立审查通过，不等于你已接受交付，也不等于可以跳过你自己的核对。',
       },
       {
         id: 'diff-delivery',
-        title: '11. Diff & Delivery',
+        title: '如何检查并接受交付',
         paragraphs: [
-          '交付页展示真实 Git diff、工具验证结果、Review 结果与四层证据状态：Agent Reported → Tool Verified → Policy Passed → Human Accepted。',
-          '只有你明确点击接受后，交付才进入 human_accepted；你可以拒绝、要求修改或保留当前状态。',
+          '在「交付与验收」查看文件变更、测试与验证结果、独立审查结论和四层证据状态：Agent 自述 → 工具验证 → 策略检查 → 人工接受。',
+          '只有你点击「接受这份交付」并确认后，状态才记录为 human_accepted；你也可以拒绝、要求返工或保留当前状态。',
         ],
         image: {
-          src: '/images/product/real/delivery-real-1600.webp',
-          alt: 'Crane Delivery 页面真实 Host 截图：显示验证证据、Diff 与人工接受入口',
-          caption:
-            '真实 Host 界面截图：Delivery 页面（已归档的 Electron 运行证据；演示仓库由 mock 执行器运行）。',
+          src: '/images/product/light-delivery-1440.webp',
+          alt: 'Crane Desktop 交付验证：代码变更、工具验证通过、独立评审与人工接受的分层证据状态',
+          caption: 'Crane Desktop · 交付验证：变更文件、工具验证结果与分层证据。',
         },
         bullets: [
-          '接受前请检查实际 Diff 是否在预期范围内。',
-          '如果工具验证失败或被 Policy Gate 阻塞，不要绕过门禁强行接受。',
-          '接受交付不会自动合并你的主分支；请按你的 Git 流程处理。',
+          '接受前先点开「查看 Diff」，确认改动都在预期范围内。',
+          '如果工具验证失败或被策略门禁阻塞，请先处理阻塞原因，不要绕过门禁强行接受。',
+          '接受交付不会自动合并主分支；合并仍按你自己的 Git 流程执行。',
         ],
       },
       {
         id: 'troubleshooting',
-        title: '12. Troubleshooting',
+        title: '常见问题排查',
+        paragraphs: [
+          '按你在界面上看到的现象查找原因和处理方式；先做前两项核对通常就能解决安装与发现问题。',
+        ],
         table: {
           headers: ['现象', '可能原因', '处理方式'],
           rows: [
@@ -341,9 +351,9 @@ export const betaPagesZh: BetaPagesContent = {
       },
       {
         id: 'privacy-telemetry',
-        title: '13. Privacy & Telemetry',
+        title: '数据与统计默认如何设置',
         paragraphs: [
-          'Crane 默认不开启使用统计。桌面端遥测需要你在 Settings 中主动开启；网站统计需要你在横幅中明确同意。拒绝不会影响任何核心功能。',
+          '默认全部关闭。桌面端遥测需要你在「设置」中主动开启；网站匿名统计需要你在页面底部停靠栏中点击「允许匿名统计」。拒绝不影响任何核心功能。',
           '开启后也只发送白名单事件与受限属性，绝不采集源码、Prompt、任务描述、终端输出、Diff、绝对路径、仓库名/URL、API Key、环境变量、凭据或模型上下文。',
         ],
         bullets: [
@@ -355,15 +365,16 @@ export const betaPagesZh: BetaPagesContent = {
       },
       {
         id: 'faq',
-        title: '14. FAQ',
+        title: '开始前最常被问到的问题',
         paragraphs: [
-          'Q：Crane 是新的 Coding Agent 吗？A：不是。Crane 位于你已有的 Coding Agent 之上，负责任务执行、协作、Review、验证与交付闸门。',
-          'Q：安装 Crane 需要安装 Node.js 吗？A：不需要。Host 运行时已打包进安装包；但你的 Agent CLI 可能需要它自己的运行时。',
-          'Q：我可以用 Claude Code、Codex 或其他 Agent 吗？A：Beta 0.1 仅对 CodeBuddy CLI 完成端到端验收；Codex CLI 为 Experimental，其余 Adapter 未经 Beta 验收。',
-          'Q：为什么 Windows 提示发布者未知？A：Beta 0.1 安装包未使用代码签名证书；请核对 SHA-256 后再决定是否运行。',
-          'Q：支持 macOS 吗？A：macOS ARM64 正在建设，必须通过构建与真机安装验证后才会在下载页开放。',
-          'Q：Crane 会自动合并到 main 或自动更新吗？A：不会。接受交付不会自动合并；Beta 0.1 不包含自动更新器，升级通过覆盖安装并保留用户数据。',
+          'Crane 是新的 Coding Agent 吗？不是。它位于你已有的 Coding Agent 之上，负责组织任务、执行过程、独立审查、验证证据与交付闸门。',
+          '需要先装 Node.js 吗？不需要。Host 运行时已打包进安装包；但你的 Agent CLI 可能需要它自己的运行时。',
+          '能用 Claude Code、Codex 或其他 Agent 吗？Beta 0.1 仅对 CodeBuddy CLI 完成端到端验收；Codex CLI 为 Experimental，其余 Adapter 未经 Beta 验收。',
+          '为什么 Windows 提示发布者未知？Beta 0.1 安装包未使用代码签名证书；请先核对下载页 SHA-256，再决定是否运行。',
+          '支持 macOS 吗？macOS ARM64 尚在验证，必须通过构建与真机安装验证后才会在下载页开放。',
+          '会自动合并到 main 或自动更新吗？不会。接受交付不会自动合并；Beta 0.1 不含自动更新器，升级通过覆盖安装并保留用户数据。',
         ],
+        links: [{ label: '把遇到的问题告诉我们', href: '/feedback' }],
       },
     ],
   },
@@ -372,7 +383,7 @@ export const betaPagesZh: BetaPagesContent = {
     metaTitle: '反馈 — Crane Beta 0.1',
     metaDescription:
       '向 Crane Beta 0.1 提交 Bug、功能建议、Agent 接入需求或一般反馈；表单通过公开 GitHub Issues 接收，诊断信息默认不上传。',
-    eyebrow: 'FEEDBACK · BETA 0.1',
+    eyebrow: '反馈 · Beta 0.1',
     title: '提交反馈',
     lead: 'Beta 0.1 由真实使用反馈驱动。这个静态页面不会在后台收集数据：填写完成后会在新标签页打开预填好的 GitHub Issue 表单，由你确认并提交。',
     intakeTitle: '反馈如何被接收',
@@ -450,14 +461,14 @@ export const betaPagesZh: BetaPagesContent = {
     metaTitle: '隐私政策与遥测披露 — Crane',
     metaDescription:
       'Crane 隐私政策、遥测披露、第三方服务、数据留存与删除方式：默认本地优先，网站与桌面端统计均需明确同意。',
-    eyebrow: 'PRIVACY & TELEMETRY',
+    eyebrow: '隐私与遥测',
     title: '隐私政策与遥测披露',
     lead: 'Crane 是本地优先的桌面工具。本页说明网站和桌面端分别会处理哪些数据、何时发送、发送到哪里，以及你如何查看、关闭和删除这些数据。',
     updatedLabel: '更新日期',
     updatedValue: '2026-12-27',
     consentTitle: '网站统计选择',
     consentBody:
-      '网站统计默认关闭，在你明确同意前不会加载任何统计脚本或发送事件。你可以随时在这里更改选择；拒绝或撤回后，浏览器中的匿名标识与归因数据会被清除。',
+      '网站统计默认关闭，在你明确同意前不会向任何统计平台发送事件。当前版本只使用 PostHog Cloud EU 一个统计平台。你可以随时在这里更改选择；拒绝或撤回后，浏览器中的匿名标识与归因数据会被清除。',
     consentStateLabel: '当前状态',
     consentStateAllowed: '已允许匿名统计',
     consentStateDenied: '已拒绝统计',
@@ -473,7 +484,7 @@ export const betaPagesZh: BetaPagesContent = {
           '我们不出售个人数据，不做广告画像，也不使用你的源码、Prompt 或仓库内容训练模型。第三方 Agent 与模型服务对你提交给它们的内容适用其各自的隐私政策。',
         ],
         bullets: [
-          '网站：静态站点，无登录、无广告 Cookie；统计仅在明确同意后启用。',
+          '网站：静态站点，无登录、无广告 Cookie；仅在明确同意后通过 PostHog Cloud EU 统计（当前唯一统计平台）。',
           '桌面端：使用统计默认关闭，需在 Settings 中主动开启。',
           '反馈：通过公开 GitHub Issues 接收；Issue 内容对公众可见，请先脱敏。',
         ],
@@ -482,7 +493,8 @@ export const betaPagesZh: BetaPagesContent = {
         id: 'telemetry-disclosure',
         title: '2. Telemetry Disclosure',
         paragraphs: [
-          '网站统计（需同意）：通过统一 Adapter 投递到 PostHog EU（若构建时配置了项目 Key），并可选用百度统计用于中国网络环境的页面访问统计（若构建时配置了站点 ID）。未配置凭据时 Adapter 不加载、不发送任何事件。',
+          '网站统计（需同意）：通过统一 Adapter 向 PostHog Cloud EU（Host：https://eu.i.posthog.com）发送白名单匿名事件，仅在构建时配置并启用了项目 Key 时生效。默认不启用 Session Replay、热力图或广告追踪。未同意或未配置凭据时 Adapter 不加载、不发送任何事件。',
+          '百度统计：适配器代码虽保留在仓库中，但当前版本不启用。网站不会加载其脚本、不会创建 _hmt 队列，也不会向百度统计发送任何数据。',
           '桌面端统计（默认关闭，需在 Settings 主动开启）：通过本地队列批量发送到 PostHog EU（若配置了 Token）。发送失败不阻塞产品功能，队列有容量上限与重试退避。',
         ],
         table: {
@@ -522,14 +534,8 @@ export const betaPagesZh: BetaPagesContent = {
             [
               'PostHog EU',
               '网站/桌面端事件分析',
-              '网站：用户同意且构建配置 Key；桌面端：设置中开启且配置 Token',
+              '网站：用户同意且构建配置并启用了项目 Key；桌面端：设置中开启且配置 Token',
               '欧盟区域',
-            ],
-            [
-              '百度统计（可选）',
-              '网站页面访问统计',
-              '用户同意且构建配置站点 ID；未配置时不加载',
-              '中国境内',
             ],
             ['GitHub Issues', '接收公开反馈', '用户主动提交 Issue', 'GitHub 公开仓库'],
             [
@@ -540,7 +546,9 @@ export const betaPagesZh: BetaPagesContent = {
             ],
           ],
         },
-        paragraphs: ['Beta 0.1 未启用其他第三方统计 SDK、广告服务或数据经纪服务。'],
+        paragraphs: [
+          '网站统计在当前版本仅使用 PostHog Cloud EU；百度统计适配器保留但未启用，不接收任何数据。Beta 0.1 未启用其他第三方统计 SDK、广告服务或数据经纪服务。',
+        ],
       },
       {
         id: 'data-retention',
@@ -548,7 +556,7 @@ export const betaPagesZh: BetaPagesContent = {
         bullets: [
           '本地数据：任务、日志、SQLite 与 worktree 元数据保留在你的数据目录中，直到你删除它们；卸载 Crane 默认保留用户数据目录，便于覆盖升级或恢复。',
           '网站匿名标识与归因数据：仅保存在你的浏览器 localStorage 中，归因 90 天过期；撤回同意时立即清除。',
-          '分析服务端事件：按 PostHog / 百度统计项目配置的留存周期保存；未配置项目时不存在任何服务端数据。',
+          '分析服务端事件：按 PostHog 项目配置的留存周期保存；未配置项目时不存在任何服务端数据。',
           'GitHub Issues：按仓库公开可见规则长期保留，除非你或维护者删除。',
         ],
       },

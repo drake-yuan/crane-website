@@ -8,9 +8,29 @@ import styles from './Pages.module.css';
 
 const WARN_SECTIONS = new Set(['installation', 'builder-reviewer']);
 
-function SectionContent({ section, locale }: { section: DocSection; locale: Locale }) {
+const TOC_GROUPS: Record<Locale, string[]> = {
+  zh: ['快速上手', '完成一个任务', '参考与排查'],
+  en: ['Get started', 'Complete a task', 'Reference & troubleshooting'],
+};
+
+function groupRange(index: number): number {
+  if (index < 4) return 0;
+  if (index < 10) return 1;
+  return 2;
+}
+
+function SectionContent({
+  section,
+  index,
+  locale,
+}: {
+  section: DocSection;
+  index: number;
+  locale: Locale;
+}) {
   return (
     <section id={section.id} className={styles.docSection} aria-labelledby={`${section.id}-title`}>
+      <p className={styles.codeLabel}>{String(index + 1).padStart(2, '0')}</p>
       <h2 id={`${section.id}-title`}>{section.title}</h2>
 
       {section.paragraphs && section.paragraphs.length > 0 ? (
@@ -66,8 +86,8 @@ function SectionContent({ section, locale }: { section: DocSection; locale: Loca
               <tbody>
                 {section.table.rows.map((row) => (
                   <tr key={row.join('|')}>
-                    {row.map((cell, index) => (
-                      <td key={cell}>{index === 0 ? <strong>{cell}</strong> : cell}</td>
+                    {row.map((cell, cellIndex) => (
+                      <td key={cell}>{cellIndex === 0 ? <strong>{cell}</strong> : cell}</td>
                     ))}
                   </tr>
                 ))}
@@ -83,9 +103,9 @@ function SectionContent({ section, locale }: { section: DocSection; locale: Loca
           <img
             src={assetPath(section.image.src)}
             alt={section.image.alt}
-            width={1600}
+            width={1440}
             height={900}
-            loading="lazy"
+            loading="eager"
             decoding="async"
           />
           <figcaption>{section.image.caption}</figcaption>
@@ -100,15 +120,21 @@ function SectionContent({ section, locale }: { section: DocSection; locale: Loca
 
       {section.links && section.links.length > 0 ? (
         <div className={styles.inlineLinks}>
-          {section.links.map((link) => (
-            <Link
-              key={link.href}
-              className={styles.inlineLink}
-              href={localePath(locale, link.href)}
-            >
-              {link.label}
-            </Link>
-          ))}
+          {section.links.map((link) =>
+            link.href.startsWith('#') ? (
+              <a key={link.href} className={styles.inlineLink} href={link.href}>
+                {link.label}
+              </a>
+            ) : (
+              <Link
+                key={link.href}
+                className={styles.inlineLink}
+                href={localePath(locale, link.href)}
+              >
+                {link.label}
+              </Link>
+            ),
+          )}
         </div>
       ) : null}
     </section>
@@ -118,13 +144,12 @@ function SectionContent({ section, locale }: { section: DocSection; locale: Loca
 export function DocsPage({ locale }: { locale: Locale }) {
   const pages = getBetaPages(locale);
   const c = pages.docs;
+  const groups = TOC_GROUPS[locale];
 
   return (
     <main id="main" className={styles.page}>
       <div className="container">
         <PageIntro
-          locale={locale}
-          homeLabel={pages.common.breadcrumbHome}
           eyebrow={c.eyebrow}
           title={c.title}
           lead={c.lead}
@@ -138,24 +163,44 @@ export function DocsPage({ locale }: { locale: Locale }) {
           ]}
         />
 
-        <p className={styles.note}>{c.versionNote}</p>
+        <p className={styles.docsMeta}>{c.versionNote}</p>
 
         <div className={styles.docsLayout}>
           <nav className={styles.toc} aria-label={c.tocLabel}>
             <p className={styles.tocTitle}>{c.tocLabel}</p>
-            <ul className={styles.tocList}>
-              {c.sections.map((section) => (
-                <li key={section.id}>
-                  <a href={`#${section.id}`}>{section.title}</a>
-                </li>
-              ))}
-            </ul>
+            {groups.map((groupName, groupIndex) => (
+              <div key={groupName} className={styles.tocGroup}>
+                <p className={styles.tocGroupLabel}>{groupName}</p>
+                <ul className={styles.tocList}>
+                  {c.sections
+                    .map((section, index) => ({ section, index }))
+                    .filter(({ index }) => groupRange(index) === groupIndex)
+                    .map(({ section }) => (
+                      <li key={section.id}>
+                        <a href={`#${section.id}`}>{section.title}</a>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ))}
           </nav>
 
           <div className={styles.docsBody}>
-            {c.sections.map((section) => (
-              <SectionContent key={section.id} section={section} locale={locale} />
+            {c.sections.map((section, index) => (
+              <SectionContent key={section.id} section={section} index={index} locale={locale} />
             ))}
+
+            <div className={styles.inlineLinks}>
+              <Link className={styles.inlineLink} href={localePath(locale, '/download')}>
+                {pages.common.downloadLinkLabel}
+              </Link>
+              <Link className={styles.inlineLink} href={localePath(locale, '/feedback')}>
+                {pages.common.feedbackLinkLabel}
+              </Link>
+              <Link className={styles.inlineLink} href={localePath(locale, '/privacy')}>
+                {pages.common.privacyLinkLabel}
+              </Link>
+            </div>
           </div>
         </div>
       </div>

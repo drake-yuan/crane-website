@@ -50,8 +50,9 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
       </a>
       <SiteHeader locale={locale} nav={content.nav} />
       {children}
-      <SiteFooter content={content.footer} locale={locale} />
+      {/* Bottom-docked privacy toast: geometry keeps the Hero CTA unobstructed. */}
       <AnalyticsProvider locale={locale} />
+      <SiteFooter content={content.footer} locale={locale} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

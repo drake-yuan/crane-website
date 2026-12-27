@@ -15,8 +15,6 @@ export function FeedbackPage({ locale }: { locale: Locale }) {
     <main id="main" className={styles.page}>
       <div className="container">
         <PageIntro
-          locale={locale}
-          homeLabel={pages.common.breadcrumbHome}
           eyebrow={c.eyebrow}
           title={c.title}
           lead={c.lead}

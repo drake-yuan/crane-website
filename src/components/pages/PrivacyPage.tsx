@@ -14,8 +14,6 @@ export function PrivacyPage({ locale }: { locale: Locale }) {
       <div className="container">
         <div className={styles.narrow}>
           <PageIntro
-            locale={locale}
-            homeLabel={pages.common.breadcrumbHome}
             eyebrow={c.eyebrow}
             title={c.title}
             lead={c.lead}
