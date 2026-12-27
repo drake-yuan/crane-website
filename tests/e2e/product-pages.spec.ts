@@ -12,10 +12,13 @@ type CapturedEvent = {
 type ManifestArtifact = {
   platform: string;
   architecture: string;
-  filename: string;
-  sizeBytes: number;
-  sha256: string;
+  version: string;
+  status: 'AVAILABLE' | 'COMING_SOON' | 'BLOCKED';
+  fileName: string | null;
+  fileSize: number | null;
+  sha256: string | null;
   downloadUrl: string | null;
+  releaseUrl: string | null;
 };
 
 type Manifest = {
@@ -28,6 +31,9 @@ const manifest = JSON.parse(
 ) as Manifest;
 const windowsArtifact = manifest.artifacts.find(
   (artifact) => artifact.platform === 'windows' && artifact.architecture === 'x64',
+);
+const macosArtifact = manifest.artifacts.find(
+  (artifact) => artifact.platform === 'macos' && artifact.architecture === 'arm64',
 );
 
 const ALLOWED_PROPERTY_KEYS = new Set([
@@ -43,9 +49,12 @@ const ALLOWED_PROPERTY_KEYS = new Set([
   'referrer',
   'distinct_id',
   '$lib',
+  '$process_person_profile',
 ]);
 
-const ANALYTICS_EXPECTED = Boolean(process.env.NEXT_PUBLIC_CRANE_POSTHOG_KEY);
+const ANALYTICS_EXPECTED =
+  process.env.NEXT_PUBLIC_CRANE_POSTHOG_ENABLED === 'true' &&
+  Boolean(process.env.NEXT_PUBLIC_CRANE_POSTHOG_KEY);
 
 async function collectPosthog(context: BrowserContext): Promise<CapturedEvent[]> {
   const events: CapturedEvent[] = [];
@@ -59,10 +68,38 @@ async function collectPosthog(context: BrowserContext): Promise<CapturedEvent[]>
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ status: 1 }),
+      body: JSON.stringify({ status: 0, statusCode: 200 }),
     });
   });
   return events;
+}
+
+/**
+ * Stub hm.js and record any request to it. The Baidu Analytics adapter is
+ * retained but disabled in this release, so every consent flow must record
+ * zero requests here. Used by every test that grants consent.
+ */
+async function interceptBaidu(context: BrowserContext): Promise<string[]> {
+  const requests: string[] = [];
+  await context.route('https://hm.baidu.com/**', async (route) => {
+    requests.push(route.request().url());
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/javascript; charset=utf-8',
+      body: '/* hm.js stub for tests */',
+    });
+  });
+  return requests;
+}
+
+type BaiduCommand = Array<string | number | boolean>;
+
+/** `null` means the `_hmt` queue was never created (adapter never initialised). */
+async function readBaiduQueue(page: Page): Promise<BaiduCommand[] | null> {
+  return page.evaluate(() => {
+    const queue = (window as unknown as { _hmt?: BaiduCommand[] })._hmt;
+    return Array.isArray(queue) ? queue : null;
+  });
 }
 
 async function waitForEvent(
@@ -87,6 +124,7 @@ function assertSafeEvent(event: CapturedEvent): void {
   expect(event.properties.locale === 'zh' || event.properties.locale === 'en').toBe(true);
   expect(event.properties.app_version).toBe(manifest.version);
   expect(typeof event.properties.event_id).toBe('string');
+  expect(event.properties.$process_person_profile).toBe(false);
   for (const key of Object.keys(event.properties)) {
     expect(ALLOWED_PROPERTY_KEYS.has(key), `unexpected analytics property: ${key}`).toBe(true);
   }
@@ -155,12 +193,12 @@ test.describe('Beta 0.1 product pages', () => {
     }
   });
 
-  test('homepage hero exposes Windows download, docs, GitHub, real screenshot and macOS pending state', async ({
+  test('homepage hero exposes Windows download, docs, GitHub, real product views and macOS pending state', async ({
     page,
   }) => {
     await page.goto('/');
     const hero = page.locator('#top');
-    const windowsCta = hero.getByRole('link', { name: '下载 Crane（Windows）' }).first();
+    const windowsCta = hero.getByRole('link', { name: '下载 Windows Beta 0.1' }).first();
     await expect(windowsCta).toBeVisible();
     await expect(windowsCta).toHaveAttribute('href', '/download/');
     await expect(windowsCta).toHaveAttribute('data-analytics-event', 'hero_download_click');
@@ -175,21 +213,41 @@ test.describe('Beta 0.1 product pages', () => {
     await expect(hero.getByText('macOS ARM64 · 即将开放')).toBeVisible();
     await expect(hero.getByRole('link', { name: '下载 macOS 版' })).toHaveCount(0);
 
-    const realShot = hero.locator(`img[src*="agents-real"]`);
-    await expect(realShot).toHaveCount(1);
-    await expect(realShot).toHaveAttribute('alt', /真实 Host 截图/u);
-    const imageLoaded = await realShot.evaluate(
-      (img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0,
-    );
-    expect(imageLoaded).toBe(true);
+    const workbench = hero.locator('img[src*="light-workbench"]');
+    await expect(workbench).toBeVisible();
+    await expect(workbench).toHaveAttribute('alt', /Crane Desktop 工作台/u);
+    expect(
+      await workbench.evaluate(
+        (img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0,
+      ),
+    ).toBe(true);
+
+    const visibleTabImages = () => hero.locator('[role="tabpanel"] img:visible');
+    await expect(visibleTabImages()).toHaveCount(1);
+
+    await hero.getByRole('tab', { name: '02 执行过程' }).click();
+    const execution = hero.locator('[role="tabpanel"] img[src*="light-run"]');
+    await expect(execution).toBeVisible();
+    await expect(visibleTabImages()).toHaveCount(1);
+
+    await hero.getByRole('tab', { name: '03 交付验证' }).click();
+    await expect(hero.locator('[role="tabpanel"] img[src*="light-delivery"]')).toBeVisible();
+    await expect(visibleTabImages()).toHaveCount(1);
+    await expect(hero.getByText('Crane Desktop · Windows').first()).toBeVisible();
 
     await expect(page.locator('[data-analytics-consent-banner]')).toBeVisible();
     await page.goto('/en/');
     const enHero = page.locator('#top');
     await expect(
-      enHero.getByRole('link', { name: 'Download Crane (Windows)' }).first(),
+      enHero.getByRole('link', { name: 'Download Windows Beta 0.1' }).first(),
     ).toHaveAttribute('href', '/en/download/');
     await expect(enHero.getByText('macOS ARM64 · Coming soon')).toBeVisible();
+    await expect(enHero.locator('[role="tabpanel"] img[src*="en-light-workbench"]')).toBeVisible();
+    await expect(enHero.locator('[role="tabpanel"] img:visible')).toHaveCount(1);
+    await enHero.getByRole('tab', { name: '02 Execution' }).click();
+    await expect(enHero.locator('[role="tabpanel"] img[src*="en-light-run"]')).toBeVisible();
+    await enHero.getByRole('tab', { name: '03 Delivery' }).click();
+    await expect(enHero.locator('[role="tabpanel"] img[src*="en-light-delivery"]')).toBeVisible();
   });
 
   test('download page is manifest-driven, exposes SHA-256, and never renders a fake download URL', async ({
@@ -197,27 +255,49 @@ test.describe('Beta 0.1 product pages', () => {
   }) => {
     expect(windowsArtifact).toBeTruthy();
     const artifact = windowsArtifact as ManifestArtifact;
+    const windowsAvailable = artifact.status === 'AVAILABLE' && Boolean(artifact.downloadUrl);
+    const macosAvailable =
+      macosArtifact?.status === 'AVAILABLE' && Boolean(macosArtifact.downloadUrl);
+
     await page.goto('/download/');
 
     await expect(page.locator('h1')).toContainText('下载 Crane Beta 0.1');
     const text = await page.locator('main').innerText();
     expect(text).toContain(manifest.version);
-    expect(text).toContain(artifact.filename);
-    expect(text).toContain(artifact.sha256);
+    expect(text).toContain(artifact.fileName as string);
+    expect(text).toContain(artifact.sha256 as string);
     expect(text).toContain('未签名');
     expect(text).toContain('受控测试包');
     expect(text).toContain('不适用（Windows）');
     expect(text).toContain('已完成真实安装与启动验证');
     expect(text).toContain('macOS ARM64');
-    expect(text).toContain('即将开放');
+    if (!macosAvailable) expect(text).toContain('即将开放');
 
-    // Both platform actions are non-links while downloadUrl is null / macOS has no artifact.
-    expect(await page.locator('a[href$=".exe"]').count()).toBe(0);
-    expect(await page.locator('a[href$=".dmg"]').count()).toBe(0);
-    await expect(page.getByRole('link', { name: '下载 Windows x64 安装包' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'macOS 版本即将开放' })).toHaveCount(0);
-    await expect(page.locator('[aria-disabled="true"]')).toHaveCount(2);
-    await expect(page.locator('[data-analytics-event="download_click"]')).toHaveCount(0);
+    if (windowsAvailable) {
+      // A real, verified GitHub Release asset: the button is a link to it.
+      const link = page.getByRole('link', { name: '下载 Windows x64 安装包' });
+      await expect(link).toHaveAttribute('href', artifact.downloadUrl as string);
+      await expect(link).toHaveAttribute('data-analytics-event', 'download_click');
+      await expect(link).toHaveAttribute('data-platform', 'windows');
+      await expect(link).toHaveAttribute('data-artifact', artifact.fileName as string);
+      expect(artifact.downloadUrl).toContain('/releases/download/v');
+      expect(artifact.downloadUrl).toContain(`/${artifact.fileName}`);
+      expect(artifact.releaseUrl).toContain('/releases/tag/');
+    } else {
+      // Not AVAILABLE → never render a link or a download event.
+      expect(await page.locator('a[href$=".exe"]').count()).toBe(0);
+      await expect(page.getByRole('link', { name: '下载 Windows x64 安装包' })).toHaveCount(0);
+      await expect(page.locator('[data-analytics-event="download_click"]')).toHaveCount(0);
+    }
+
+    // macOS is never downloadable before a real, verified asset exists.
+    if (!macosAvailable) {
+      expect(await page.locator('a[href$=".dmg"]').count()).toBe(0);
+      await expect(page.getByRole('link', { name: 'macOS 版本即将开放' })).toHaveCount(0);
+    }
+    await expect(page.locator('[aria-disabled="true"]')).toHaveCount(
+      (windowsAvailable ? 0 : 1) + (macosAvailable ? 0 : 1),
+    );
 
     await expect(page.locator('#install-title')).toBeVisible();
     await expect(page.locator('#requirements-title')).toBeVisible();
@@ -227,7 +307,9 @@ test.describe('Beta 0.1 product pages', () => {
     const enText = await page.locator('main').innerText();
     expect(enText).toContain('Coming soon');
     expect(enText).toContain('Unsigned');
-    expect(await page.locator('a[href$=".exe"]').count()).toBe(0);
+    if (!windowsAvailable) {
+      expect(await page.locator('a[href$=".exe"]').count()).toBe(0);
+    }
   });
 
   test('docs page covers all 14 sections with working TOC anchors and loaded screenshots', async ({
@@ -282,6 +364,7 @@ test.describe('Beta 0.1 product pages', () => {
       });
     });
     const events = await collectPosthog(context);
+    await interceptBaidu(context);
 
     await page.goto('/feedback/');
     await page.locator('[data-analytics-consent="allowed"]').click();
@@ -376,6 +459,7 @@ test.describe('Website analytics consent & funnel', () => {
       });
     });
     const events = await collectPosthog(context);
+    await interceptBaidu(context);
 
     await page.goto('/');
     await page.waitForTimeout(400);
@@ -394,6 +478,8 @@ test.describe('Website analytics consent & funnel', () => {
     );
     assertSafeEvent(firstView);
     expect(firstView.properties.locale).toBe('zh');
+    await page.waitForTimeout(300);
+    expect(events.filter((event) => event.event === 'page_view')).toHaveLength(1);
 
     await page.locator('#top a[data-analytics-event="hero_download_click"]').first().click();
     await expect(page).toHaveURL(/\/download\/$/u);
@@ -403,6 +489,12 @@ test.describe('Website analytics consent & funnel', () => {
     await waitForEvent(events, 'download_page_view');
     await waitForEvent(events, 'page_view', (event) => event.properties.page === '/download');
     expect(events.some((event) => event.event === 'download_click')).toBe(false);
+    await page.waitForTimeout(300);
+    expect(
+      events.filter(
+        (event) => event.event === 'page_view' && event.properties.page === '/download',
+      ),
+    ).toHaveLength(1);
 
     await page.locator('header nav a', { hasText: '文档' }).first().click();
     await expect(page).toHaveURL(/\/docs\/$/u);
@@ -484,6 +576,7 @@ test.describe('Website analytics consent & funnel', () => {
   }) => {
     test.skip(isMobile, 'Desktop consent flow');
     const events = await collectPosthog(context);
+    await interceptBaidu(context);
     await page.goto('/');
     await page.locator('[data-analytics-consent="denied"]').click();
     await expect(page.locator('[data-analytics-consent-banner]')).toHaveCount(0);
@@ -497,6 +590,96 @@ test.describe('Website analytics consent & funnel', () => {
     expect(
       await page.evaluate(() => localStorage.getItem('crane_analytics_anon_id_v1')),
     ).toBeNull();
+    expect(await page.locator('#crane-baidu-analytics').count()).toBe(0);
+    expect(await readBaiduQueue(page)).toBeNull();
+  });
+
+  test('declining leaves no Baidu script, queue or request behind', async ({
+    page,
+    context,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Desktop consent flow');
+    const baiduRequests = await interceptBaidu(context);
+    await page.goto('/');
+    await page.locator('[data-analytics-consent="denied"]').click();
+    await page.waitForTimeout(400);
+    expect(baiduRequests).toEqual([]);
+    expect(await page.locator('#crane-baidu-analytics').count()).toBe(0);
+    expect(await readBaiduQueue(page)).toBeNull();
+  });
+
+  test('a browser reload reports exactly one page_view, not one per hydration pass', async ({
+    page,
+    context,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Desktop consent flow');
+    const events = await collectPosthog(context);
+    await interceptBaidu(context);
+    await page.goto('/');
+    await page.locator('[data-analytics-consent="allowed"]').click();
+    await waitForEvent(events, 'page_view', (event) => event.properties.page === '/');
+    await page.waitForTimeout(300);
+    expect(events.filter((event) => event.event === 'page_view')).toHaveLength(1);
+
+    await page.reload();
+    await expect
+      .poll(() => events.filter((event) => event.event === 'page_view').length, { timeout: 5000 })
+      .toBe(2);
+    await page.waitForTimeout(400);
+    expect(
+      events.filter((event) => event.event === 'page_view' && event.properties.page === '/'),
+    ).toHaveLength(2);
+  });
+
+  test('back and forward each report one page_view per route change', async ({
+    page,
+    context,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Desktop consent flow');
+    const events = await collectPosthog(context);
+    await interceptBaidu(context);
+    await page.goto('/');
+    await page.locator('[data-analytics-consent="allowed"]').click();
+    await waitForEvent(events, 'page_view', (event) => event.properties.page === '/');
+    await page.locator('#top a[data-analytics-event="hero_download_click"]').first().click();
+    await expect(page).toHaveURL(/\/download\/$/u);
+    await waitForEvent(events, 'page_view', (event) => event.properties.page === '/download');
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/u);
+    await expect
+      .poll(
+        () =>
+          events.filter((event) => event.event === 'page_view' && event.properties.page === '/')
+            .length,
+        { timeout: 5000 },
+      )
+      .toBe(2);
+    await page.waitForTimeout(300);
+    expect(
+      events.filter((event) => event.event === 'page_view' && event.properties.page === '/'),
+    ).toHaveLength(2);
+
+    await page.goForward();
+    await expect(page).toHaveURL(/\/download\/$/u);
+    await expect
+      .poll(
+        () =>
+          events.filter(
+            (event) => event.event === 'page_view' && event.properties.page === '/download',
+          ).length,
+        { timeout: 5000 },
+      )
+      .toBe(2);
+    await page.waitForTimeout(300);
+    expect(
+      events.filter(
+        (event) => event.event === 'page_view' && event.properties.page === '/download',
+      ),
+    ).toHaveLength(2);
   });
 
   test('analytics delivery failure never blocks navigation', async ({
@@ -507,10 +690,45 @@ test.describe('Website analytics consent & funnel', () => {
     test.skip(isMobile, 'Desktop consent flow');
     test.skip(!ANALYTICS_EXPECTED, 'Requires a test PostHog public key at build time');
     await context.route('https://eu.i.posthog.com/**', (route) => route.abort('failed'));
+    await interceptBaidu(context);
     await page.goto('/');
     await page.locator('[data-analytics-consent="allowed"]').click();
     await page.locator('#top a[data-analytics-event="hero_download_click"]').first().click();
     await expect(page).toHaveURL(/\/download\/$/u);
     await expect(page.locator('h1')).toContainText('下载 Crane Beta 0.1');
+  });
+});
+
+test.describe('Baidu Analytics stays disabled', () => {
+  // Product decision for this release: PostHog Cloud EU is the single enabled
+  // website provider. The Baidu Analytics adapter is retained in the code base
+  // but hard-disabled at runtime, so no consent flow may ever load hm.js.
+  test('loads no hm.js, creates no _hmt queue and sends nothing across consent and navigation', async ({
+    page,
+    context,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Desktop consent flow');
+    const baiduRequests = await interceptBaidu(context);
+
+    await page.goto('/');
+    expect(await readBaiduQueue(page)).toBeNull();
+    expect(await page.locator('#crane-baidu-analytics').count()).toBe(0);
+
+    await page.locator('[data-analytics-consent="allowed"]').click();
+    await expect(page.locator('[data-analytics-consent-banner]')).toHaveCount(0);
+    await page.waitForTimeout(300);
+
+    // Client-side navigation, back/forward and a reload must not wake it up.
+    await page.locator('#top a[data-analytics-event="hero_download_click"]').first().click();
+    await expect(page).toHaveURL(/\/download\/$/u);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/u);
+    await page.reload();
+    await page.waitForTimeout(400);
+
+    expect(baiduRequests).toEqual([]);
+    expect(await page.locator('#crane-baidu-analytics').count()).toBe(0);
+    expect(await readBaiduQueue(page)).toBeNull();
   });
 });
