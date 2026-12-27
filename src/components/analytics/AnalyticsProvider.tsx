@@ -20,15 +20,17 @@ import styles from './Analytics.module.css';
 
 const COPY = {
   zh: {
-    text: '我们使用匿名统计了解官网访问与下载入口的使用情况。默认关闭；只有你允许后才会加载统计脚本并发送白名单事件。',
+    title: '匿名统计选择',
+    text: '仅用于了解官网访问与下载入口使用情况，默认关闭。只有你允许后才会向 PostHog Cloud EU 发送白名单匿名事件。',
     allow: '允许匿名统计',
     deny: '拒绝',
     privacy: '隐私与遥测说明',
     regionLabel: '网站统计选择',
   },
   en: {
-    text: 'We use anonymous analytics to understand visits and download entry usage. Off by default — analytics scripts load and allowlisted events are sent only after you allow it.',
-    allow: 'Allow anonymous analytics',
+    title: 'Anonymous analytics',
+    text: 'Helps us understand visits and download entry usage. Off by default; allowlisted anonymous events are sent to PostHog Cloud EU only if you allow it.',
+    allow: 'Allow analytics',
     deny: 'Decline',
     privacy: 'Privacy & telemetry',
     regionLabel: 'Website analytics choice',
@@ -89,19 +91,22 @@ export function AnalyticsProvider({ locale }: { locale: Locale }) {
   const copy = COPY[locale];
 
   return (
-    <div className={styles.bannerWrap}>
+    <div className={styles.barWrap}>
       <div
-        className={styles.banner}
+        className={styles.bar}
         role="region"
         aria-label={copy.regionLabel}
         data-analytics-consent-banner="true"
       >
-        <p className={styles.bannerText}>
-          {copy.text}{' '}
-          <Link href={localePath(locale, '/privacy')} className={styles.bannerLink}>
-            {copy.privacy}
-          </Link>
-        </p>
+        <div className={styles.copy}>
+          <p className={styles.title}>{copy.title}</p>
+          <p className={styles.text}>
+            {copy.text}{' '}
+            <Link href={localePath(locale, '/privacy')} className={styles.bannerLink}>
+              {copy.privacy}
+            </Link>
+          </p>
+        </div>
         <div className={styles.bannerActions}>
           <button
             type="button"

@@ -1,81 +1,101 @@
-.bannerWrap {
+/*
+ * Bottom-docked non-modal consent bar.
+ * Design rules (EDPB / CNIL / WCAG 2.2 AA):
+ * - Flush to the viewport bottom and aligned to the site container grid, never
+ *   a detached floating card cutting through page content.
+ * - Reject and allow share one layer, one height, one font weight and equal
+ *   visual contrast: ink outline vs ink fill, never bright accept + grey reject.
+ * - Hero CTA bottom <= 560px desktop / 502px mobile, so this bar never covers it.
+ */
+.barWrap {
   position: fixed;
-  z-index: 80;
-  left: 0;
   right: 0;
-  bottom: 1rem;
-  padding-inline: var(--gutter);
-  pointer-events: none;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  padding: 16px var(--gutter) calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-ink);
+  background: var(--color-panel);
 }
 
-.banner {
+.bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1.25rem;
-  max-width: 1080px;
+  gap: 16px 32px;
+  max-width: var(--container-max);
   margin: 0 auto;
-  padding: 0.85rem 1rem 0.85rem 1.15rem;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: rgba(13, 18, 16, 0.97);
-  box-shadow: var(--shadow-panel);
-  pointer-events: auto;
 }
 
-.bannerText {
-  flex: 1 1 28rem;
-  margin: 0;
+.copy {
+  flex: 1 1 36rem;
+  min-width: 0;
+}
+
+.title {
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.text {
+  margin-top: 4px;
   color: var(--color-text-secondary);
-  font-size: 0.8125rem;
-  line-height: 1.65;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .bannerLink {
-  color: var(--color-acid);
+  color: var(--color-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
+  white-space: nowrap;
 }
 
 .bannerActions,
 .consentButtons {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  flex: none;
+  gap: 8px;
 }
 
 .allowButton,
 .denyButton {
-  min-height: 36px;
-  padding: 0.45rem 0.85rem;
-  border-radius: var(--radius-pill);
+  min-width: 132px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-sm);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
-}
-
-.allowButton {
-  border: 1px solid transparent;
-  background: var(--color-acid);
-  color: #10150b;
-}
-
-.allowButton:hover {
-  filter: brightness(1.06);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 
 .denyButton {
-  border: 1px solid var(--color-border-strong);
-  background: transparent;
-  color: var(--color-text-secondary);
+  background: var(--color-panel);
+  color: var(--color-text-primary);
 }
 
 .denyButton:hover {
-  border-color: var(--color-border-accent);
-  color: var(--color-text-primary);
+  background: var(--color-bg-elevated);
+}
+
+.allowButton {
+  background: var(--color-ink);
+  color: var(--color-ink-band-text);
+}
+
+.allowButton:hover {
+  background: #30352e;
 }
 
 .consentControls {
@@ -83,28 +103,54 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 12px;
 }
 
 .consentState {
   margin: 0;
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.03em;
+  font-size: 12px;
+  letter-spacing: 0.02em;
   line-height: 1.5;
 }
 
-@media (max-width: 560px) {
-  .banner {
-    padding: 0.85rem;
+@media (max-width: 767px) {
+  .bar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .copy {
+    flex: none;
   }
 
   .bannerActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
   }
 
-  .bannerActions button {
-    flex: 1;
+  .allowButton,
+  .denyButton {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .consentButtons {
+    width: 100%;
+  }
+
+  .consentButtons button {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .bannerLink {
+    white-space: normal;
   }
 }

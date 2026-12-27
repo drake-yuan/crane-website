@@ -33,15 +33,32 @@ const CONSENT_EVENT = 'crane:consent-changed';
 const ATTRIBUTION_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 
 /**
- * Build-time public identifiers. They are public project/site ids (never
+ * Build-time configuration. The identifiers are public project/site ids (never
  * secrets) and are only embedded when the operator configures them at build
- * time. With no ids, the adapter is inert and sends nothing.
+ * time. Each provider also needs its explicit switch (`*_ENABLED=true`) so a
+ * deployment can carry a key without loading the provider.
+ *
+ * Product decision for this release: PostHog Cloud EU is the single enabled
+ * website analytics provider (one website, one analytics provider, one
+ * consent). The Baidu Analytics adapter is **retained** in this file for a
+ * possible China deployment, but it is hard-disabled at runtime
+ * (`BAIDU_RUNTIME_ENABLED = false`): even if the env vars are set by mistake,
+ * no `hm.js` script loads, no `_hmt` queue is created and nothing is sent.
+ * Re-enabling it requires a deliberate code change plus a privacy review.
  */
+function envFlag(value: string | undefined): boolean {
+  return value?.trim().toLowerCase() === 'true';
+}
+
+const POSTHOG_ENABLED = envFlag(process.env.NEXT_PUBLIC_CRANE_POSTHOG_ENABLED);
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_CRANE_POSTHOG_KEY ?? '';
 const POSTHOG_HOST = (
   process.env.NEXT_PUBLIC_CRANE_POSTHOG_HOST ?? 'https://eu.i.posthog.com'
 ).replace(/\/+$/u, '');
+const BAIDU_ENABLED = envFlag(process.env.NEXT_PUBLIC_CRANE_BAIDU_ENABLED);
 const BAIDU_SITE_ID = process.env.NEXT_PUBLIC_CRANE_BAIDU_SITE_ID ?? '';
+/** Retained adapter, intentionally switched off for this release. */
+const BAIDU_RUNTIME_ENABLED: boolean = false;
 
 const SAFE_KEY = /^phc_[A-Za-z0-9]+$/u;
 const SAFE_HOST = /^https:\/\/[a-z0-9.-]+(?::\d+)?$/u;
@@ -52,10 +69,15 @@ function hasWindow(): boolean {
   return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
 }
 
+/**
+ * A provider is active only when it is explicitly enabled AND its id is valid.
+ * Baidu additionally requires the hard runtime switch above, which is off in
+ * this release.
+ */
 export function analyticsProviderStatus(): { posthog: boolean; baidu: boolean } {
   return {
-    posthog: SAFE_KEY.test(POSTHOG_KEY) && SAFE_HOST.test(POSTHOG_HOST),
-    baidu: SAFE_BAIDU_ID.test(BAIDU_SITE_ID),
+    posthog: POSTHOG_ENABLED && SAFE_KEY.test(POSTHOG_KEY) && SAFE_HOST.test(POSTHOG_HOST),
+    baidu: BAIDU_RUNTIME_ENABLED && BAIDU_ENABLED && SAFE_BAIDU_ID.test(BAIDU_SITE_ID),
   };
 }
 
@@ -154,12 +176,27 @@ function ensureAnonymousId(): string {
   return generated;
 }
 
+type BaiduCommand = Array<string | number | boolean>;
+
+function baiduTracker(): BaiduCommand[] | undefined {
+  const tracker = (window as unknown as { _hmt?: BaiduCommand[] })._hmt;
+  return Array.isArray(tracker) ? tracker : undefined;
+}
+
+/**
+ * Inject the Baidu script at most once per page load. hm.js sends an automatic
+ * page view for the URL it lands on; because the site is a single-page app,
+ * page views are reported explicitly (`_trackPageview`) once per route, so the
+ * automatic one is switched off first — otherwise the first route would be
+ * counted twice (auto + manual).
+ */
 function ensureBaiduScript(): void {
   if (!hasWindow() || !analyticsProviderStatus().baidu) return;
   const id = `crane-baidu-analytics`;
   if (document.getElementById(id)) return;
-  const trackerWindow = window as unknown as { _hmt?: Array<Array<string | number>> };
+  const trackerWindow = window as unknown as { _hmt?: BaiduCommand[] };
   trackerWindow._hmt = trackerWindow._hmt ?? [];
+  trackerWindow._hmt.push(['_setAutoPageview', false]);
   const script = document.createElement('script');
   script.id = id;
   script.async = true;
@@ -272,6 +309,11 @@ function sendPostHog(event: WebsiteEventName, properties: BaseEventProperties): 
       ...properties,
       distinct_id: ensureAnonymousId(),
       $lib: 'crane-website',
+      // Anonymous event: PostHog's capture API treats events as identified by
+      // default, which would create a person profile — keep the website on the
+      // `identified_only` policy (no person profiles for visitors who never
+      // identified themselves).
+      $process_person_profile: false,
     },
     timestamp: new Date().toISOString(),
   };
@@ -289,14 +331,11 @@ function sendPostHog(event: WebsiteEventName, properties: BaseEventProperties): 
 
 function sendBaiduPageView(localizedPath: string): void {
   if (!analyticsProviderStatus().baidu) return;
-  const tracker = (
-    window as unknown as {
-      _hmt?: Array<Array<string | number>>;
-      _hmtLoaded?: boolean;
-    }
-  )._hmt;
-  if (!Array.isArray(tracker)) return;
-  tracker.push(['_trackPageview', localizedPath]);
+  const path = safeValue(localizedPath);
+  if (!path) return;
+  const tracker = baiduTracker();
+  if (!tracker) return;
+  tracker.push(['_trackPageview', path]);
 }
 
 /**
