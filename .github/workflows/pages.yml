@@ -36,16 +36,28 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Build
-        run: npm run build
+        # The github-pages target sets basePath=/crane-website (src/config/deploy-targets.json).
+        run: npm run build:github-pages
         env:
-          # Project site: everything is served from /crane-website/.
-          NEXT_PUBLIC_BASE_PATH: /crane-website
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
           # Optional public analytics identifiers. Empty when repository
           # variables are unset — the site then loads no analytics at all.
+          # PostHog EU is the single enabled website provider; it is active only
+          # when CRANE_POSTHOG_ENABLED is "true" AND its public key is set.
+          # The retained Baidu adapter is disabled and must not be enabled
+          # (see docs/ANALYTICS.md).
+          NEXT_PUBLIC_CRANE_POSTHOG_ENABLED: ${{ vars.CRANE_POSTHOG_ENABLED }}
           NEXT_PUBLIC_CRANE_POSTHOG_KEY: ${{ vars.CRANE_POSTHOG_KEY }}
           NEXT_PUBLIC_CRANE_POSTHOG_HOST: ${{ vars.CRANE_POSTHOG_HOST || 'https://eu.i.posthog.com' }}
-          NEXT_PUBLIC_CRANE_BAIDU_SITE_ID: ${{ vars.CRANE_BAIDU_SITE_ID }}
+
+      - name: Verify analytics configuration (format only)
+        # Runs before publishing: an enabled provider without a valid id, or the
+        # disabled Baidu adapter switched on, fails the deploy.
+        run: npm run verify:analytics
+        env:
+          NEXT_PUBLIC_CRANE_POSTHOG_ENABLED: ${{ vars.CRANE_POSTHOG_ENABLED }}
+          NEXT_PUBLIC_CRANE_POSTHOG_KEY: ${{ vars.CRANE_POSTHOG_KEY }}
+          NEXT_PUBLIC_CRANE_POSTHOG_HOST: ${{ vars.CRANE_POSTHOG_HOST || 'https://eu.i.posthog.com' }}
 
       - name: Disable Jekyll processing
         run: touch out/.nojekyll

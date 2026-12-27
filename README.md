@@ -66,7 +66,9 @@ are real host captures of a demo task executed with a mock executor.
   horizontal overflow.
 - **SEO and machine-readable** — per-language metadata, canonical URLs, `hreflang`, Open Graph,
   Twitter cards, `sitemap.xml`, `robots.txt` (AI crawlers explicitly allowed) and `llms.txt`.
-- **No third-party scripts** — no analytics, no cookies, no external SDKs.
+- **Consent-gated analytics** — off by default; no third-party script loads and no event is sent
+  until the visitor allows anonymous analytics, and only when the build configures a provider
+  (PostHog EU or Baidu Analytics; see [docs/ANALYTICS.md](docs/ANALYTICS.md)).
 
 ## Tech Stack
 
@@ -87,16 +89,16 @@ Requirements: Node.js 22+ and npm 10+.
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000/crane-website/
+npm run dev      # http://localhost:3000/
 ```
 
-Build variables default to the production GitHub Pages deployment (`/crane-website/` sub-path). To work
-on a root-domain setup instead, copy `.env.example` to `.env.local` and set:
-
-```bash
-NEXT_PUBLIC_BASE_PATH=
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-```
+Deployment-dependent values (base path and canonical origin) come from a deploy target —
+`netlify`, `github-pages` or `local` — defined in `src/config/deploy-targets.json`. Netlify is the
+official deployment; `github-pages` is kept as a legacy target. `npm run dev` and `npm run build`
+use `local` (root-served, `http://localhost:3000`), so local development is never affected by a
+deployment sub-path. To override the canonical origin for a custom domain, copy `.env.example` to
+`.env.local` and set `NEXT_PUBLIC_SITE_URL`; to preview the Netlify/root layout run
+`npm run build:netlify && npm run preview`.
 
 ## Development
 
@@ -133,12 +135,16 @@ src/
 ## Build
 
 ```bash
-npm run build    # static export → out/
-npm run preview  # serve out/ locally (http://localhost:3200)
+npm run build               # local target (root-served) → out/
+npm run build:github-pages  # GitHub Pages target: /crane-website/ sub-path → out/
+npm run build:netlify       # Netlify target: domain root → out/
+npm run preview             # serve out/ locally (http://localhost:3200)
 ```
 
-The build emits a fully static bundle: `/` (Chinese), `/en/` (English), `404.html`,
-`sitemap.xml`, `robots.txt` and `llms.txt`.
+Every build wipes `out/` and `.next/` first, so artifacts of one target can never leak into the next
+build (stop a running `npm run dev` first — Next.js shares `.next/` between dev and build). The build
+emits a fully static bundle: `/` (Chinese), `/en/` (English), `404.html`, `sitemap.xml`,
+`robots.txt` and `llms.txt`.
 
 ## Testing
 
@@ -152,36 +158,104 @@ The Playwright suite runs against the exported bundle served by `npm run preview
 and horizontal overflow at eight breakpoints. If Chromium is already installed elsewhere, point to
 it with `CHROMIUM_PATH=/path/to/chrome`.
 
+## Analytics
+
+PostHog Cloud EU is the **single enabled** website analytics provider (one website, one deployment,
+one analytics provider, one consent). Website analytics is optional, consent-gated and disabled by
+default: nothing is sent until a visitor allows anonymous analytics **and** the build sets
+`NEXT_PUBLIC_CRANE_POSTHOG_ENABLED=true` with a valid project key. Full model, events, consent and live
+verification steps: [docs/ANALYTICS.md](docs/ANALYTICS.md).
+
+| Build variable                      | Default                    | Meaning                                         |
+| ----------------------------------- | -------------------------- | ----------------------------------------------- |
+| `NEXT_PUBLIC_CRANE_POSTHOG_ENABLED` | off                        | `true` enables PostHog EU events for this build |
+| `NEXT_PUBLIC_CRANE_POSTHOG_KEY`     | empty                      | PostHog project API key (`phc_...`, public)     |
+| `NEXT_PUBLIC_CRANE_POSTHOG_HOST`    | `https://eu.i.posthog.com` | PostHog EU ingestion host                       |
+
+Session Replay, heatmaps and advertising tracking are not enabled, and no PostHog SDK is bundled
+(events go through a direct `fetch(/capture/)`).
+
+The Baidu Analytics adapter is **retained in the code base but not enabled** in this release: its
+`NEXT_PUBLIC_CRANE_BAIDU_*` variables stay empty, the runtime ignores them (hard-off switch), and
+`npm run verify:analytics` fails if `NEXT_PUBLIC_CRANE_BAIDU_ENABLED=true` is set. No `hm.js`
+script, no `_hmt` queue and no request to `hm.baidu.com` ever happens.
+
+## Download page and release manifest
+
+`src/content/release-manifest.json` (schema v2) is the single source of truth for `/download`. The site
+only hosts HTML/JS — installers are hosted as **GitHub Release assets**, never copied into `public/`.
+
+- Per artifact: `platform`, `architecture`, `version`, `status` (`AVAILABLE` | `COMING_SOON` |
+  `BLOCKED`), `fileName`, `fileSize`, `sha256`, `signatureStatus`, `notarizationStatus`,
+  `installVerification`, `downloadUrl`, `releaseUrl`, `workflowUrl`.
+- A download button (and the `download_click` event) is rendered only when `status === "AVAILABLE"`
+  **and** `downloadUrl` is a GitHub Release asset URL for this tag ending in `fileName`, with a
+  positive `fileSize`, a 64-hex `sha256` and a matching `releaseUrl`. Configuring a URL alone never
+  makes an artifact downloadable; a file name never implies a status.
+- While `v0.1.0` is not published as a GitHub Release, Windows is `BLOCKED` (no link, details still
+  shown) and macOS is `COMING_SOON` (no button, no invented version/size/SHA-256).
+- `npm run verify:manifest` validates these rules before a build (run in CI).
+
 ## Deployment
 
-The build output is a fully static bundle (`out/`) published to **GitHub Pages** at
-<https://drake-yuan.github.io/crane-website/>. `.github/workflows/pages.yml` builds and deploys on every
-push to `main`; `ci.yml` runs the type check, lint, format check, build and end-to-end tests.
+**Netlify is the single official website deployment**: <https://crane-ai-agent.netlify.app/> at the
+domain root. `netlify.toml` runs `npm run build:netlify` and publishes `out/`; settings in that file
+take precedence over the Netlify UI, so a stale UI build command or variable cannot reintroduce the
+`/crane-website/` prefix. Production analytics variables (`NEXT_PUBLIC_CRANE_POSTHOG_*`) are inlined
+at **build** time — change them in Netlify and redeploy. Owner checklist:
+`docs/release/netlify-deployment.md`.
 
-Because this is a GitHub Pages _project_ site, the bundle is served from `/crane-website/`. Two build
-variables describe that, and both are baked into the HTML at build time:
+A **deploy target** still decides the base path and the canonical origin;
+`src/config/deploy-targets.json` is the single source of truth, and no component decides the platform
+on its own:
 
-| Variable                | Default                                      | Meaning                                                                                 |
-| ----------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_BASE_PATH` | `/crane-website`                             | Sub-path Next.js prefixes onto `_next/*` and public assets. Empty for a root domain.    |
-| `NEXT_PUBLIC_SITE_URL`  | `https://drake-yuan.github.io/crane-website` | Absolute origin used for canonical, hreflang, Open Graph, sitemap, robots and llms.txt. |
+| Target         | Build command                   | Base path         | Canonical origin                             |
+| -------------- | ------------------------------- | ----------------- | -------------------------------------------- |
+| `netlify`      | `npm run build:netlify`         | `/`               | `https://crane-ai-agent.netlify.app`         |
+| `github-pages` | `npm run build:github-pages`    | `/crane-website/` | `https://drake-yuan.github.io/crane-website` |
+| `local`        | `npm run build` / `npm run dev` | `/`               | `http://localhost:3000`                      |
 
-**Repository setup (one time):** Settings → Pages → _Build and deployment_ → Source = **GitHub Actions**.
+- **Netlify** — official site. Root-served; `NEXT_PUBLIC_DEPLOY_TARGET=netlify` is set in
+  `netlify.toml`.
+- **GitHub Pages** — **legacy, not the official website**: no longer promoted as the public entry or
+  download link. Its target, workflow and build script are kept for compatibility and are not
+  deleted here (a cleanup is an Owner decision). `.github/workflows/pages.yml` would still build
+  `npm run build:github-pages` (project site under `/crane-website/`) on push to `main`.
+- The target is passed as `NEXT_PUBLIC_DEPLOY_TARGET` (`NEXT_PUBLIC_`-prefixed because client
+  components read the resolved values and Next.js only inlines `NEXT_PUBLIC_*` variables into the
+  browser bundle). An unknown target fails the build instead of falling back silently.
+- `NEXT_PUBLIC_SITE_URL` is an optional origin override (custom domain); an empty value means "use
+  the target's origin".
+- `ci.yml` runs type check, lint, format check, `verify:analytics`, `verify:manifest`, the root build
+  and the Playwright e2e suite, then `npm run verify:deploy`, which builds both production targets
+  from a clean state and checks each artifact (base path, origin, asset existence) and serves it in
+  Chromium at its real host layout.
 
-**Local checks of the sub-path build**
+**Local checks of the two production layouts**
 
 ```bash
-npm run build                                   # builds the /crane-website/ variant
-PORT=3210 BASE_PATH=/crane-website npm run preview   # serves it exactly like Pages does
+npm run build:github-pages                                  # /crane-website/ variant
+PORT=3210 BASE_PATH=/crane-website npm run preview          # serve it exactly like Pages does
+VERIFY_BASE_PATH=/crane-website npm run verify:production   # browser check at that layout
+
+npm run build:netlify                                       # root variant
+PORT=3210 npm run preview                                   # serve it at the domain root
+VERIFY_BASE_PATH= npm run verify:production                 # browser check at the root
+
+npm run verify:deploy   # build + verify both targets end to end
 ```
 
-**Moving to a custom domain:** set `NEXT_PUBLIC_SITE_URL=https://your.domain` and
-`NEXT_PUBLIC_BASE_PATH=` (empty), rebuild and redeploy. Nothing else in the code changes.
+In Git Bash on Windows, prefix the commands that pass a `/crane-website` environment value with
+`MSYS_NO_PATHCONV=1` (MSYS otherwise rewrites `/crane-website` into a Windows path).
+
+**Custom domain:** set `NEXT_PUBLIC_SITE_URL=https://your.domain` and build the root-served target
+(`npm run build:netlify`), or add your own entry to `src/config/deploy-targets.json`. Nothing else
+in the code changes.
 
 Known limitation of the static host: GitHub Pages cannot set custom response headers, so the
 Content-Security-Policy and related headers used on a Node/Workers deployment are not sent here. The
-site ships no third-party scripts and no remote fonts, and all content is prerendered, which keeps the
-practical exposure small.
+site ships no remote fonts and no third-party scripts unless a visitor allows anonymous analytics
+(see `docs/ANALYTICS.md`), and all content is prerendered, which keeps the practical exposure small.
 
 ## Security
 
@@ -234,7 +308,9 @@ npm run dev
 ### 常用命令
 
 ```bash
-npm run build        # 生产构建
+npm run build               # 生产构建（local 目标，根路径）
+npm run build:github-pages  # GitHub Pages 构建（/crane-website/ 子路径）
+npm run build:netlify       # Netlify 构建（域名根路径）
 npm run start        # 运行生产构建
 npm run typecheck    # 类型检查
 npm run lint         # 代码检查
@@ -244,6 +320,7 @@ npm run test:e2e     # Playwright 端到端回归
 ### 说明
 
 - 文案集中在 `src/content/zh.ts` 与 `src/content/en.ts`，标题使用语义行数组，不使用 `<br>` 字符串。
-- 本站不接入任何第三方脚本与统计；安全响应头配置在 `next.config.ts`。
+- 官网正式部署为 Netlify（`https://crane-ai-agent.netlify.app/`）；GitHub Pages 仅作为遗留部署目标保留，不再是正式官网入口。
+- 网站统计只启用 PostHog Cloud EU 一个平台，默认关闭：仅在访客明确允许且构建环境配置并启用了 PostHog 时才发送白名单事件；百度统计适配器保留在代码中但当前版本不启用（不加载 `hm.js`、不创建 `_hmt`、不发送数据，详见 `docs/ANALYTICS.md`）。安全响应头配置在 `next.config.ts`。
 - 本项目仅公开官网实现，不包含 Crane 桌面端产品源码、内部设计资产与研发文档。
 - 本仓库公开供查阅与参考，不授予使用、复制、修改、再分发或衍生创作的许可；版权策略为 All Rights Reserved。
