@@ -1,0 +1,13 @@
+# Netlify serves the site at the domain root: https://crane-ai-agent.netlify.app/
+#
+# `npm run build:netlify` selects the `netlify` deploy target, which sets
+# basePath = "" and the canonical origin (see src/config/deploy-targets.json).
+# GitHub Pages keeps its own target (`npm run build:github-pages`) from
+# .github/workflows/pages.yml — neither build depends on Netlify settings.
+# Settings in this file take precedence over the Netlify UI.
+[build]
+  command = "npm run build:netlify"
+  publish = "out"
+
+[build.environment]
+  NEXT_PUBLIC_DEPLOY_TARGET = "netlify"

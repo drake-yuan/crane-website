@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 /**
- * Static verification of the exported GitHub Pages site.
+ * Static verification of an exported static site (any deploy target).
  *
  * Checks every exported HTML file for:
  *   - root-relative href/src targets that resolve to a real file in `out/`
  *   - fragments (`#id`) that exist on the target page
  *   - missing `alt` attributes on <img>
  *   - sitemap URLs that resolve to an exported page
+ *
+ * `--base-path` is the sub-path the bundle was built for: `/crane-website` for
+ * the GitHub Pages target, `''` (empty) for the root-served Netlify target.
  *
  * Usage: node scripts/check-static-links.mjs [--dir out] [--base-path /crane-website] [--json report.json]
  */
@@ -19,8 +22,9 @@ function parseArgs(argv) {
     const token = argv[i];
     if (!token.startsWith('--')) continue;
     const key = token.slice(2);
-    const value = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : 'true';
-    args[key] = value;
+    // An empty value is meaningful here (`--base-path ''` = root-served build).
+    const hasValue = argv[i + 1] !== undefined && !argv[i + 1].startsWith('--');
+    args[key] = hasValue ? argv[++i] : 'true';
   }
   return args;
 }

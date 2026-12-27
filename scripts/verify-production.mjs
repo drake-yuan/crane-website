@@ -1,19 +1,30 @@
 #!/usr/bin/env node
 /**
- * Production-layout verification of the exported site (`out/` served under
- * `/crane-website`, exactly like the GitHub Pages project site).
+ * Production-layout verification of the exported site in a real browser.
  *
- * Requires a production build (`npm run build` with default basePath). Uses the
- * local Chrome/Chromium binary (CHROMIUM_PATH or the Windows default) and does
- * not add any dependencies.
+ * Defaults to the GitHub Pages project-site layout (`out/` served under
+ * `/crane-website`). Set `VERIFY_BASE_PATH=` (empty) to verify a root-served
+ * build such as the Netlify target (`npm run build:netlify`).
+ *
+ * Requires a production build of the matching target. Uses the local
+ * Chrome/Chromium binary (CHROMIUM_PATH or the Windows default) and does not
+ * add any dependencies.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 
 const port = Number(process.env.PORT ?? 3210);
-const basePath = '/crane-website';
+/** Sub-path the bundle was built for; `''` means the site lives at the domain root. */
+const basePath = process.env.VERIFY_BASE_PATH ?? '/crane-website';
+/** Sub-paths of the other targets — a link carrying one of them is a leak from another build. */
+const targetTable = JSON.parse(
+  readFileSync(new URL('../src/config/deploy-targets.json', import.meta.url), 'utf8'),
+);
+const foreignBasePaths = Object.values(targetTable.targets)
+  .map((target) => target.basePath)
+  .filter((candidate) => candidate && candidate !== basePath);
 const origin = `http://127.0.0.1:${port}`;
 const baseUrl = `${origin}${basePath}`;
 const chromePath =
@@ -60,6 +71,7 @@ async function waitForServer() {
 
 const errors = [];
 const pages = [];
+const analyticsRequestsSeen = [];
 
 try {
   await waitForServer();
@@ -102,6 +114,13 @@ try {
         window.scrollTo(0, 0);
       });
       await page.waitForTimeout(800);
+      // Lazy images may still be in flight on a loaded machine; wait for them to
+      // settle (or time out) before deciding that one is broken.
+      await page
+        .waitForFunction(() => [...document.images].every((image) => image.complete), undefined, {
+          timeout: 10_000,
+        })
+        .catch(() => {});
       const status = response?.status() ?? 0;
       const snapshot = await page.evaluate(() => {
         const images = [...document.images].map((image) => ({
@@ -139,9 +158,19 @@ try {
         if (!href) continue;
         if (href.startsWith('#') || /^https?:\/\//u.test(href) || href.startsWith('mailto:'))
           continue;
-        if (href.startsWith(basePath)) allInternalHrefs.add(href);
-        else if (href.startsWith('/'))
-          errors.push(`${viewport.name} ${route.path}: unprefixed internal link ${href}`);
+        if (!href.startsWith('/')) continue;
+        if (basePath) {
+          if (href === basePath || href.startsWith(`${basePath}/`)) allInternalHrefs.add(href);
+          else errors.push(`${viewport.name} ${route.path}: link outside ${basePath}: ${href}`);
+        } else if (
+          foreignBasePaths.some((prefix) => href === prefix || href.startsWith(`${prefix}/`))
+        ) {
+          errors.push(
+            `${viewport.name} ${route.path}: link leaks another target's base path: ${href}`,
+          );
+        } else {
+          allInternalHrefs.add(href);
+        }
       }
       if (consoleErrors.length > 0)
         errors.push(`${viewport.name} ${route.path}: console errors ${consoleErrors.join(' | ')}`);
@@ -151,10 +180,12 @@ try {
         errors.push(
           `${viewport.name} ${route.path}: failed requests ${failedRequests.join(' | ')}`,
         );
-      if (analyticsRequests.length > 0)
+      if (analyticsRequests.length > 0) {
+        analyticsRequestsSeen.push(...analyticsRequests);
         errors.push(
           `${viewport.name} ${route.path}: unexpected analytics request (no key configured) ${analyticsRequests.join(' | ')}`,
         );
+      }
       pages.push({
         viewport: viewport.name,
         route: route.path,
@@ -177,9 +208,9 @@ try {
     [...document.querySelectorAll('a[href]')].map((anchor) => anchor.getAttribute('href')),
   );
   if (!heroHrefs.includes(`${basePath}/download/`))
-    errors.push('home: missing Windows download CTA target /crane-website/download/');
+    errors.push(`home: missing Windows download CTA target ${basePath}/download/`);
   if (!heroHrefs.includes(`${basePath}/docs/`))
-    errors.push('home: missing docs CTA target /crane-website/docs/');
+    errors.push(`home: missing docs CTA target ${basePath}/docs/`);
 
   await page.goto(`${baseUrl}/download/`, { waitUntil: 'networkidle' });
   const downloadInfo = await page.evaluate(() => ({
@@ -244,7 +275,7 @@ try {
     viewports: viewports.map((viewport) => viewport.name),
     renderedInternalLinksChecked: linkResults.length,
     downloadPageArtifactAnchors: downloadInfo.executableAnchors,
-    analyticsRequestsSeen: 0,
+    analyticsRequestsSeen: analyticsRequestsSeen.length,
     errors,
     result: errors.length === 0 ? 'pass' : 'fail',
   };
