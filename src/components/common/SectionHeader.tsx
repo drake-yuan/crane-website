@@ -2,7 +2,9 @@ import type { ReactNode } from 'react';
 import styles from './SectionHeader.module.css';
 
 type SectionHeaderProps = {
-  kicker: string;
+  kicker?: string;
+  /** Eyebrow budget: at most 3 per page (Hero + 2 sections). */
+  showKicker?: boolean;
   titleLines: string[];
   lead?: string;
   children?: ReactNode;
@@ -12,6 +14,7 @@ type SectionHeaderProps = {
 
 export function SectionHeader({
   kicker,
+  showKicker = false,
   titleLines,
   lead,
   children,
@@ -20,10 +23,10 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   return (
     <header className={`${styles.head} ${styles[align]}`}>
-      <p className={styles.kicker}>{kicker}</p>
+      {showKicker && kicker ? <p className={styles.kicker}>{kicker}</p> : null}
       <h2 id={id} className={styles.title}>
-        {titleLines.map((line, index) => (
-          <span key={line} className={styles.line} data-accent={index === titleLines.length - 1}>
+        {titleLines.map((line) => (
+          <span key={line} className={styles.line}>
             {line}
           </span>
         ))}

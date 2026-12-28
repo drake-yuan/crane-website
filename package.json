@@ -5,18 +5,27 @@
   "description": "Crane official website — bilingual, static-first product site.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/build-target.mjs local",
+    "build:github-pages": "node scripts/build-target.mjs github-pages",
+    "build:netlify": "node scripts/build-target.mjs netlify",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "verify:analytics": "node scripts/verify-analytics-config.mjs",
+    "verify:manifest": "node scripts/verify-release-manifest.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test:unit": "node --test tests/unit/*.test.mjs",
     "test:e2e": "playwright test",
     "test:e2e:update": "playwright test --update-snapshots",
     "preview": "node scripts/serve-out.mjs",
-    "clean": "node -e \"import('node:fs').then(fs=>{fs.rmSync('out',{recursive:true,force:true});fs.rmSync('.next',{recursive:true,force:true})})\""
+    "clean": "node -e \"import('node:fs').then(fs=>{fs.rmSync('out',{recursive:true,force:true});fs.rmSync('.next',{recursive:true,force:true})})\"",
+    "verify:links": "node scripts/check-static-links.mjs",
+    "verify:production": "node scripts/verify-production.mjs",
+    "verify:deploy": "node scripts/verify-deploy-targets.mjs"
   },
   "dependencies": {
+    "geist": "^1.10.0",
     "next": "15.5.31",
     "react": "19.1.0",
     "react-dom": "19.1.0"

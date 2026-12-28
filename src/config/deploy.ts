@@ -1,16 +1,56 @@
-/**
- * Deployment defaults for the static export.
- *
- * The site is published as a GitHub Pages *project* site, so it lives under the
- * `/crane-website/` sub-path. Both values are baked in at build time, which means
- * a static host cannot change them later — rebuild when they change.
- *
- * Move the site to a custom domain by setting (in the build environment):
- *   NEXT_PUBLIC_SITE_URL=https://crane.example.com
- *   NEXT_PUBLIC_BASE_PATH=
- * `NEXT_PUBLIC_BASE_PATH` must be an empty string for a root-domain deployment.
- */
-export const deployBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '/crane-website';
+import targetTable from './deploy-targets.json';
 
-export const deployOrigin =
-  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://drake-yuan.github.io/crane-website';
+/**
+ * Deployment targets for the static export.
+ *
+ * `deploy-targets.json` is the single source of truth for every URL that
+ * depends on where the bundle is hosted:
+ *
+ *   github-pages   https://drake-yuan.github.io/crane-website/   base path /crane-website
+ *   netlify        https://crane-ai-agent.netlify.app/           base path /
+ *   local          http://localhost:3000/                        base path /
+ *
+ * The target is chosen at build time with `NEXT_PUBLIC_DEPLOY_TARGET`
+ * (`npm run build:github-pages` / `build:netlify` / `build`). The variable is
+ * `NEXT_PUBLIC_`-prefixed because client components read the resolved values
+ * and Next.js only inlines `NEXT_PUBLIC_*` variables into the browser bundle.
+ * Both values are baked in at build time, so a static host cannot change them
+ * later — rebuild when the target changes.
+ *
+ * Nothing outside this module should branch on the deploy platform.
+ */
+type DeployProfile = { basePath: string; origin: string };
+
+export type DeployTarget = keyof typeof targetTable.targets;
+
+const targets = targetTable.targets as Record<DeployTarget, DeployProfile>;
+
+export const deployTargetNames = Object.keys(targets) as DeployTarget[];
+
+const defaultDeployTarget = targetTable.default as DeployTarget;
+
+/** Resolve the configured target. An unknown value fails the build instead of guessing. */
+export function resolveDeployTarget(raw: string | undefined): DeployTarget {
+  const value = raw?.trim();
+  if (!value) return defaultDeployTarget;
+  if (!Object.hasOwn(targets, value)) {
+    throw new Error(
+      `[deploy] unknown NEXT_PUBLIC_DEPLOY_TARGET "${raw}". Expected one of: ${deployTargetNames.join(', ')}.`,
+    );
+  }
+  return value as DeployTarget;
+}
+
+export const deployTarget = resolveDeployTarget(process.env.NEXT_PUBLIC_DEPLOY_TARGET);
+
+const profile = targets[deployTarget];
+
+/** Sub-path the bundle is served from: `/crane-website` on GitHub Pages, `''` on Netlify. */
+export const deployBasePath = profile.basePath;
+
+/**
+ * Absolute origin (including the sub-path) for canonical URLs, Open Graph,
+ * sitemap, robots and llms.txt. `NEXT_PUBLIC_SITE_URL` is an explicit override
+ * for a custom domain; an empty value means "use the target's origin".
+ */
+export const deployOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim() || profile.origin;

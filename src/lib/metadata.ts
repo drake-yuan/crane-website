@@ -73,6 +73,47 @@ export function buildMetadata(locale: Locale): Metadata {
   };
 }
 
+export function buildPageMetadata(
+  locale: Locale,
+  path: string,
+  title: string,
+  description: string,
+): Metadata {
+  const canonical = assetPath(localePath(locale, path));
+  const zhPath = assetPath(localePath('zh', path));
+  const enPath = assetPath(localePath('en', path));
+  const ogImage = siteConfig.ogImage[locale];
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical,
+      languages: {
+        'zh-CN': zhPath,
+        en: enPath,
+        'x-default': zhPath,
+      },
+    },
+    openGraph: {
+      type: 'website',
+      siteName: siteConfig.name,
+      title,
+      description,
+      url: canonical,
+      locale: localeMeta[locale].ogLocale,
+      alternateLocale: [localeMeta[locale === 'zh' ? 'en' : 'zh'].ogLocale],
+      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImage],
+    },
+  };
+}
+
 export const viewportConfig: Viewport = {
   width: 'device-width',
   initialScale: 1,

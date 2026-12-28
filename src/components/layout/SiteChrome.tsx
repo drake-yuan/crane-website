@@ -5,6 +5,8 @@ import type { Locale } from '@/i18n/config';
 import { localePath } from '@/i18n/config';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
+import { releaseManifest } from '@/lib/release';
 
 /**
  * Shared page chrome for both locale roots: skip link, header, footer and the
@@ -19,7 +21,8 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
     name: 'Crane',
     applicationCategory: 'DeveloperApplication',
     applicationSubCategory: 'AI-native software development',
-    operatingSystem: 'Windows',
+    operatingSystem: 'Windows 10, Windows 11, macOS 14 (Apple Silicon), Linux',
+    softwareVersion: releaseManifest.version,
     description: content.meta.description,
     url: `${siteConfig.url}${localePath(locale)}`,
     inLanguage: locale === 'zh' ? 'zh-CN' : 'en',
@@ -32,11 +35,11 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
-      availability: 'https://schema.org/PreOrder',
+      availability: 'https://schema.org/InStock',
       description:
         locale === 'zh'
-          ? '产品预览阶段，正式下载与定价尚未公布。'
-          : 'Product preview stage; public download and pricing are not announced yet.',
+          ? 'Crane 0.1.0 正式发布：Windows x64、macOS Apple Silicon（ARM64）与 Linux x64 安装包可从官方下载页获取，均未签名，macOS DMG 未公证。'
+          : 'Crane 0.1.0 public release: Windows x64, macOS Apple Silicon (ARM64) and Linux x64 installers are available from the official Download page. All builds are unsigned and the macOS DMG is not notarized.',
     },
   };
 
@@ -47,6 +50,8 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
       </a>
       <SiteHeader locale={locale} nav={content.nav} />
       {children}
+      {/* Bottom-docked privacy toast: geometry keeps the Hero CTA unobstructed. */}
+      <AnalyticsProvider locale={locale} />
       <SiteFooter content={content.footer} locale={locale} />
       <script
         type="application/ld+json"

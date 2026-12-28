@@ -17,8 +17,9 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   use: {
     baseURL,
-    trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
+    // Allow artifact capture to be disabled in environments with strict file-delete quotas.
+    trace: process.env.E2E_TRACE === 'off' ? 'off' : 'retain-on-failure',
+    screenshot: process.env.E2E_SCREENSHOT === 'off' ? 'off' : 'only-on-failure',
     launchOptions: process.env.CHROMIUM_PATH
       ? { executablePath: process.env.CHROMIUM_PATH }
       : undefined,

@@ -38,14 +38,39 @@ export type HeroVisualStage = {
   detail: string;
 };
 
+export type HeroProductTab = {
+  id: string;
+  label: string;
+  source: string;
+  alt: string;
+  src: string;
+  srcSet: string;
+  width: number;
+  height: number;
+};
+
 export type HeroContent = {
   eyebrow: string;
   titleLines: string[];
   accentLine: number;
   category: string;
   description: string;
+  statusLine: string;
+  windowsLabel: string;
+  macosLabel: string;
+  macosPendingLabel: string;
+  linuxLabel: string;
   primaryCta: CtaLink;
   secondaryCta: CtaLink;
+  tabs: HeroProductTab[];
+  realShot: {
+    src: string;
+    srcSet: string;
+    width: number;
+    height: number;
+    alt: string;
+    caption: string;
+  };
   proofPoints: string[];
   visual: {
     title: string;
@@ -139,6 +164,8 @@ export type WorkflowContent = {
   steps: WorkflowStep[];
   statusLegend: { label: string; implemented: string; partial: string; direction: string };
   disclaimer: string;
+  screenshotAlt: string;
+  screenshotCaption: string;
 };
 
 export type EvidenceLayer = {
@@ -161,12 +188,18 @@ export type TrustContent = {
   layers: {
     title: string;
     lead: string;
+    headers: [string, string];
     items: EvidenceLayer[];
     footer: string;
+    securityNotice: string;
   };
   localFirst: {
     title: string;
     body: string;
+    keepsLocal: string;
+    leavesService: string;
+    keepsItems: string[];
+    leavesItems: string[];
   };
   realEvidence: {
     badge: string;
@@ -215,11 +248,39 @@ export type FooterContent = {
   socialLabel: string;
 };
 
+export type ProblemContent = {
+  titleLines: string[];
+  lead: string;
+  todayLabel: string;
+  todayItems: string[];
+  withCraneLabel: string;
+  withCraneItems: string[];
+};
+
+export type AgentRow = {
+  name: string;
+  state: string;
+  tone: 'ok' | 'pending' | 'muted';
+  detail: string;
+};
+
+export type AgentsContent = {
+  titleLines: string[];
+  lead: string;
+  tableCaption: string;
+  headers: [string, string, string];
+  rows: AgentRow[];
+  guardsTitle: string;
+  guards: { title: string; detail: string }[];
+};
+
 export type SiteContent = {
   meta: MetaContent;
   nav: NavContent;
   hero: HeroContent;
   proof: { label: string; items: ProofItem[] };
+  problem: ProblemContent;
+  agents: AgentsContent;
   product: ProductContent;
   advantages: AdvantagesContent;
   workflow: WorkflowContent;

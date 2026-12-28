@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "product": "Crane",
+  "version": "0.1.0",
+  "tag": "v0.1.0",
+  "channel": "closed-beta",
+  "releaseDate": "2026-12-27",
+  "gitCommit": "214f2f04aa1847b19885972e50851448a02b29f0",
+  "generatedAt": "2026-12-27T03:07:18.133Z",
+  "workflowUrl": null,
+  "releaseRepository": null,
+  "artifacts": [
+    {
+      "platform": "windows",
+      "architecture": "x64",
+      "version": "0.1.0",
+      "status": "BLOCKED",
+      "fileName": null,
+      "fileSize": null,
+      "sha256": null,
+      "signatureStatus": "unknown",
+      "notarizationStatus": "unknown",
+      "installVerification": "unverified",
+      "downloadUrl": null,
+      "releaseUrl": null,
+      "workflowUrl": null
+    },
+    {
+      "platform": "macos",
+      "architecture": "arm64",
+      "version": "0.1.0",
+      "status": "COMING_SOON",
+      "fileName": null,
+      "fileSize": null,
+      "sha256": null,
+      "signatureStatus": "unknown",
+      "notarizationStatus": "unknown",
+      "installVerification": "unverified",
+      "downloadUrl": null,
+      "releaseUrl": null,
+      "workflowUrl": null
+    }
+  ]
+}

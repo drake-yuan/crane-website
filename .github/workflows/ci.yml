@@ -46,19 +46,38 @@ jobs:
       - name: Format check
         run: npm run format:check
 
+      - name: Verify analytics configuration (format only)
+        run: npm run verify:analytics
+        env:
+          NEXT_PUBLIC_CRANE_POSTHOG_ENABLED: ${{ vars.CRANE_POSTHOG_ENABLED }}
+          NEXT_PUBLIC_CRANE_POSTHOG_KEY: ${{ vars.CRANE_POSTHOG_KEY }}
+          NEXT_PUBLIC_CRANE_POSTHOG_HOST: ${{ vars.CRANE_POSTHOG_HOST || 'https://eu.i.posthog.com' }}
+
+      - name: Verify release manifest (Download page source of truth)
+        run: npm run verify:manifest
+
       - name: Build
+        # Root-served build for the tests (the `local` deploy target); the
+        # GitHub Pages sub-path build and the Netlify root build are both
+        # verified separately by `npm run verify:deploy` below.
         run: npm run build
         env:
-          # Tests run against a root-served build; the Pages deploy job builds the
-          # sub-path variant separately.
-          NEXT_PUBLIC_BASE_PATH: ''
+          # The PostHog key below is a public test value — the suite intercepts
+          # all analytics requests; it is never deployed. The retained Baidu
+          # adapter is not enabled, so no Baidu vars are set.
           NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3200
+          NEXT_PUBLIC_CRANE_POSTHOG_ENABLED: 'true'
+          NEXT_PUBLIC_CRANE_POSTHOG_KEY: phc_craneciwebsitetest
+          NEXT_PUBLIC_CRANE_POSTHOG_HOST: https://eu.i.posthog.com
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
       - name: End-to-end tests
         run: npm run test:e2e
+        env:
+          NEXT_PUBLIC_CRANE_POSTHOG_ENABLED: 'true'
+          NEXT_PUBLIC_CRANE_POSTHOG_KEY: phc_craneciwebsitetest
 
       - name: Upload Playwright report
         if: failure()
@@ -67,3 +86,40 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+      - name: Verify GitHub Pages and Netlify deploy targets
+        # Builds each target from a clean out/ and .next/, then checks the
+        # artifacts (base path, origin, asset existence) and serves each one in
+        # Chromium at its real host layout.
+        run: npm run verify:deploy
+
+      - name: Verify AVAILABLE and BLOCKED download states (isolated fixtures)
+        # Compiles isolated fixtures via CRANE_TEST_MANIFEST without modifying
+        # the production manifest, then exercises the real download link gate.
+        run: |
+          set -e
+          AVAIL_PID=""
+          BLOCKED_PID=""
+          cleanup() {
+            [ -n "$AVAIL_PID" ] && kill "$AVAIL_PID" 2>/dev/null || true
+            [ -n "$BLOCKED_PID" ] && kill "$BLOCKED_PID" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          CRANE_TEST_MANIFEST=tests/fixtures/manifest-available.json npm run build
+          PORT=3221 node scripts/serve-out.mjs &
+          AVAIL_PID=$!
+          node -e "const f=async()=>{for(let i=0;i<50;i++){try{if((await fetch('http://127.0.0.1:3221/')).ok)return}catch{}await new Promise(r=>setTimeout(r,200))}process.exit(1)};f();"
+          CRANE_AVAILABLE_FIXTURE=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3221 npx playwright test tests/e2e/download-available.spec.ts
+          kill "$AVAIL_PID"
+          wait "$AVAIL_PID" || true
+          AVAIL_PID=""
+
+          CRANE_TEST_MANIFEST=tests/fixtures/manifest-blocked.json npm run build
+          PORT=3222 node scripts/serve-out.mjs &
+          BLOCKED_PID=$!
+          node -e "const f=async()=>{for(let i=0;i<50;i++){try{if((await fetch('http://127.0.0.1:3222/')).ok)return}catch{}await new Promise(r=>setTimeout(r,200))}process.exit(1)};f();"
+          CRANE_BLOCKED_FIXTURE=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3222 npx playwright test tests/e2e/download-blocked.spec.ts
+          kill "$BLOCKED_PID"
+          wait "$BLOCKED_PID" || true
+          BLOCKED_PID=""

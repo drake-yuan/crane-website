@@ -1,0 +1,17 @@
+{
+  "default": "local",
+  "targets": {
+    "github-pages": {
+      "basePath": "/crane-website",
+      "origin": "https://drake-yuan.github.io/crane-website"
+    },
+    "netlify": {
+      "basePath": "",
+      "origin": "https://crane-ai-agent.netlify.app"
+    },
+    "local": {
+      "basePath": "",
+      "origin": "http://localhost:3000"
+    }
+  }
+}

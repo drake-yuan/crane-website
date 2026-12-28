@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const SECTION_IDS = ['product', 'advantages', 'workflow', 'trust', 'faq'];
+const SECTION_IDS = ['product', 'workflow', 'trust', 'agents', 'faq'];
 
 async function collectConsoleErrors(page: Page) {
   const errors: string[] = [];
@@ -95,7 +95,8 @@ test.describe('English locale', () => {
     const canonical = page.locator('link[rel="canonical"]');
     await expect(canonical).toHaveAttribute('href', /\/en\/$/);
 
-    await expect(page.getByRole('link', { name: 'Explore the product' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Download Crane 0.1.0' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Read the docs' }).first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 });
@@ -162,12 +163,73 @@ test.describe('Interactions', () => {
     await expect(toggle).toBeFocused();
   });
 
+  test('mobile header actions share the same 44px touch height', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Mobile menu only exists on small screens');
+    await page.goto('/');
+    const toggle = page.locator('button[aria-controls="site-mobile-nav"]');
+    const lang = page.locator('header a[data-analytics-event="language_switch"]').first();
+    const [toggleBox, langBox] = await Promise.all([toggle.boundingBox(), lang.boundingBox()]);
+    expect(toggleBox?.height).toBe(44);
+    expect(langBox?.height).toBe(44);
+    expect(Math.abs((toggleBox?.y ?? 0) - (langBox?.y ?? 0))).toBeLessThanOrEqual(1);
+  });
+
   test('skip link is the first stop and becomes visible on focus', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('Tab');
     const skip = page.locator('a.skip-link').first();
     await expect(skip).toBeFocused();
     await expect(skip).toBeInViewport();
+  });
+});
+
+test.describe('Consent bar design contract', () => {
+  test('docks at the bottom with equal-prominence actions and never covers the Hero CTA', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const banner = page.locator('[data-analytics-consent-banner]');
+    await expect(banner).toBeVisible();
+
+    const layout = await page.evaluate(() => {
+      const bannerEl = document.querySelector('[data-analytics-consent-banner]');
+      const bar = bannerEl?.parentElement ?? null;
+      const allow = document.querySelector(
+        '[data-analytics-consent="allowed"]',
+      ) as HTMLElement | null;
+      const deny = document.querySelector(
+        '[data-analytics-consent="denied"]',
+      ) as HTMLElement | null;
+      const cta = document.querySelector('#top [data-analytics-event="hero_download_click"]');
+      const rect = (el: Element | null) => (el ? el.getBoundingClientRect().toJSON() : null);
+      return {
+        position: bar ? getComputedStyle(bar).position : null,
+        bar: rect(bar),
+        allow: rect(allow),
+        deny: rect(deny),
+        cta: rect(cta),
+        allowBg: allow ? getComputedStyle(allow).backgroundColor : null,
+        denyBg: deny ? getComputedStyle(deny).backgroundColor : null,
+      };
+    });
+
+    expect(layout.position).toBe('fixed');
+    expect(layout.bar?.bottom).toBeLessThanOrEqual((page.viewportSize()?.height ?? 900) + 1);
+    expect(layout.allow?.height).toBeGreaterThanOrEqual(44);
+    expect(layout.deny?.height).toBeGreaterThanOrEqual(44);
+    expect(Math.abs((layout.allow?.height ?? 0) - (layout.deny?.height ?? 0))).toBeLessThanOrEqual(
+      1,
+    );
+    // Equal visual weight: ink fill vs paper outline, never bright accept + grey text reject.
+    expect(layout.allowBg).toBe('rgb(23, 25, 23)');
+    expect(layout.denyBg).toBe('rgb(255, 255, 255)');
+
+    const a = layout.bar;
+    const b = layout.cta;
+    expect(a && b).toBeTruthy();
+    const overlapW = Math.max(0, Math.min(a!.right, b!.right) - Math.max(a!.x, b!.x));
+    const overlapH = Math.max(0, Math.min(a!.bottom, b!.bottom) - Math.max(a!.y, b!.y));
+    expect(overlapW * overlapH).toBe(0);
   });
 });
 
