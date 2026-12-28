@@ -213,6 +213,10 @@ try {
     errors.push(`home: missing docs CTA target ${basePath}/docs/`);
 
   await page.goto(`${baseUrl}/download/`, { waitUntil: 'networkidle' });
+  // The page auto-selects the visitor's OS; click the Windows tab so the
+  // assertions below do not depend on the runner's platform (Linux in CI).
+  await page.locator('[data-platform-tab="windows"]').click();
+  await page.waitForTimeout(100);
   const downloadInfo = await page.evaluate(() => ({
     anchors: [...document.querySelectorAll('a[href]')].map(
       (anchor) => anchor.getAttribute('href') ?? '',
