@@ -214,9 +214,12 @@ try {
 
   await page.goto(`${baseUrl}/download/`, { waitUntil: 'networkidle' });
   const downloadInfo = await page.evaluate(() => ({
+    anchors: [...document.querySelectorAll('a[href]')].map(
+      (anchor) => anchor.getAttribute('href') ?? '',
+    ),
     executableAnchors: [...document.querySelectorAll('a[href]')]
       .map((anchor) => anchor.getAttribute('href') ?? '')
-      .filter((href) => /\.(exe|dmg|zip|msi)(\?|$)/iu.test(href)),
+      .filter((href) => /\.(exe|dmg|zip|msi|appimage|deb)(\?|$)/iu.test(href)),
     text: document.body.innerText,
     verifyText: document.querySelector('#verify')?.textContent ?? '',
   }));
@@ -236,7 +239,9 @@ try {
   const requiredCopy = [
     productionManifest.version,
     '让每一个 Agent，各司其职，协同交付。',
-    windowsSigned ? '当前 Windows 安装包已使用发布者代码签名' : '尚未提供 Windows 发布者代码签名',
+    windowsSigned
+      ? '当前 Windows 安装包已使用发布者代码签名'
+      : '当前 Windows 安装包未使用 Windows 发布者代码签名',
     expectedWindowsCopy,
     '常见问题',
   ];
@@ -248,6 +253,31 @@ try {
     // The hash lives inside a collapsed <details>; innerText excludes hidden text.
     if (!downloadInfo.verifyText.includes(windowsArtifact.sha256))
       errors.push('AVAILABLE download page missing SHA-256 in the verification section');
+
+    // Every AVAILABLE artifact must be reachable from the rendered page: the
+    // visitor switches platform tabs client-side, so check each tab's links.
+    for (const artifact of productionManifest.artifacts) {
+      if (artifact.status !== 'AVAILABLE') continue;
+      const platformTab =
+        artifact.platform === 'linux'
+          ? 'linux'
+          : artifact.platform === 'macos'
+            ? 'macos'
+            : 'windows';
+      await page.locator(`[data-platform-tab="${platformTab}"]`).click();
+      const tabAnchors = await page.evaluate(() =>
+        [...document.querySelectorAll('a[href]')].map(
+          (anchor) => anchor.getAttribute('href') ?? '',
+        ),
+      );
+      if (!tabAnchors.includes(artifact.downloadUrl))
+        errors.push(`${artifact.platform} tab missing download link ${artifact.downloadUrl}`);
+      const tabVerify = await page.evaluate(
+        () => document.querySelector('#verify')?.textContent ?? '',
+      );
+      if (!tabVerify.includes(artifact.sha256))
+        errors.push(`${artifact.platform} tab missing SHA-256 in the verification section`);
+    }
   } else {
     if (downloadInfo.executableAnchors.length > 0)
       errors.push(

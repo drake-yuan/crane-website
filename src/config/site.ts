@@ -31,7 +31,7 @@ export const siteConfig = {
   tagline: 'Put your agents to work as one.',
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? null,
   /**
-   * Destinations confirmed for the Beta 0.1 website. `terms` stays `null` until
+   * Destinations confirmed for the Crane 0.1.0 website. `terms` stays `null` until
    * a reviewed terms document exists — the footer renders it as "coming soon".
    * GitHub points at the public website repository, which is also the feedback
    * intake (GitHub Issues).

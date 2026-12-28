@@ -5,7 +5,7 @@ import type { HeroContent } from '@/content/types';
 import { siteConfig } from '@/config/site';
 import { localePath, type Locale } from '@/i18n/config';
 import { assetPath, assetSrcSet } from '@/lib/asset';
-import { getArtifact, isArtifactDownloadable } from '@/lib/release';
+import { getArtifact, getArtifacts, isArtifactDownloadable } from '@/lib/release';
 import { Button } from '@/components/ui/Button';
 import styles from './HeroSection.module.css';
 
@@ -18,6 +18,9 @@ export function HeroSection({ hero, locale }: Props) {
   const [activeTab, setActiveTab] = useState(hero.tabs[0]?.id ?? '');
   const macArtifact = getArtifact('macos', 'arm64');
   const macDownloadable = isArtifactDownloadable(macArtifact);
+  const linuxDownloadable = getArtifacts('linux', 'x64').some((artifact) =>
+    isArtifactDownloadable(artifact),
+  );
   const current = hero.tabs.find((tab) => tab.id === activeTab) ?? hero.tabs[0];
 
   return (
@@ -50,7 +53,7 @@ export function HeroSection({ hero, locale }: Props) {
             {macDownloadable ? (
               <a
                 className={styles.platformLink}
-                href={localePath(locale, '/download')}
+                href={assetPath(localePath(locale, '/download'))}
                 data-analytics-event="hero_download_click"
                 data-platform="macos"
               >
@@ -61,6 +64,16 @@ export function HeroSection({ hero, locale }: Props) {
                 {hero.macosPendingLabel}
               </span>
             )}
+            {linuxDownloadable ? (
+              <a
+                className={styles.platformLink}
+                href={assetPath(localePath(locale, '/download'))}
+                data-analytics-event="hero_download_click"
+                data-platform="linux"
+              >
+                {hero.linuxLabel}
+              </a>
+            ) : null}
           </div>
 
           <div className={styles.actions}>
@@ -68,7 +81,6 @@ export function HeroSection({ hero, locale }: Props) {
               href={localePath(locale, hero.primaryCta.href)}
               withArrow
               analyticsEvent="hero_download_click"
-              analyticsPlatform="windows"
             >
               {hero.primaryCta.label}
             </Button>

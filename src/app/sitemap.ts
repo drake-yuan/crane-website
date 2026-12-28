@@ -13,7 +13,7 @@ const ROUTES: Array<{ path: string; priority: number; changeFrequency: 'weekly' 
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date('2026-12-27');
+  const lastModified = new Date('2026-12-28');
 
   return ROUTES.flatMap((route) =>
     locales.map((locale) => ({

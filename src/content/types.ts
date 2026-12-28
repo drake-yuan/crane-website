@@ -59,6 +59,7 @@ export type HeroContent = {
   windowsLabel: string;
   macosLabel: string;
   macosPendingLabel: string;
+  linuxLabel: string;
   primaryCta: CtaLink;
   secondaryCta: CtaLink;
   tabs: HeroProductTab[];

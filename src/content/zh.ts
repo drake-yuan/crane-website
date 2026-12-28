@@ -49,11 +49,12 @@ export const zhCN: SiteContent = {
     category: '用一句话写下目标，剩下的交给 Crane。',
     description:
       '它调度你本机已有的 Coding Agent，在隔离工作区里执行、保留过程、验证证据，最后把是否接受交付的决定留给你。',
-    statusLine: 'Windows Beta 0.1 · 安装验证通过',
+    statusLine: 'v0.1.0 已发布 · Windows · macOS · Linux',
     windowsLabel: 'Windows x64',
     macosLabel: 'macOS ARM64',
     macosPendingLabel: 'macOS ARM64 · 即将开放',
-    primaryCta: { label: '下载 Windows Beta 0.1', href: '/download' },
+    linuxLabel: 'Linux x64',
+    primaryCta: { label: '下载 Crane 0.1.0', href: '/download' },
     secondaryCta: { label: '阅读文档', href: '/docs' },
     tabs: [
       {
@@ -129,7 +130,7 @@ export const zhCN: SiteContent = {
   proof: {
     label: '当前版本',
     items: [
-      { title: 'Beta 0.1', detail: 'Windows x64 桌面端', icon: 'task' },
+      { title: '0.1.0', detail: 'Windows · macOS · Linux 桌面端', icon: 'task' },
       { title: '本地 Host + SQLite', detail: '任务现场留在你的机器', icon: 'handoff' },
       { title: 'Git 工作区隔离', detail: '主分支不被直接改动', icon: 'trace' },
       { title: '确定性验证证据', detail: 'Diff、测试与独立评审分层', icon: 'evidence' },
@@ -165,7 +166,7 @@ export const zhCN: SiteContent = {
         name: '端到端任务执行',
         state: '已真实验证',
         tone: 'ok',
-        detail: 'Beta 0.1 基于 CodeBuddy CLI 完成真实研发任务验证，包含交接、重试与恢复。',
+        detail: '0.1.0 基于 CodeBuddy CLI 完成真实研发任务验证，包含交接、重试与恢复。',
       },
       {
         name: '独立评审与故障接续',
@@ -207,7 +208,7 @@ export const zhCN: SiteContent = {
     lead: '在一个连续的任务上下文中查看工作台、Agent 环境、执行过程、变更与验证信息。你看到的不只是 Agent 说了什么，而是任务推进到了哪一步。',
     previewBadge: '实机界面',
     previewNote:
-      '以下为 Crane Desktop Beta 0.1 真实运行界面，同一条任务流：写下目标 → 执行过程 → 交付验证。',
+      '以下为 Crane Desktop 0.1.0 真实运行界面，同一条任务流：写下目标 → 执行过程 → 交付验证。',
     screens: [
       {
         id: 'workbench',
@@ -456,7 +457,7 @@ export const zhCN: SiteContent = {
       ],
       footer: '交付页会分别显示这四层状态；没有通过的检查不会显示为通过。',
       securityNotice:
-        'Beta 0.1 的 Reviewer 隔离等级为 REVIEWER_SECURITY_PARTIAL，完整能力边界与验证范围见下载页与文档。',
+        '0.1.0 的 Reviewer 隔离等级为 REVIEWER_SECURITY_PARTIAL，完整能力边界与验证范围见下载页与文档。',
     },
     localFirst: {
       title: '任务现场留在你的机器上。',
@@ -536,23 +537,23 @@ export const zhCN: SiteContent = {
       {
         question: 'Crane 目前支持哪些平台？',
         answer:
-          'Windows x64 桌面安装包已完成构建与真实安装、启动验证。macOS 与 Linux 仍在验证中，不会提供未经实测的下载入口；具体开放状态以官网下载页为准。',
+          'Crane 0.1.0 已发布 Windows 10/11 x64、macOS 14+ Apple Silicon（ARM64）与 Linux x64（AppImage 与 DEB）。Linux 在 Ubuntu x64 CI 上完成构建与冒烟验证；所有安装包均未签名，macOS DMG 未公证，安装说明与校验值见下载页。',
       },
       {
         question: '在哪里可以下载或开始使用？',
         answer:
-          '请查看下载页了解 Windows Beta 0.1 的版本信息、安装步骤与当前能力边界；公开下载入口与校验值以下载页实时发布状态为准。文档页已覆盖安装与完整任务工作流。',
+          '请查看下载页选择你的操作系统并下载 0.1.0 安装包；每个安装包的文件大小、SHA-256 与安装步骤都在下载页和 GitHub Release 页面公布。文档页覆盖安装与完整任务工作流。',
       },
     ],
   },
 
   closing: {
     kicker: '开始使用',
-    titleLines: ['从 Windows Beta 0.1 开始。'],
-    body: 'Windows x64 安装包已完成构建与真实安装、启动验证。下载页提供版本信息、安装步骤与当前能力边界，并随正式发布更新下载入口与校验值。',
+    titleLines: ['从 Crane 0.1.0 开始。'],
+    body: 'Windows x64、macOS Apple Silicon（ARM64）与 Linux x64 安装包已在 GitHub Release 正式发布。下载页提供版本信息、安装步骤与 SHA-256 校验值。',
     primaryCta: { label: '查看下载页', href: '/download' },
     secondaryCta: { label: '查看使用文档', href: '/docs' },
-    note: 'v0.1.0 · Windows x64 · 本地 Host + SQLite',
+    note: 'v0.1.0 · Windows · macOS · Linux · 本地 Host + SQLite',
   },
 
   footer: {
@@ -578,6 +579,10 @@ export const zhCN: SiteContent = {
           { label: '常见问题', href: '#faq' },
           { label: '文档', href: '/docs' },
           { label: '下载', href: '/download' },
+          {
+            label: '版本发布',
+            href: 'https://github.com/drake-yuan/crane-website/releases/tag/v0.1.0',
+          },
           { label: '反馈', href: '/feedback' },
           { label: 'GitHub', href: 'https://github.com/drake-yuan/crane-website' },
         ],

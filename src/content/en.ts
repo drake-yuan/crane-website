@@ -48,11 +48,12 @@ export const en: SiteContent = {
     category: 'Write the goal once. Let Crane handle the rest.',
     description:
       'Crane runs the coding agents already on your machine inside an isolated workspace, keeps the execution trail, verifies the result, and leaves final approval to you.',
-    statusLine: 'Windows Beta 0.1 · Install verified',
+    statusLine: 'v0.1.0 released · Windows · macOS · Linux',
     windowsLabel: 'Windows x64',
     macosLabel: 'macOS ARM64',
     macosPendingLabel: 'macOS ARM64 · Coming soon',
-    primaryCta: { label: 'Download Windows Beta 0.1', href: '/download' },
+    linuxLabel: 'Linux x64',
+    primaryCta: { label: 'Download Crane 0.1.0', href: '/download' },
     secondaryCta: { label: 'Read the docs', href: '/docs' },
     tabs: [
       {
@@ -131,7 +132,7 @@ export const en: SiteContent = {
   proof: {
     label: 'Current release',
     items: [
-      { title: 'Beta 0.1', detail: 'Windows x64 desktop', icon: 'task' },
+      { title: '0.1.0', detail: 'Windows · macOS · Linux desktop', icon: 'task' },
       { title: 'Local host + SQLite', detail: 'Task state stays on your machine', icon: 'handoff' },
       { title: 'Git worktree isolation', detail: 'Main branch untouched', icon: 'trace' },
       {
@@ -172,7 +173,7 @@ export const en: SiteContent = {
         state: 'Verified on real tasks',
         tone: 'ok',
         detail:
-          'Beta 0.1 completed real development tasks on CodeBuddy CLI, including handoff, retry and recovery.',
+          '0.1.0 completed real development tasks on CodeBuddy CLI, including handoff, retry and recovery.',
       },
       {
         name: 'Independent review & failover',
@@ -219,7 +220,7 @@ export const en: SiteContent = {
     lead: 'See the workbench, agent environments, execution activity, changes and verification in one continuous task context. Not just what an agent said — where the work actually stands.',
     previewBadge: 'Actual interface',
     previewNote:
-      'Captured from real Crane Desktop Beta 0.1 runs along one task flow: state the goal, follow execution, verify delivery.',
+      'Captured from real Crane Desktop 0.1.0 runs along one task flow: state the goal, follow execution, verify delivery.',
     screens: [
       {
         id: 'workbench',
@@ -475,7 +476,7 @@ export const en: SiteContent = {
       footer:
         'The delivery page shows these four states separately. A check that did not pass is never presented as a pass.',
       securityNotice:
-        'Beta 0.1 reviewer isolation is REVIEWER_SECURITY_PARTIAL. See the Download page and docs for the full capability boundary and verification scope.',
+        '0.1.0 reviewer isolation is REVIEWER_SECURITY_PARTIAL. See the Download page and docs for the full capability boundary and verification scope.',
     },
     localFirst: {
       title: 'Your machine is the workspace.',
@@ -556,23 +557,23 @@ export const en: SiteContent = {
       {
         question: 'Which platforms does Crane support?',
         answer:
-          'The Windows x64 desktop installer has completed build and real installation and launch verification. macOS and Linux are still under validation, so no untested download entry is offered; check the Download page for current availability.',
+          'Crane 0.1.0 is published for Windows 10/11 x64, macOS 14+ on Apple Silicon (ARM64) and Linux x64 (AppImage and DEB). Linux was built and smoke-verified on Ubuntu x64 CI; all installers are unsigned and the macOS DMG is not notarized. See the Download page for installation steps and checksums.',
       },
       {
         question: 'Where can I download Crane or get started?',
         answer:
-          'The Download page provides Windows Beta 0.1 version details, installation steps and current capability boundaries; the public download entry and checksum follow the live release status on that page. The documentation covers setup and the complete task workflow.',
+          'Open the Download page, choose your operating system and download the 0.1.0 installer. File sizes, SHA-256 checksums and installation steps are published on the Download page and the GitHub Release page. The documentation covers setup and the complete task workflow.',
       },
     ],
   },
 
   closing: {
     kicker: 'GET STARTED',
-    titleLines: ['Start with Windows Beta 0.1.'],
-    body: 'The Windows x64 installer has completed build and real installation and launch verification. The Download page provides version details, installation steps and current capability boundaries, and updates the download entry and checksum with the public release.',
+    titleLines: ['Start with Crane 0.1.0.'],
+    body: 'Windows x64, macOS Apple Silicon (ARM64) and Linux x64 installers are now published in the GitHub Release. The Download page provides version details, installation steps and SHA-256 checksums.',
     primaryCta: { label: 'Open Download page', href: '/download' },
     secondaryCta: { label: 'Read the docs', href: '/docs' },
-    note: 'v0.1.0 · Windows x64 · Local host + SQLite',
+    note: 'v0.1.0 · Windows · macOS · Linux · Local host + SQLite',
   },
 
   footer: {
@@ -598,6 +599,10 @@ export const en: SiteContent = {
           { label: 'FAQ', href: '#faq' },
           { label: 'Documentation', href: '/docs' },
           { label: 'Download', href: '/download' },
+          {
+            label: 'Release notes',
+            href: 'https://github.com/drake-yuan/crane-website/releases/tag/v0.1.0',
+          },
           { label: 'Feedback', href: '/feedback' },
           { label: 'GitHub', href: 'https://github.com/drake-yuan/crane-website' },
         ],

@@ -21,7 +21,7 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
     name: 'Crane',
     applicationCategory: 'DeveloperApplication',
     applicationSubCategory: 'AI-native software development',
-    operatingSystem: 'Windows 10, Windows 11',
+    operatingSystem: 'Windows 10, Windows 11, macOS 14 (Apple Silicon), Linux',
     softwareVersion: releaseManifest.version,
     description: content.meta.description,
     url: `${siteConfig.url}${localePath(locale)}`,
@@ -35,11 +35,11 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'USD',
-      availability: 'https://schema.org/PreOrder',
+      availability: 'https://schema.org/InStock',
       description:
         locale === 'zh'
-          ? 'Controlled Beta 0.1：Windows x64 受控测试包；公开发布审批完成前不提供公开下载链接，macOS 版本待真机验证。'
-          : 'Controlled Beta 0.1: controlled-test build for Windows x64; no public download link until release approval, macOS pending real-device verification.',
+          ? 'Crane 0.1.0 正式发布：Windows x64、macOS Apple Silicon（ARM64）与 Linux x64 安装包可从官方下载页获取，均未签名，macOS DMG 未公证。'
+          : 'Crane 0.1.0 public release: Windows x64, macOS Apple Silicon (ARM64) and Linux x64 installers are available from the official Download page. All builds are unsigned and the macOS DMG is not notarized.',
     },
   };
 

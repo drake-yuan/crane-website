@@ -20,7 +20,7 @@ Category: A local-first agent task execution and coordination platform for AI-na
 
 - [Crane — 中文首页](${siteConfig.url}/): 品牌主张、核心优势、工作方式、可信交付、常见问题（简体中文，默认语言）
 - [Crane — English home](${siteConfig.url}/en/): the same content in English
-- [下载 / Download](${siteConfig.url}/download/): Controlled Beta 0.1 release manifest, Windows x64 artifact checksum, signature status, install and upgrade notes, known issues; macOS entry opens only after real-device verification
+- [下载 / Download](${siteConfig.url}/download/): Crane 0.1.0 release manifest with Windows x64, macOS Apple Silicon (ARM64) and Linux x64 (AppImage + DEB) download links, SHA-256 checksums, signature status, install and upgrade notes, FAQ
 - [文档 / Docs](${siteConfig.url}/docs/): installation, quick start, system requirements, agent setup and compatibility, first task, task lifecycle, Builder/Reviewer, Review/Fix/Re-review, diff and delivery, troubleshooting, privacy and telemetry, FAQ
 - [反馈 / Feedback](${siteConfig.url}/feedback/): bug reports, feature requests, agent integration requests and general feedback via public GitHub Issues; diagnostics are never uploaded automatically
 - [隐私与遥测 / Privacy & Telemetry](${siteConfig.url}/privacy/): privacy policy, telemetry disclosure, third-party services, data retention, opt-out and local-data deletion
@@ -36,15 +36,17 @@ Category: A local-first agent task execution and coordination platform for AI-na
 - Evidence layers: Agent Reported → Tool Verified → Policy Passed → Human Accepted. An agent's own report is never treated as verification.
 - Recovery: interrupted or failed runs are detected and left in a safe state; controlled resume never silently re-runs work.
 
-## Current engineering status (Controlled Beta 0.1, December 2026)
+## Current release status (Crane 0.1.0, December 2026)
 
-- Windows x64: installer built and verified for real install, first launch (Host/SQLite), overwrite upgrade with data retention, and uninstall. The installer is unsigned (controlled-test build).
-- CodeBuddy CLI: the end-to-end verified coding agent for Beta 0.1 on Windows x64.
-- Codex CLI: adapter implemented and experimental; not part of Beta 0.1 acceptance.
-- Other agent adapters (Claude Code, CodeArts, MiniMax Code, Qoder, Cursor, Qwen Code, Trae, WorkBuddy): discovery/configuration adapters exist; runtime capabilities are not verified for Beta 0.1.
-- macOS ARM64: build and real-device install verification pending; not available for download yet. macOS x64 and Linux are not in Beta 0.1 scope.
+- Release: Crane 0.1.0 is published in GitHub Release v0.1.0 of drake-yuan/crane-website; Desktop source commit 02c0d4262449bd859b2ca7fa87902122dc8789f3.
+- Windows x64: Crane-Setup-0.1.0-win-x64.exe — unsigned installer; install and launch verified.
+- macOS ARM64 (Apple Silicon only): Crane-0.1.0-macos-arm64.dmg — unsigned and not notarized; Gatekeeper may block the first launch; no Intel build.
+- Linux x64: Crane-0.1.0-linux-x64.AppImage and Crane-0.1.0-linux-x64.deb — built and smoke-verified on Ubuntu x64 CI; not verified on every distribution.
+- CodeBuddy CLI: the end-to-end verified coding agent for 0.1.0.
+- Codex CLI: adapter implemented and experimental; not part of 0.1.0 acceptance.
+- Other agent adapters (Claude Code, CodeArts, MiniMax Code, Qoder, Cursor, Qwen Code, Trae, WorkBuddy): discovery/configuration adapters exist; runtime capabilities are not verified for 0.1.0.
 - Reviewer security isolation: REVIEWER_SECURITY_PARTIAL (read-only Git blob snapshot and allowlist, fail-closed; no OS-level sandbox, NTFS ACL or container isolation yet).
-- Public download link: pending manual release approval; the download page exposes the verified artifact metadata and SHA-256 only, and shows "not open yet" until a real Release Manifest URL exists.
+- Public download: the Download page links to the real GitHub Release assets and publishes file size and SHA-256 for every installer.
 - Desktop analytics: off by default, explicit opt-in in Settings. Website analytics: off by default, explicit consent required; no analytics SDK loads before consent.
 
 ## Boundaries
