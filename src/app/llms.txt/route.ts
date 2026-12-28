@@ -42,9 +42,10 @@ Category: A local-first agent task execution and coordination platform for AI-na
 - Windows x64: Crane-Setup-0.1.0-win-x64.exe — unsigned installer; install and launch verified.
 - macOS ARM64 (Apple Silicon only): Crane-0.1.0-macos-arm64.dmg — unsigned and not notarized; Gatekeeper may block the first launch; no Intel build.
 - Linux x64: Crane-0.1.0-linux-x64.AppImage and Crane-0.1.0-linux-x64.deb — built and smoke-verified on Ubuntu x64 CI; not verified on every distribution.
-- CodeBuddy CLI: the end-to-end verified coding agent for 0.1.0.
+- CodeBuddy CLI: verified end to end on real development tasks (Windows x64: execution, retry after failure, Host interruption recovery).
+- Claude Code: verified end to end in a real run on Windows x64 (2026-12-22: agent selection → execution → verification, delivery tool_verified; manual selection and persistence across Host restart passed; reviewer and failover implementer in Phase 6.6 real tasks). Not re-run in the 0.1.0 packaged acceptance.
 - Codex CLI: adapter implemented and experimental; not part of 0.1.0 acceptance.
-- Other agent adapters (Claude Code, CodeArts, MiniMax Code, Qoder, Cursor, Qwen Code, Trae, WorkBuddy): discovery/configuration adapters exist; runtime capabilities are not verified for 0.1.0.
+- Other agent adapters (CodeArts, MiniMax Code, Qoder, Cursor, Qwen Code, Trae, WorkBuddy): discovery/configuration adapters exist; runtime capabilities are not verified for 0.1.0.
 - Reviewer security isolation: REVIEWER_SECURITY_PARTIAL (read-only Git blob snapshot and allowlist, fail-closed; no OS-level sandbox, NTFS ACL or container isolation yet).
 - Public download: the Download page links to the real GitHub Release assets and publishes file size and SHA-256 for every installer.
 - Desktop analytics: off by default, explicit opt-in in Settings. Website analytics: off by default, explicit consent required; no analytics SDK loads before consent.

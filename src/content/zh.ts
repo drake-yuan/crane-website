@@ -166,7 +166,8 @@ export const zhCN: SiteContent = {
         name: '端到端任务执行',
         state: '已真实验证',
         tone: 'ok',
-        detail: '0.1.0 基于 CodeBuddy CLI 完成真实研发任务验证，包含交接、重试与恢复。',
+        detail:
+          '真实端到端验证覆盖 CodeBuddy CLI（真实研发任务、重试与恢复）与 Claude Code（选择、执行与验证）。',
       },
       {
         name: '独立评审与故障接续',

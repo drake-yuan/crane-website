@@ -414,6 +414,7 @@ test.describe('Crane 0.1.0 product pages', () => {
       const body = await page.locator('main').innerText();
       expect(body).toContain('REVIEWER_SECURITY_PARTIAL');
       expect(body).toContain('CodeBuddy CLI');
+      expect(body).toContain('Claude Code');
     }
   });
 

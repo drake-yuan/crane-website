@@ -312,10 +312,10 @@ export const betaPagesZh: BetaPagesContent = {
         id: 'agent-setup',
         title: '连接你已在用的 Coding Agent',
         paragraphs: [
-          '先在终端安装并登录你的 Coding Agent CLI，Crane 才能发现并调用它。0.1.0 完成真实研发任务端到端验证的对象是 CodeBuddy CLI。',
+          '先在终端安装并登录你的 Coding Agent CLI，Crane 才能发现并调用它。0.1.0 已完成真实任务端到端验证的 Agent 是 CodeBuddy CLI 与 Claude Code（验证范围见下方兼容表）。',
         ],
         steps: [
-          '在终端安装 CodeBuddy CLI 等 Agent 命令，并完成该服务的登录。',
+          '在终端安装 CodeBuddy CLI、Claude Code 等你选用的 Agent 命令，并完成该服务的登录。',
           '在终端确认命令可以直接执行；若提示找不到命令，把安装目录加入 PATH 后重启 Crane。',
           '在 Crane 左侧进入「Agent 环境」，点击「重新检查环境」，确认目标 Agent 卡片显示「可运行」。',
           '点击「设为首选」后创建任务。模型调用与账号费用仍由你和对应 Agent 服务商结算。',
@@ -338,12 +338,17 @@ export const betaPagesZh: BetaPagesContent = {
           rows: [
             [
               'CodeBuddy CLI',
-              'Supported（Windows x64 已验证）',
-              'Phase 6.6 真实研发任务、Review/Fix、Failover 与 Host 崩溃恢复验证所用 Agent；需要本机安装并登录。',
+              '已验证（Windows x64）',
+              'Phase 6.6 真实研发任务（T1–T5）与 task-012 真实执行、失败重试、Host 中断恢复验证所用 Agent；需要本机安装并登录。',
+            ],
+            [
+              'Claude Code',
+              '已验证（Windows x64，选择与执行）',
+              '2026-12-22 真实端到端验证（WP-3A-05A）：自动推荐 → 用户确认 → 真实执行修复并通过验证，交付 tool_verified；手动选择与 Host 重启后关联保留同样通过。Phase 6.6 真实任务中作为 Reviewer 与 Failover 实现者参与。未在 0.1.0 安装包验收中重跑。',
             ],
             ['Codex CLI', 'Experimental', 'Adapter、检测与配置存在；未纳入 0.1.0 真实任务验收。'],
             [
-              'Claude Code / CodeArts / MiniMax Code / Qoder / Cursor / Qwen Code / Trae / WorkBuddy',
+              'CodeArts / MiniMax Code / Qoder / Cursor / Qwen Code / Trae / WorkBuddy',
               'Adapter 存在，未验证',
               '可用于探索与反馈，但不应视为 0.1.0 已支持。',
             ],
@@ -492,7 +497,7 @@ export const betaPagesZh: BetaPagesContent = {
         paragraphs: [
           'Crane 是新的 Coding Agent 吗？不是。它位于你已有的 Coding Agent 之上，负责组织任务、执行过程、独立审查、验证证据与交付闸门。',
           '需要先装 Node.js 吗？不需要。Host 运行时已打包进安装包；但你的 Agent CLI 可能需要它自己的运行时。',
-          '能用 Claude Code、Codex 或其他 Agent 吗？0.1.0 仅对 CodeBuddy CLI 完成端到端验收；Codex CLI 为 Experimental，其余 Adapter 未经 0.1.0 验收。',
+          '能用 Claude Code、Codex 或其他 Agent 吗？0.1.0 已完成真实端到端验证的 Agent 是 CodeBuddy CLI 与 Claude Code（Claude Code 在 Agent 选择与执行链路中验证，未在 0.1.0 安装包验收中重跑）；Codex CLI 为 Experimental，其余 Adapter 未验证。',
           '为什么 Windows 可能提示发布者未知？未签名的 0.1.0 安装包没有发布者代码签名证书；请先核对下载来源与下载页公布的 SHA-256，再决定是否运行。',
           '支持 macOS 吗？支持，但仅限 Apple Silicon（ARM64）Mac，安装包未签名、未公证，不支持 Intel Mac；Gatekeeper 提示与安装步骤见下载页。',
           '会自动合并到 main 或自动更新吗？不会。接受交付不会自动合并；0.1.0 不含自动更新器，升级通过覆盖安装并保留用户数据。',

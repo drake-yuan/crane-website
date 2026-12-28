@@ -325,10 +325,10 @@ export const betaPagesEn: BetaPagesContent = {
         id: 'agent-setup',
         title: 'Connect your coding agent',
         paragraphs: [
-          'Install and sign in to your coding agent CLI in a terminal first so Crane can detect and invoke it. The agent verified end to end on real development tasks in 0.1.0 is CodeBuddy CLI.',
+          'Install and sign in to your coding agent CLI in a terminal first so Crane can detect and invoke it. The agents verified end to end on real tasks for 0.1.0 are CodeBuddy CLI and Claude Code (scope in the compatibility table below).',
         ],
         steps: [
-          'Install CodeBuddy CLI (or your preferred agent) and sign in to its service in a terminal.',
+          'Install CodeBuddy CLI, Claude Code or another agent CLI you want to use, and sign in to its service in a terminal.',
           'Confirm the command runs directly; if it is not found, add its directory to PATH and restart Crane.',
           'Open Agent environment in Crane, click Re-check environment, and confirm the card shows Run ready.',
           'Click Set as preferred before creating a task. Model usage and billing stay between you and that provider.',
@@ -352,8 +352,13 @@ export const betaPagesEn: BetaPagesContent = {
           rows: [
             [
               'CodeBuddy CLI',
-              'Supported (Windows x64 verified)',
-              'The agent used for Phase 6.6 real development tasks, review/fix, failover and Host crash recovery; requires local install and sign-in.',
+              'Verified (Windows x64)',
+              'Used for the Phase 6.6 real development tasks (T1–T5) and the task-012 real execution, retry after failure and Host interruption recovery; requires local install and sign-in.',
+            ],
+            [
+              'Claude Code',
+              'Verified (Windows x64, selection & execution)',
+              'Real end-to-end run on 2026-12-22 (WP-3A-05A): automatic recommendation → user confirmation → real execution fixed the bug and passed verification, delivery tool_verified; manual selection and persistence across Host restart also passed. Also served as reviewer and failover implementer in Phase 6.6 real tasks. Not re-run in the 0.1.0 packaged acceptance.',
             ],
             [
               'Codex CLI',
@@ -361,7 +366,7 @@ export const betaPagesEn: BetaPagesContent = {
               'Adapter, detection and configuration exist; not part of 0.1.0 real-task acceptance.',
             ],
             [
-              'Claude Code / CodeArts / MiniMax Code / Qoder / Cursor / Qwen Code / Trae / WorkBuddy',
+              'CodeArts / MiniMax Code / Qoder / Cursor / Qwen Code / Trae / WorkBuddy',
               'Adapter present, unverified',
               'Available for exploration and feedback, but must not be treated as supported in 0.1.0.',
             ],
@@ -513,7 +518,7 @@ export const betaPagesEn: BetaPagesContent = {
         paragraphs: [
           'Is Crane a new coding agent? No. Crane sits above the coding agents you already use and owns task execution, coordination, review, verification and delivery gates.',
           'Do I need Node.js to install Crane? No. The Host runtime is bundled in the installer; your agent CLI may need its own runtime.',
-          'Can I use Claude Code, Codex or other agents? 0.1.0 completed end-to-end acceptance only on CodeBuddy CLI; Codex CLI is Experimental and the remaining adapters are not accepted for 0.1.0.',
+          'Can I use Claude Code, Codex or other agents? The agents verified end to end on real tasks are CodeBuddy CLI and Claude Code (Claude Code was verified on the agent selection and execution path and not re-run in the 0.1.0 packaged acceptance); Codex CLI is Experimental and the remaining adapters are unverified.',
           'Why does Windows warn about an unknown publisher? An unsigned 0.1.0 installer has no publisher code-signing certificate; verify the source and the published SHA-256 before deciding to run it.',
           'Is macOS supported? Yes, for Apple Silicon (ARM64) Macs only, as an unsigned and not-notarized DMG; Intel Macs are not supported. Check the Download page for the Gatekeeper notice and installation steps.',
           'Does Crane auto-merge to main or auto-update? No. Accepting a delivery does not auto-merge; 0.1.0 has no auto-updater, and upgrades install over the previous version while keeping user data.',

@@ -173,7 +173,7 @@ export const en: SiteContent = {
         state: 'Verified on real tasks',
         tone: 'ok',
         detail:
-          '0.1.0 completed real development tasks on CodeBuddy CLI, including handoff, retry and recovery.',
+          'Real end-to-end verification covers CodeBuddy CLI (real development tasks, retry and recovery) and Claude Code (selection, execution and verification).',
       },
       {
         name: 'Independent review & failover',
