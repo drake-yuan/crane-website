@@ -21,11 +21,19 @@ const SHA256 = /^[a-f0-9]{64}$/u;
 // Keep these enums identical to src/lib/release-gate.ts so static validation and
 // the runtime download gate can never disagree on what "AVAILABLE" means.
 const SIGNATURE_STATUSES = new Set(['signed', 'unsigned']);
-const NOTARIZATION_STATUSES = new Set(['notarized', 'not_applicable']);
+// `not_notarized` is an explicit declaration (unsigned macOS 0.1.0 DMG); the
+// Download page must disclose the Gatekeeper notice for it.
+const NOTARIZATION_STATUSES = new Set(['notarized', 'not_notarized', 'not_applicable']);
 
 const FILE_EXTENSIONS = {
   windows: /\.(exe|msi)$/iu,
   macos: /\.dmg$/iu,
+  linux: /\.(AppImage|deb)$/iu,
+};
+
+const LINUX_PACKAGE_EXTENSIONS = {
+  appimage: /\.appimage$/iu,
+  deb: /\.deb$/iu,
 };
 
 function isNonEmptyString(value) {
@@ -166,8 +174,31 @@ export function validateReleaseManifest(manifest) {
           `${id}: AVAILABLE requires notarizationStatus in ${[...NOTARIZATION_STATUSES].join(', ')}`,
         );
       }
-      if (artifact.platform === 'macos' && artifact.notarizationStatus !== 'notarized') {
-        errors.push(`${id}: macOS cannot be AVAILABLE before notarization`);
+      if (artifact.platform === 'linux') {
+        const packageExtension = LINUX_PACKAGE_EXTENSIONS[artifact.packageType ?? ''];
+        if (!packageExtension) {
+          errors.push(`${id}: AVAILABLE linux artifacts require packageType "appimage" or "deb"`);
+        } else if (validFileName && !packageExtension.test(artifact.fileName)) {
+          errors.push(
+            `${id}: linux packageType ${artifact.packageType} requires a fileName with the matching extension`,
+          );
+        }
+      }
+      if (
+        artifact.platform === 'macos' &&
+        artifact.notarizationStatus !== 'notarized' &&
+        artifact.signatureStatus !== 'unsigned'
+      ) {
+        errors.push(`${id}: unsigned macOS artifact must declare signatureStatus "unsigned"`);
+      }
+      if (
+        artifact.platform === 'macos' &&
+        artifact.notarizationStatus === 'not_notarized' &&
+        artifact.signatureStatus !== 'unsigned'
+      ) {
+        errors.push(
+          `${id}: notarizationStatus "not_notarized" requires signatureStatus "unsigned"`,
+        );
       }
     } else {
       if (hasDownloadUrl || hasReleaseUrl) {

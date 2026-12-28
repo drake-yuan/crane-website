@@ -20,8 +20,22 @@ export type { ArtifactStatus, ReleaseArtifact, ReleaseManifest };
  */
 export const releaseManifest = rawManifest as ReleaseManifest;
 
-export function getArtifact(platform: 'windows' | 'macos', architecture?: string) {
+export function getArtifact(
+  platform: 'windows' | 'macos' | 'linux',
+  architecture?: string,
+  packageType?: string,
+) {
   return releaseManifest.artifacts.find(
+    (artifact) =>
+      artifact.platform === platform &&
+      (!architecture || artifact.architecture === architecture) &&
+      (!packageType || artifact.packageType === packageType),
+  );
+}
+
+/** All artifacts for a platform/architecture (Linux ships both AppImage and DEB). */
+export function getArtifacts(platform: 'windows' | 'macos' | 'linux', architecture?: string) {
+  return releaseManifest.artifacts.filter(
     (artifact) =>
       artifact.platform === platform && (!architecture || artifact.architecture === architecture),
   );

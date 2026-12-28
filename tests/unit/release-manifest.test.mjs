@@ -168,16 +168,62 @@ test('AVAILABLE requires a configured releaseRepository', () => {
   assert.ok(hasError(validateReleaseManifest(m), 'releaseRepository'));
 });
 
-test('macOS cannot be AVAILABLE without notarization', () => {
+test('unsigned, not-notarized macOS DMG is AVAILABLE only with an explicit declaration', () => {
+  const dmg = 'Crane-0.1.0-macos-arm64.dmg';
   const a = artifact({
     platform: 'macos',
     architecture: 'arm64',
-    fileName: 'Crane-0.1.0-arm64.dmg',
-    downloadUrl: `https://github.com/${REPO}/releases/download/${TAG}/Crane-0.1.0-arm64.dmg`,
-    notarizationStatus: 'not-notarized',
+    fileName: dmg,
+    downloadUrl: `https://github.com/${REPO}/releases/download/${TAG}/${dmg}`,
+    signatureStatus: 'unsigned',
+    notarizationStatus: 'not_notarized',
   });
-  assert.ok(hasError(validateReleaseManifest(manifest({ artifacts: [a] })), 'notarization'));
-  assert.equal(isPubliclyDownloadable(a, { tag: TAG, releaseRepository: REPO }), false);
+  assert.equal(validateReleaseManifest(manifest({ artifacts: [a] })).result, 'valid');
+  assert.equal(isPubliclyDownloadable(a, { tag: TAG, releaseRepository: REPO }), true);
+
+  const inconsistent = artifact({
+    ...a,
+    signatureStatus: 'signed',
+  });
+  assert.ok(
+    hasError(
+      validateReleaseManifest(manifest({ artifacts: [inconsistent] })),
+      'notarizationStatus',
+    ),
+  );
+  assert.equal(isPubliclyDownloadable(inconsistent, { tag: TAG, releaseRepository: REPO }), false);
+});
+
+test('linux AppImage and DEB artifacts are AVAILABLE with matching packageType', () => {
+  const appImage = artifact({
+    platform: 'linux',
+    architecture: 'x64',
+    packageType: 'appimage',
+    fileName: 'Crane-0.1.0-linux-x64.AppImage',
+    downloadUrl: `https://github.com/${REPO}/releases/download/${TAG}/Crane-0.1.0-linux-x64.AppImage`,
+    signatureStatus: 'unsigned',
+    notarizationStatus: 'not_applicable',
+  });
+  const deb = artifact({
+    ...appImage,
+    packageType: 'deb',
+    fileName: 'Crane-0.1.0-linux-x64.deb',
+    downloadUrl: `https://github.com/${REPO}/releases/download/${TAG}/Crane-0.1.0-linux-x64.deb`,
+  });
+  const result = validateReleaseManifest(manifest({ artifacts: [appImage, deb] }));
+  assert.equal(result.result, 'valid');
+  assert.equal(isPubliclyDownloadable(appImage, { tag: TAG, releaseRepository: REPO }), true);
+  assert.equal(isPubliclyDownloadable(deb, { tag: TAG, releaseRepository: REPO }), true);
+
+  const missingType = artifact({ ...appImage, packageType: null });
+  assert.ok(
+    hasError(validateReleaseManifest(manifest({ artifacts: [missingType] })), 'packageType'),
+  );
+  assert.equal(isPubliclyDownloadable(missingType, { tag: TAG, releaseRepository: REPO }), false);
+
+  const wrongType = artifact({ ...appImage, packageType: 'deb' });
+  assert.ok(hasError(validateReleaseManifest(manifest({ artifacts: [wrongType] })), 'packageType'));
+  assert.equal(isPubliclyDownloadable(wrongType, { tag: TAG, releaseRepository: REPO }), false);
 });
 
 test('runtime gate rejects unknown signature or notarization status', () => {

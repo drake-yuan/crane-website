@@ -189,20 +189,25 @@ only hosts HTML/JS — installers are hosted as **GitHub Release assets**, never
 - Top level: `releaseRepository` (`"owner/repo"` of the real distribution Release repo, `null` until
   confirmed). AVAILABLE artifacts require it to be pinned, and both URLs must belong to it.
 - Per artifact: `platform`, `architecture`, `version`, `status` (`AVAILABLE` |
-  `BUILD_COMPLETE_PENDING_RELEASE` | `COMING_SOON` | `UNSUPPORTED` | `BLOCKED`), `fileName`,
-  `fileSize`, `sha256`, `signatureStatus`, `notarizationStatus`, `installVerification`,
+  `BUILD_COMPLETE_PENDING_RELEASE` | `COMING_SOON` | `UNSUPPORTED` | `BLOCKED`), `packageType`
+  (`exe` | `dmg` | `appimage` | `deb`; required for Linux so AppImage and DEB can coexist),
+  `fileName`, `fileSize`, `sha256`, `signatureStatus`, `notarizationStatus`, `installVerification`,
   `downloadUrl`, `releaseUrl`, `workflowUrl` (the last three plus `gitCommit`, `generatedAt` and
   `channel` are internal build metadata).
 - A download button (and the `download_click` event) is rendered only when `status === "AVAILABLE"`
   **and** `downloadUrl` is a GitHub Release asset URL for the pinned `releaseRepository` and tag
   ending in `fileName`, with a positive `fileSize`, a 64-hex `sha256`, a matching `releaseUrl`,
-  known `signatureStatus`/`notarizationStatus`, and `notarized` for macOS. Configuring a URL alone
-  never makes an artifact downloadable; a file name never implies a status.
+  known `signatureStatus`/`notarizationStatus` (macOS must declare `notarized`, or declare
+  `unsigned` + `not_notarized` — the Download page then shows the Gatekeeper notice). Configuring
+  a URL alone never makes an artifact downloadable; a file name never implies a status.
 - `next.config.ts` compiles a public projection of the manifest: non-`AVAILABLE` artifacts and all
   internal build metadata are stripped before the client bundle is emitted, so unpublished hashes,
   exact byte counts and build commits never leak into `out/_next/static/*.js`.
-- While `v0.1.0` is not published as a GitHub Release, Windows is `BUILD_COMPLETE_PENDING_RELEASE`
-  (no link, no SHA-256 disclosure) and macOS is `COMING_SOON` (no button, no invented version/size/SHA-256).
+- `v0.1.0` is published as a GitHub Release in `drake-yuan/crane-website`: Windows x64 EXE,
+  macOS Apple Silicon (ARM64) DMG, Linux x64 AppImage and DEB are `AVAILABLE` with real asset URLs,
+  file sizes and SHA-256 values. All builds are unsigned; the macOS DMG is `not_notarized` and the
+  page discloses the Gatekeeper notice. Any future unpublished artifact stays gated (no link, no
+  SHA-256 disclosure) until its manifest entry is verified.
 - `npm run verify:manifest` validates these rules in CI (`ci.yml` and `pages.yml`) and in the
   Netlify build command (`netlify.toml`). `npm run verify:deploy` separately scans the JS bundle
   for leaked unpublished metadata. `CRANE_TEST_MANIFEST`

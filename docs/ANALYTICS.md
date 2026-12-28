@@ -97,7 +97,8 @@ Notes:
 - `download_click` only exists on a real `<a href="https://github.com/...">` rendered from a Release
   Manifest artifact whose `status` is `AVAILABLE`. It carries `platform` (e.g. `windows`),
   `artifact` (the installer file name), `app_version` (release version) and `page` (source page).
-  While `v0.1.0` has no published GitHub Release, the page has no `download_click` element.
+  When a manifest artifact is not `AVAILABLE` the page renders no download link and no `download_click`
+  element; v0.1.0 publishes Windows x64, macOS ARM64 and Linux x64 (AppImage + DEB) links.
 - `feedback_start` fires on the first interaction with the form; `feedback_submit` fires only after the
   form validates and the prefilled GitHub Issue is opened. Form contents are never read by analytics.
 
@@ -115,8 +116,9 @@ Notes:
 only rendered on an `<a>` when `isPubliclyDownloadable()` passes: `status === "AVAILABLE"` **and** a
 GitHub Release asset URL for this tag that ends with `fileName`, a positive `fileSize`, a 64-hex
 `sha256`, a pinned `releaseRepository`, a matching `releaseUrl` in the same repository, a valid
-platform installer extension, a known `signatureStatus` (`signed` or `unsigned`), and a known
-`notarizationStatus` (`notarized` or `not_applicable`; macOS requires `notarized`). Static
+platform installer extension (`exe`/`dmg`/`AppImage`/`deb`), a known `signatureStatus` (`signed` or
+`unsigned`), and a known `notarizationStatus` (`notarized`, `not_notarized` or `not_applicable`;
+Linux artifacts also need a matching `packageType`). Static
 validation (`scripts/lib/release-manifest-rules.mjs`) and the runtime gate
 (`src/lib/release-gate.ts`) share the same enum sets. `npm run verify:manifest` enforces these
 rules in `ci.yml`, `pages.yml` and `netlify.toml`; `npm run verify:deploy` separately checks the
@@ -159,8 +161,8 @@ The suite asserts:
 6. Form description/contact/diagnostics/title never appear in analytics payloads.
 7. Baidu stays disabled: no `hm.js` request, no `#crane-baidu-analytics` script, no `window._hmt`
    queue, across consent, navigation, back/forward and reload.
-8. Download page: no `.exe` / `.dmg` link and no `download_click` while the manifest artifact is not
-   `AVAILABLE`; macOS `COMING_SOON` has no button.
+8. Download page: no installer link and no `download_click` while the manifest artifact is not
+   `AVAILABLE` (covered with isolated fixtures for `AVAILABLE` and `BLOCKED`).
 
 `npm run verify:deploy` builds both deploy targets from a clean state with **every analytics variable
 emptied** and asserts that no `posthog.com` / `hm.baidu.com` request happens on any route

@@ -21,6 +21,8 @@ export type ReleaseArtifact = {
   architecture: string;
   version: string;
   status: ArtifactStatus;
+  /** Installer package type (`exe`, `dmg`, `appimage`, `deb`); distinguishes Linux packages. */
+  packageType?: string | null;
   fileName: string | null;
   fileSize: number | null;
   sha256: string | null;
@@ -54,9 +56,16 @@ const REPOSITORY = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/u;
 const INSTALLER_EXTENSIONS: Record<string, RegExp> = {
   windows: /\.(?:exe|msi)$/iu,
   macos: /\.dmg$/iu,
+  linux: /\.(?:AppImage|deb)$/iu,
+};
+const LINUX_PACKAGE_EXTENSIONS: Record<string, RegExp> = {
+  appimage: /\.appimage$/iu,
+  deb: /\.deb$/iu,
 };
 const KNOWN_SIGNATURE_STATUSES = new Set(['signed', 'unsigned']);
-const KNOWN_NOTARIZATION_STATUSES = new Set(['notarized', 'not_applicable']);
+// `not_notarized` is an explicit declaration (used by the unsigned macOS 0.1.0
+// DMG): the Download page must show the Gatekeeper notice for it.
+const KNOWN_NOTARIZATION_STATUSES = new Set(['notarized', 'not_notarized', 'not_applicable']);
 
 function parseGitHubReleaseUrl(
   raw: unknown,
@@ -121,9 +130,22 @@ export function isPubliclyDownloadable(
   const extension = INSTALLER_EXTENSIONS[artifact.platform];
   if (extension && !extension.test(fileName)) return false;
   if (!sha256 || !SHA256_HEX.test(sha256)) return false;
+  if (artifact.platform === 'linux') {
+    const packageExtension = LINUX_PACKAGE_EXTENSIONS[artifact.packageType ?? ''];
+    if (!packageExtension || !packageExtension.test(fileName)) return false;
+  }
   if (!KNOWN_SIGNATURE_STATUSES.has(artifact.signatureStatus)) return false;
   if (!KNOWN_NOTARIZATION_STATUSES.has(artifact.notarizationStatus)) return false;
-  if (artifact.platform === 'macos' && artifact.notarizationStatus !== 'notarized') return false;
+  if (artifact.notarizationStatus === 'not_notarized' && artifact.signatureStatus !== 'unsigned') {
+    return false;
+  }
+  if (
+    artifact.platform === 'macos' &&
+    artifact.notarizationStatus !== 'notarized' &&
+    artifact.signatureStatus !== 'unsigned'
+  ) {
+    return false;
+  }
   // Runtime gate requires a pinned distribution repository, matching the static
   // verifier: an unpinned URL can never open a download entry.
   if (!context.tag || !context.releaseRepository || !REPOSITORY.test(context.releaseRepository)) {

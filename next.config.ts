@@ -46,6 +46,7 @@ function resolveClientManifestAlias(): Record<string, string> {
         architecture: artifact.architecture,
         version: artifact.version,
         status: artifact.status,
+        packageType: null,
         fileName: null,
         fileSize: null,
         sha256: null,
@@ -57,6 +58,7 @@ function resolveClientManifestAlias(): Record<string, string> {
       if (artifact.status !== 'AVAILABLE') return base;
       return {
         ...base,
+        packageType: artifact.packageType ?? null,
         fileName: artifact.fileName ?? null,
         fileSize: artifact.fileSize ?? null,
         sha256: artifact.sha256 ?? null,
