@@ -393,7 +393,33 @@
   color: var(--color-ink);
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   overflow-x: auto;
+}
+
+.commandList {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.commandBlock {
+  min-width: 0;
+}
+
+.commandLabel {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.commandBlock .command {
+  margin-top: 8px;
 }
 
 .footerLinks {

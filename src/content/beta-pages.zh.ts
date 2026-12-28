@@ -3,7 +3,7 @@ import type { BetaPagesContent } from './beta-pages.types';
 export const betaPagesZh: BetaPagesContent = {
   common: {
     breadcrumbHome: '首页',
-    versionBadge: 'Beta 0.1 · Windows x64',
+    versionBadge: '0.1.0 · Windows · macOS · Linux',
     comingSoon: '即将开放',
     backHome: '返回首页',
     docsLinkLabel: '阅读文档',
@@ -13,13 +13,13 @@ export const betaPagesZh: BetaPagesContent = {
   },
 
   download: {
-    metaTitle: '下载 Crane — Beta 0.1',
+    metaTitle: '下载 Crane 0.1.0 — Windows、macOS 与 Linux',
     metaDescription:
-      '下载 Crane 桌面版：自动识别 Windows 与 macOS 版本，查看安装指南、安全说明、版本更新与常见问题。',
-    eyebrow: '下载 · Beta 0.1',
+      '下载 Crane 0.1.0 桌面版：Windows x64、macOS Apple Silicon（ARM64）与 Linux x64（AppImage / DEB），含安装指南、SHA-256 校验值、版本说明与常见问题。',
+    eyebrow: '下载 · 版本 0.1.0',
     brandLine: '让每一个 Agent，各司其职，协同交付。',
     lead: 'Crane 是一个本地优先的 Coding Agent 协作与任务交付平台。统一调度多个 Coding Agent，让代码生成、独立 Review、修复和验证形成完整交付流程。',
-    versionLabel: 'Beta 0.1.0',
+    versionLabel: '版本 0.1.0 · 发布于 2026-12-28',
     recommendationLabel: '为你推荐',
     chooseLabel: '选择平台',
     currentDevice: '当前设备',
@@ -31,78 +31,111 @@ export const betaPagesZh: BetaPagesContent = {
     },
     requirements: {
       windows: 'Windows 10 / 11 · x64',
-      macos: 'macOS 14+ · Apple Silicon',
-      linux: '桌面版暂未提供',
+      macos: 'macOS 14+ · Apple Silicon（ARM64）',
+      linux: 'Linux x64 · AppImage 或 DEB（Debian / Ubuntu）',
     },
     status: {
       windowsPending: 'Windows 版已完成构建，正式下载入口即将开放。',
-      windowsPendingSub: 'Beta 0.1.0 · Windows 10/11 · x64 · 构建完成，等待正式发布',
+      windowsPendingSub: '0.1.0 · Windows 10/11 · x64 · 构建完成，等待正式发布',
       windowsComingSoon:
         'Windows 桌面版正在准备正式发布，当前暂不提供下载入口。发布完成后本页会自动开放下载。',
       macosPending: 'macOS 版已完成构建，正式下载入口即将开放。',
-      macosPendingSub: 'Beta 0.1.0 · macOS · Apple Silicon · 构建完成，等待正式发布与公证',
+      macosPendingSub: '0.1.0 · macOS · Apple Silicon · 构建完成，等待正式发布',
       macosComingSoon:
-        'macOS ARM64 版本尚未完成构建与真机安装验证，因此 Beta 0.1 暂不提供 macOS 下载入口。完成验证后我们会开放下载。',
+        'macOS ARM64 版本正在准备正式发布，当前暂不提供下载入口。发布完成后本页会自动开放下载。',
+      linuxPending: 'Linux 版已完成构建，正式下载入口即将开放。',
+      linuxPendingSub: '0.1.0 · Linux · x64 · AppImage 与 DEB',
+      linuxComingSoon: 'Linux x64 版本正在准备正式发布，当前暂不提供下载入口。',
       linuxUnsupported:
-        'Crane 目前不提供 Linux 桌面版。你可以切换到 Windows 或 macOS 查看对应版本状态。',
+        '当前架构暂不提供 Linux 版本。你可以切换到 Windows 或 macOS 查看对应版本状态。',
       mobileDesktopOnly: 'Crane 是桌面应用，请在电脑上使用浏览器访问并下载。',
       unknownChoose: '请选择你的操作系统，查看对应的版本与下载状态。',
       downloadWindows: '下载 Windows x64 安装包',
-      downloadMacos: '下载 macOS 安装包',
+      downloadMacos: '下载 macOS Apple Silicon DMG',
+      downloadLinuxAppImage: '下载 Linux x64 AppImage',
+      downloadLinuxDeb: '下载 Linux x64 DEB 安装包',
       windowsAvailable: '版本已发布，可直接下载安装。',
       macosAvailable: '版本已发布，可直接下载安装。',
+      linuxAvailable: '版本已发布，可直接下载安装。',
       blocked: '当前版本暂不可下载，请稍后回到本页查看最新发布状态。',
       architectureMismatch:
-        '检测到你的设备为 ARM64，当前 Beta 仅提供 x64 安装包，请确认兼容性后再安装。',
+        '检测到你的设备为 ARM64，当前 Windows 版仅提供 x64 安装包，请确认兼容性后再安装。',
       releaseNotesLink: '查看版本说明',
       verifyLink: '验证下载文件',
     },
     install: {
       windows: {
         title: '安装 Windows 版',
-        intro: '按以下步骤完成安装；具体下载入口以本页当前发布状态为准。',
+        intro: '按以下步骤在 Windows 10/11 x64 上安装 Crane。',
         steps: [
-          '从 Crane 官方下载页面获取安装包（如本页已开放下载）。',
-          '运行安装程序。',
-          '按照安装向导完成安装。',
-          '从桌面或开始菜单启动 Crane。',
+          '点击上方按钮下载 Crane-Setup-0.1.0-win-x64.exe，并与下方校验区域的 SHA-256 核对。',
+          '运行安装程序，按安装向导完成安装（默认按当前用户安装，无需管理员权限）。',
+          '从开始菜单或桌面快捷方式启动 Crane。',
+          '在左侧进入「Agent 环境」，确认本机 Coding Agent 已被检测到。',
         ],
         unsignedNotice:
-          '当前 Beta 版本尚未提供 Windows 发布者代码签名。首次运行时，Windows 可能显示发布者未知的安全提示。请仅从 Crane 官方网站提供的下载入口获取安装包。',
+          '当前 Windows 安装包未使用 Windows 发布者代码签名。SmartScreen 可能提示「Windows 已保护你的电脑」或发布者未知。请先核对文件来源与 SHA-256；确认可信后可在提示中选择「更多信息 → 仍要运行」。不要关闭系统安全防护或绕过组织策略。',
         signedNotice:
           '当前 Windows 安装包已使用发布者代码签名。请仅从 Crane 官方网站提供的下载入口获取安装包，并核对本页公布的校验值。',
       },
       macos: {
-        title: '安装 macOS 版',
-        intro: 'macOS 版本通过构建与真机安装验证后开放下载；安装步骤以实际发布为准。',
+        title: '安装 macOS 版（Apple Silicon）',
+        intro: 'Crane 0.1.0 的 macOS 安装包仅面向 Apple Silicon（ARM64）Mac，不支持 Intel Mac。',
         steps: [
-          '从 Crane 官方下载页面获取安装包（如本页已开放下载）。',
-          '打开磁盘映像并将 Crane 拖入应用程序文件夹。',
-          '首次启动时按系统提示完成权限与隐私设置。',
-          '从应用程序文件夹启动 Crane。',
+          '点击上方按钮下载 Crane-0.1.0-macos-arm64.dmg，并与下方校验区域的 SHA-256 核对。',
+          '打开磁盘映像，将 Crane 拖入「应用程序」文件夹。',
+          '由于当前版本未签名、未公证，首次启动可能被 Gatekeeper 阻止：打开「系统设置 → 隐私与安全性」，找到 Crane 的提示并选择「仍要打开」，然后确认。',
+          '从「应用程序」启动 Crane，并在左侧进入「Agent 环境」。',
         ],
         unsignedNotice:
-          '当前 macOS 版本尚未完成签名与公证说明，或尚未开放下载。请仅从 Crane 官方网站提供的下载入口获取安装包。',
+          '当前 macOS 安装包未使用 Apple Developer ID 签名，也未经过 Apple 公证，因此 macOS Gatekeeper 可能阻止首次启动。请先核对文件来源与 SHA-256，仅在「系统设置 → 隐私与安全性」中允许这一个应用打开，不要全局关闭 Gatekeeper 或其他系统安全防护。',
         signedNotice:
           '当前 macOS 安装包已完成开发者签名与 Apple 公证。请仅从 Crane 官方网站提供的下载入口获取安装包，并核对本页公布的校验值。',
+      },
+      linux: {
+        title: '安装 Linux 版（x64）',
+        intro:
+          'Linux x64 提供两种安装包：可移植的 AppImage，以及面向 Debian / Ubuntu 的 DEB 安装包。当前仅构建并验证 x64（Ubuntu x64 CI），未在所有 Linux 发行版和桌面环境中逐一验证。',
+        steps: [
+          'AppImage：下载 Crane-0.1.0-linux-x64.AppImage，赋予执行权限后直接运行。',
+          'DEB：下载 Crane-0.1.0-linux-x64.deb，使用 apt（或 dpkg -i）安装。',
+          '安装 DEB 后，可从应用菜单启动 Crane，或在终端运行 crane。',
+          '不再需要时，可运行 sudo apt remove crane 卸载 DEB 安装包。',
+        ],
+        commands: [
+          {
+            label: 'AppImage · 赋予执行权限并运行',
+            value: 'chmod +x Crane-0.1.0-linux-x64.AppImage\n./Crane-0.1.0-linux-x64.AppImage',
+          },
+          { label: 'DEB · 安装', value: 'sudo apt install ./Crane-0.1.0-linux-x64.deb' },
+          { label: 'DEB · 卸载', value: 'sudo apt remove crane' },
+        ],
+        unsignedNotice:
+          'Linux 安装包未做发行版签名。部分桌面环境运行 AppImage 需要 FUSE（libfuse2）；若缺少 FUSE，可运行 ./Crane-0.1.0-linux-x64.AppImage --appimage-extract-and-run。DEB 已声明 Electron 运行依赖（GTK 3、NSS、X11 工具等），由 apt 自动安装。请仅从本官方页面下载并核对 SHA-256。',
+        signedNotice:
+          '当前 Linux 安装包已做发行版签名。请仅从 Crane 官方网站提供的下载入口获取安装包，并核对本页公布的校验值。',
       },
     },
     releaseNotes: {
       title: '版本说明',
-      versionTitle: 'Beta 0.1.0',
+      versionTitle: 'Crane 0.1.0',
       items: [
-        '统一调度本机已有的 Coding Agent，在独立工作区执行任务并保留完整过程。',
-        '区分 Agent 自述、工具验证与人工接受，把「说完成了」和「已验证通过」分开。',
-        'Windows x64 安装包已完成真实安装与启动验证；签名状态与 macOS 发布情况以本页展示为准。',
+        '统一调度本机已有的 Coding Agent，在独立 Git 工作区执行任务并保留完整过程。',
+        '区分 Agent 自述、工具验证、策略检查与人工接受，把「说完成了」和「已验证通过」分开。',
+        'Windows x64、macOS Apple Silicon（ARM64）与 Linux x64（AppImage + DEB）安装包在同一次 GitHub Release 中发布。所有安装包均未签名，macOS DMG 未公证。',
+        '桌面端使用分析默认关闭，需在设置中主动开启后才会发送匿名事件。',
       ],
+      releaseLinkLabel: '打开 GitHub Release',
     },
     verify: {
       title: '验证下载文件',
-      body: '可在此核对安装包文件大小与 SHA-256，确认文件与官方发布一致。',
+      body: '可在此核对下载文件的文件大小与 SHA-256，确认文件与官方发布一致。本次发布的每个安装包都有各自的哈希，Release 页面上的 SHA256SUMS.txt 列出了全部校验值。',
       shaLabel: 'SHA-256',
       sizeLabel: '文件大小',
-      windowsCommand: 'Get-FileHash .\\<安装包文件名> -Algorithm SHA256',
-      macosCommand: 'shasum -a 256 <安装包文件名>',
+      fileLabel: '文件',
+      windowsCommand: 'Get-FileHash .\\Crane-Setup-0.1.0-win-x64.exe -Algorithm SHA256',
+      macosCommand: 'shasum -a 256 Crane-0.1.0-macos-arm64.dmg',
+      linuxCommand: 'sha256sum Crane-0.1.0-linux-x64.AppImage Crane-0.1.0-linux-x64.deb',
     },
     faq: {
       title: '常见问题',
@@ -110,32 +143,67 @@ export const betaPagesZh: BetaPagesContent = {
         {
           question: 'Crane 是什么？',
           answer:
-            'Crane 是一个本地优先的 Coding Agent 协作与任务交付平台，统一调度本机已有的 Coding Agent，把代码生成、独立 Review、修复和验证组织成一份可检查的交付。',
+            'Crane 是一个本地优先的 Coding Agent 桌面工作台：调度你本机已安装的 Coding Agent，在隔离的 Git 工作区里执行任务，给出 Agent 推荐，保留可见的执行过程，运行独立 Review 与验证，最后由你确认是否接受交付。',
         },
         {
           question: '当前支持哪些操作系统？',
           answer:
-            'Beta 0.1 面向 Windows 10/11（x64）；macOS ARM64 与 Linux 桌面版的开放状态以本页实时说明为准。',
+            'Crane 0.1.0 发布 Windows 10/11 x64（EXE 安装包）、macOS 14+ Apple Silicon / ARM64（DMG）与 Linux x64（Debian / Ubuntu 的 AppImage 与 DEB）。Linux 在 Ubuntu x64 CI 上完成构建与冒烟验证，未逐一验证其他发行版。',
         },
         {
-          question: '为什么 macOS 版本还不能下载？',
+          question: '支持 Intel Mac 吗？',
           answer:
-            'macOS ARM64 版本需通过构建与真机安装验证后才会开放下载入口；当前状态请查看本页平台切换区域。',
+            '不支持。0.1.0 的 macOS 版本仅提供 ARM64（Apple Silicon）构建，本次发布没有 Intel（x64）macOS 版本，请不要在 Intel Mac 上安装该 ARM64 DMG。',
         },
         {
-          question: 'Windows 下载后出现安全提示怎么办？',
+          question: '如何在 Windows 上安装 Crane？',
           answer:
-            '若当前 Beta 安装包尚未提供 Windows 发布者代码签名，系统可能提示发布者未知。请仅从 Crane 官方下载入口获取安装包，并在页面已公布校验值时核对；如果所在环境不允许运行未签名程序，请勿绕过安全软件或组织策略，等待后续已签名版本。',
+            '下载 Crane-Setup-0.1.0-win-x64.exe，核对 SHA-256 后运行安装程序并按向导完成安装。安装包未签名，SmartScreen 可能提示发布者未知；请先核对哈希与来源，确认可信后选择「更多信息 → 仍要运行」。',
         },
         {
-          question: '如何验证下载文件？',
+          question: '如何在 macOS 上安装 Crane？',
           answer:
-            '当本页公布安装包的 SHA-256 与文件大小时，下载完成后可在 PowerShell 中使用 Get-FileHash 命令核对；校验值不一致时请勿运行安装包。',
+            '下载 Crane-0.1.0-macos-arm64.dmg，核对 SHA-256 后打开磁盘映像并将 Crane 拖入「应用程序」。由于未签名、未公证，首次启动可能被 Gatekeeper 阻止：请打开「系统设置 → 隐私与安全性」，对 Crane 选择「仍要打开」。',
         },
         {
-          question: '后续版本从哪里获取？',
+          question: '为什么 macOS 会出现安全警告？',
           answer:
-            '后续版本会继续在本页发布。你可以查看版本说明了解更新内容，或通过文档与反馈入口联系我们。',
+            '0.1.0 的 macOS 安装包未使用 Apple Developer ID 签名，也未经过 Apple 公证，因此 macOS 无法自动验证开发者，可能阻止首次启动。请先确认 SHA-256 与文件来自本页面，仅在「系统设置 → 隐私与安全性」中允许这一个应用打开，不要全局关闭 Gatekeeper。',
+        },
+        {
+          question: 'Linux AppImage 如何运行？',
+          answer:
+            '先执行 chmod +x Crane-0.1.0-linux-x64.AppImage 赋予执行权限，再运行 ./Crane-0.1.0-linux-x64.AppImage。部分桌面环境需要 FUSE（libfuse2）；若缺少 FUSE，可改用 ./Crane-0.1.0-linux-x64.AppImage --appimage-extract-and-run。',
+        },
+        {
+          question: 'DEB 安装包如何安装？',
+          answer:
+            '运行 sudo apt install ./Crane-0.1.0-linux-x64.deb（若依赖缺失，也可先 sudo dpkg -i 再执行 sudo apt-get -f install）。安装后可从应用菜单启动 Crane，或运行 crane；卸载请执行 sudo apt remove crane。',
+        },
+        {
+          question: '如何更新 Crane？',
+          answer:
+            'Crane 0.1.0 不包含自动更新。新版本发布后，请在本页下载对应平台的新安装包，核对 SHA-256 后覆盖安装。Windows 覆盖安装会保留本地任务数据；macOS 请用新版本替换「应用程序」中的 Crane。',
+        },
+        {
+          question: '如何卸载 Crane？',
+          answer:
+            'Windows：在「设置 → 应用」或开始菜单中卸载 Crane。macOS：退出 Crane 后将其从「应用程序」移到废纸篓。Linux DEB：运行 sudo apt remove crane。默认卸载会保留本地任务数据目录；如需一并删除任务、日志和设置，请手动删除 Crane 数据目录。',
+        },
+        {
+          question: 'Crane 会收集分析数据吗？',
+          answer:
+            '桌面端使用分析默认关闭，只有你在 Crane 设置的「使用分析」中主动开启后，才会向 PostHog EU 发送白名单中的匿名使用事件；可随时关闭，关闭后立即停止采集并清除尚未发送的本地队列。官网统计同样需要你主动允许后才生效。',
+        },
+        {
+          question: 'Crane 会上传我的 Prompt 或源码吗？',
+          answer:
+            '分析事件绝不包含 Prompt、任务标题或描述、源代码、Diff、文件路径、仓库地址、Agent 输出或凭据。任务数据保存在本机的 Crane 数据目录。只有当你配置的 Coding Agent 或模型服务向服务商发送请求时，相关代码与任务上下文才会离开本机。',
+        },
+        {
+          question: '在哪里反馈问题？',
+          answer:
+            '使用本站反馈页面，它会打开公开 crane-website 仓库中预填的 GitHub Issue，也可以直接在 GitHub 上新建 Issue。请勿粘贴密钥、私有源码或完整日志，提交前先脱敏。',
         },
       ],
     },
@@ -144,13 +212,13 @@ export const betaPagesZh: BetaPagesContent = {
   docs: {
     metaTitle: 'Crane 文档 — 安装、Agent 配置与任务生命周期',
     metaDescription:
-      'Crane Beta 0.1 使用文档：安装、系统要求、Agent 设置与兼容性、创建第一个任务、Builder/Reviewer、Review/Fix/Re-review、Diff 与交付、故障排查、隐私与遥测。',
-    eyebrow: '使用文档 · Beta 0.1',
+      'Crane 0.1.0 使用文档：安装、系统要求、Agent 设置与兼容性、创建第一个任务、Builder/Reviewer、Review/Fix/Re-review、Diff 与交付、故障排查、隐私与遥测。',
+    eyebrow: '使用文档 · 0.1.0',
     title: '开始使用 Crane',
-    lead: '十分钟内完成安装、连接你已在用的 Coding Agent，并跑通第一个可检查的交付任务。以下适用于 Beta 0.1（Windows x64）。',
+    lead: '十分钟内完成安装、连接你已在用的 Coding Agent，并跑通第一个可检查的交付任务。以下适用于 Crane 0.1.0（Windows x64、macOS Apple Silicon 与 Linux x64）。',
     tocLabel: '本页目录',
     versionNote:
-      '适用版本：Beta 0.1 · Windows x64 已完成构建与真机安装验证；macOS 与其他平台的开放状态以官网下载页为准。',
+      '适用版本：Crane 0.1.0 · Windows x64、macOS Apple Silicon（ARM64）与 Linux x64 安装包已在 GitHub Release 发布。所有安装包均未签名，macOS DMG 未公证；校验值与安装说明以官网下载页为准。',
     sections: [
       {
         id: 'introduction',
@@ -169,16 +237,38 @@ export const betaPagesZh: BetaPagesContent = {
       },
       {
         id: 'installation',
-        title: '安装 Crane（Windows x64）',
-        paragraphs: ['开始前确认：你使用 Windows 10/11 x64，并已从 Beta 发布渠道获取安装包。'],
+        title: '安装 Crane（Windows / macOS / Linux）',
+        paragraphs: [
+          'Crane 0.1.0 在同一次 GitHub Release 中发布 Windows 10/11 x64、macOS 14+ Apple Silicon（ARM64）与 Linux x64（AppImage 与 DEB）安装包。所有安装包均未签名，macOS DMG 未公证。',
+          '请始终从官方下载页或 GitHub Release 下载，并在安装前核对下载页公布的 SHA-256。',
+        ],
         steps: [
-          '打开下载页，核对版本号 0.1.0 与页面公布的文件名；如页面已公布 SHA-256，也请一并核对。如页面尚未开放公开下载入口，请勿使用来源不明的安装包。',
-          '公开下载开放且页面公布校验值后，可在 PowerShell 中运行 Get-FileHash .\\<安装包文件名> -Algorithm SHA256，确认结果与下载页一致。',
-          '双击安装包按向导完成安装。若 Beta 0.1 安装包未签名，SmartScreen 可能提示「发布者未知」；请先核对下载来源与页面公布的校验值（如有）。如果你的环境不允许运行未签名程序，请勿关闭安全软件或绕过组织策略，等待后续已签名版本。',
+          'Windows x64：下载 Crane-Setup-0.1.0-win-x64.exe，核对 SHA-256 后运行安装程序并按向导完成安装。安装包未签名，SmartScreen 可能提示发布者未知；请先核对哈希，确认可信后再选择「更多信息 → 仍要运行」。',
+          'macOS Apple Silicon：下载 Crane-0.1.0-macos-arm64.dmg，核对 SHA-256 后打开磁盘映像并将 Crane 拖入「应用程序」。首次启动若被 Gatekeeper 阻止，请打开「系统设置 → 隐私与安全性」，对 Crane 选择「仍要打开」。不支持 Intel Mac。',
+          'Linux AppImage：下载 Crane-0.1.0-linux-x64.AppImage，赋予执行权限后直接运行。',
+          'Linux DEB：下载 Crane-0.1.0-linux-x64.deb，使用 apt 安装；安装后可从应用菜单启动或运行 crane。',
           '启动 Crane，内置本地 Host 自动上线；无需单独安装 Node.js、pnpm 或 Git 来启动应用。',
           '在左侧进入「Agent 环境」，点击「重新检查环境」确认本机 Agent 状态。',
         ],
-        note: '覆盖安装新版本会保留你的本地任务数据目录。Agent CLI 自身的运行时依赖由其安装方式决定。',
+        code: [
+          {
+            label: 'Windows PowerShell · SHA-256',
+            value: 'Get-FileHash .\\Crane-Setup-0.1.0-win-x64.exe -Algorithm SHA256',
+          },
+          {
+            label: 'macOS · SHA-256',
+            value: 'shasum -a 256 Crane-0.1.0-macos-arm64.dmg',
+          },
+          {
+            label: 'Linux · AppImage',
+            value: 'chmod +x Crane-0.1.0-linux-x64.AppImage\n./Crane-0.1.0-linux-x64.AppImage',
+          },
+          {
+            label: 'Linux · DEB',
+            value: 'sudo apt install ./Crane-0.1.0-linux-x64.deb',
+          },
+        ],
+        note: '覆盖安装新版本会保留你的本地任务数据目录，默认卸载也会保留用户数据。不要为运行未签名安装包而关闭系统安全防护或绕过组织策略。',
       },
       {
         id: 'quick-start',
@@ -198,10 +288,19 @@ export const betaPagesZh: BetaPagesContent = {
         id: 'system-requirements',
         title: '你的电脑需要满足什么条件',
         table: {
-          headers: ['项目', '最低要求', 'Beta 0.1 状态'],
+          headers: ['项目', '最低要求', '0.1.0 状态'],
           rows: [
-            ['操作系统', 'Windows 10 / 11 x64', '已验证'],
-            ['macOS', 'macOS 14+ ARM64', '未开放（待真机验证）'],
+            ['操作系统', 'Windows 10 / 11 x64', '已发布 — EXE 安装包'],
+            [
+              'macOS',
+              'macOS 14+ ARM64（Apple Silicon）',
+              '已发布 — DMG（未签名、未公证；不支持 Intel）',
+            ],
+            [
+              'Linux',
+              'Linux x64（Debian / Ubuntu）',
+              '已发布 — AppImage + DEB（Ubuntu x64 CI 验证）',
+            ],
             ['磁盘空间', '安装后约 650 MB，另需工作区与仓库空间', '已验证安装占用'],
             ['运行时', '安装包自带 Node/Host/SQLite，无需单独安装', '已验证'],
             ['网络', '使用 Agent 与模型时需要网络', '取决于 Agent'],
@@ -213,7 +312,7 @@ export const betaPagesZh: BetaPagesContent = {
         id: 'agent-setup',
         title: '连接你已在用的 Coding Agent',
         paragraphs: [
-          '先在终端安装并登录你的 Coding Agent CLI，Crane 才能发现并调用它。Beta 0.1 完成真实研发任务端到端验证的对象是 CodeBuddy CLI。',
+          '先在终端安装并登录你的 Coding Agent CLI，Crane 才能发现并调用它。0.1.0 完成真实研发任务端到端验证的对象是 CodeBuddy CLI。',
         ],
         steps: [
           '在终端安装 CodeBuddy CLI 等 Agent 命令，并完成该服务的登录。',
@@ -232,25 +331,21 @@ export const betaPagesZh: BetaPagesContent = {
         id: 'agent-compatibility',
         title: '哪些 Agent 已经过验证',
         paragraphs: [
-          '看状态标签，不只看列表里有没有名字。下表把 Beta 0.1 已完成真实任务验证的对象与仅有 Adapter 的对象分开标注。',
+          '看状态标签，不只看列表里有没有名字。下表把 0.1.0 已完成真实任务验证的对象与仅有 Adapter 的对象分开标注。',
         ],
         table: {
-          headers: ['Agent', 'Beta 0.1 状态', '说明'],
+          headers: ['Agent', '0.1.0 状态', '说明'],
           rows: [
             [
               'CodeBuddy CLI',
               'Supported（Windows x64 已验证）',
               'Phase 6.6 真实研发任务、Review/Fix、Failover 与 Host 崩溃恢复验证所用 Agent；需要本机安装并登录。',
             ],
-            [
-              'Codex CLI',
-              'Experimental',
-              'Adapter、检测与配置存在；未纳入 Beta 0.1 真实任务验收。',
-            ],
+            ['Codex CLI', 'Experimental', 'Adapter、检测与配置存在；未纳入 0.1.0 真实任务验收。'],
             [
               'Claude Code / CodeArts / MiniMax Code / Qoder / Cursor / Qwen Code / Trae / WorkBuddy',
               'Adapter 存在，未验证',
-              '可用于探索与反馈，但不应视为 Beta 0.1 已支持。',
+              '可用于探索与反馈，但不应视为 0.1.0 已支持。',
             ],
           ],
           note: 'Agent 是否支持独立 Reviewer、Review→Fix→Re-review 与恢复，取决于其结构化输出、权限能力与账号状态；遇到失败请通过反馈页提交诊断。',
@@ -271,7 +366,7 @@ export const betaPagesZh: BetaPagesContent = {
         bullets: [
           '验收条件越具体，最后越容易判断是否可以接受交付。',
           '任务标题、Prompt、源码与路径不会被遥测采集。',
-          '不要在生产密钥或包含个人隐私数据的仓库中运行 Beta 版本。',
+          '不要在生产密钥或包含个人隐私数据的仓库中运行 0.1.0 版本。',
         ],
       },
       {
@@ -294,7 +389,7 @@ export const betaPagesZh: BetaPagesContent = {
           '执行者（Builder）在隔离工作区中改代码；独立 Reviewer 读取从 Git commit blob 物化的只读快照，不共享可写工作区。',
           'Reviewer 结果经过结构化校验；如果审查失败或无法满足隔离策略，流程会直接阻塞，不会把未验证结果标成通过。',
         ],
-        note: '安全边界（使用前必读）：Beta 0.1 的 Reviewer 隔离等级为 REVIEWER_SECURITY_PARTIAL，尚未提供 OS 级沙箱、Windows NTFS ACL 或容器级隔离。请勿在包含高敏感密钥或不受信任内容的仓库中运行。',
+        note: '安全边界（使用前必读）：0.1.0 的 Reviewer 隔离等级为 REVIEWER_SECURITY_PARTIAL，尚未提供 OS 级沙箱、Windows NTFS ACL 或容器级隔离。请勿在包含高敏感密钥或不受信任内容的仓库中运行。',
       },
       {
         id: 'review-fix-re-review',
@@ -397,10 +492,10 @@ export const betaPagesZh: BetaPagesContent = {
         paragraphs: [
           'Crane 是新的 Coding Agent 吗？不是。它位于你已有的 Coding Agent 之上，负责组织任务、执行过程、独立审查、验证证据与交付闸门。',
           '需要先装 Node.js 吗？不需要。Host 运行时已打包进安装包；但你的 Agent CLI 可能需要它自己的运行时。',
-          '能用 Claude Code、Codex 或其他 Agent 吗？Beta 0.1 仅对 CodeBuddy CLI 完成端到端验收；Codex CLI 为 Experimental，其余 Adapter 未经 Beta 验收。',
-          '为什么 Windows 可能提示发布者未知？未签名的 Beta 安装包没有发布者代码签名证书；请先核对下载来源与下载页公布的 SHA-256（如已公布），再决定是否运行。',
-          '支持 macOS 吗？macOS ARM64 需通过构建与真机安装验证后才会在下载页开放；当前状态请查看下载页。',
-          '会自动合并到 main 或自动更新吗？不会。接受交付不会自动合并；Beta 0.1 不含自动更新器，升级通过覆盖安装并保留用户数据。',
+          '能用 Claude Code、Codex 或其他 Agent 吗？0.1.0 仅对 CodeBuddy CLI 完成端到端验收；Codex CLI 为 Experimental，其余 Adapter 未经 0.1.0 验收。',
+          '为什么 Windows 可能提示发布者未知？未签名的 0.1.0 安装包没有发布者代码签名证书；请先核对下载来源与下载页公布的 SHA-256，再决定是否运行。',
+          '支持 macOS 吗？支持，但仅限 Apple Silicon（ARM64）Mac，安装包未签名、未公证，不支持 Intel Mac；Gatekeeper 提示与安装步骤见下载页。',
+          '会自动合并到 main 或自动更新吗？不会。接受交付不会自动合并；0.1.0 不含自动更新器，升级通过覆盖安装并保留用户数据。',
         ],
         links: [{ label: '把遇到的问题告诉我们', href: '/feedback' }],
       },
@@ -408,12 +503,12 @@ export const betaPagesZh: BetaPagesContent = {
   },
 
   feedback: {
-    metaTitle: '反馈 — Crane Beta 0.1',
+    metaTitle: '反馈 — Crane 0.1.0',
     metaDescription:
-      '向 Crane Beta 0.1 提交 Bug、功能建议、Agent 接入需求或一般反馈；表单通过公开 GitHub Issues 接收，诊断信息默认不上传。',
-    eyebrow: '反馈 · Beta 0.1',
+      '向 Crane 0.1.0 提交 Bug、功能建议、Agent 接入需求或一般反馈；表单通过公开 GitHub Issues 接收，诊断信息默认不上传。',
+    eyebrow: '反馈 · 0.1.0',
     title: '提交反馈',
-    lead: 'Beta 0.1 由真实使用反馈驱动。这个静态页面不会在后台收集数据：填写完成后会在新标签页打开预填好的 GitHub Issue 表单，由你确认并提交。',
+    lead: '0.1.0 由真实使用反馈驱动。这个静态页面不会在后台收集数据：填写完成后会在新标签页打开预填好的 GitHub Issue 表单，由你确认并提交。',
     intakeTitle: '反馈如何被接收',
     intakeBody:
       '所有反馈进入公开 GitHub 仓库 crane-website 的 Issues，并按照“分类 → 复现 → 定级 → 修复 → 回归验证 → 发布 → 通知提交者”的流程处理。提交 Issue 需要 GitHub 账号；请在提交前确认内容中不含密钥、源码或隐私信息。',
@@ -493,7 +588,7 @@ export const betaPagesZh: BetaPagesContent = {
     title: '隐私政策与遥测披露',
     lead: 'Crane 是本地优先的桌面工具。本页说明网站和桌面端分别会处理哪些数据、何时发送、发送到哪里，以及你如何查看、关闭和删除这些数据。',
     updatedLabel: '更新日期',
-    updatedValue: '2026-12-27',
+    updatedValue: '2026-12-28',
     consentTitle: '网站统计选择',
     consentBody:
       '网站统计默认关闭，在你明确同意前不会向任何统计平台发送事件。当前版本只使用 PostHog Cloud EU 一个统计平台。你可以随时在这里更改选择；拒绝或撤回后，浏览器中的匿名标识与归因数据会被清除。',
@@ -575,7 +670,7 @@ export const betaPagesZh: BetaPagesContent = {
           ],
         },
         paragraphs: [
-          '网站统计在当前版本仅使用 PostHog Cloud EU；百度统计适配器保留但未启用，不接收任何数据。Beta 0.1 未启用其他第三方统计 SDK、广告服务或数据经纪服务。',
+          '网站统计在当前版本仅使用 PostHog Cloud EU；百度统计适配器保留但未启用，不接收任何数据。0.1.0 未启用其他第三方统计 SDK、广告服务或数据经纪服务。',
         ],
       },
       {

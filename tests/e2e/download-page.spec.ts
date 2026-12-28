@@ -18,8 +18,13 @@ const windowsArtifact = manifest.artifacts.find(
 const macosArtifact = manifest.artifacts.find(
   (a) => a.platform === 'macos' && a.architecture === 'arm64',
 );
+const linuxArtifacts = manifest.artifacts.filter(
+  (a) => a.platform === 'linux' && a.architecture === 'x64',
+);
 const windowsAvailable = windowsArtifact?.status === 'AVAILABLE';
 const macosAvailable = macosArtifact?.status === 'AVAILABLE';
+const linuxAvailable = linuxArtifacts.some((a) => a.status === 'AVAILABLE' && a.downloadUrl);
+const linuxStatus = linuxAvailable ? 'AVAILABLE' : (linuxArtifacts[0]?.status ?? 'UNSUPPORTED');
 
 const WINDOWS_HEADLINES: Record<string, string> = {
   AVAILABLE: '版本已发布，可直接下载安装。',
@@ -32,9 +37,16 @@ const MACOS_HEADLINES: Record<string, string> = {
   AVAILABLE: '版本已发布，可直接下载安装。',
   BUILD_COMPLETE_PENDING_RELEASE: 'macOS 版已完成构建，正式下载入口即将开放。',
   COMING_SOON:
-    'macOS ARM64 版本尚未完成构建与真机安装验证，因此 Beta 0.1 暂不提供 macOS 下载入口。完成验证后我们会开放下载。',
+    'macOS ARM64 版本正在准备正式发布，当前暂不提供下载入口。发布完成后本页会自动开放下载。',
   BLOCKED: '当前版本暂不可下载，请稍后回到本页查看最新发布状态。',
   UNSUPPORTED: '请选择你的操作系统，查看对应的版本与下载状态。',
+};
+const LINUX_HEADLINES: Record<string, string> = {
+  AVAILABLE: '版本已发布，可直接下载安装。',
+  BUILD_COMPLETE_PENDING_RELEASE: 'Linux 版已完成构建，正式下载入口即将开放。',
+  COMING_SOON: 'Linux x64 版本正在准备正式发布，当前暂不提供下载入口。',
+  BLOCKED: '当前版本暂不可下载，请稍后回到本页查看最新发布状态。',
+  UNSUPPORTED: '当前架构暂不提供 Linux 版本。你可以切换到 Windows 或 macOS 查看对应版本状态。',
 };
 
 type Profile = {
@@ -153,13 +165,30 @@ test.describe('Download page · platform detection and status gating', () => {
     }
   });
 
-  test('Linux visitors see an unsupported status and can switch platforms', async ({ browser }) => {
+  test('Linux visitors get a Linux recommendation with AppImage and DEB links', async ({
+    browser,
+  }) => {
     const { context, page } = await openWithProfile(browser, '/download/', LINUX);
     try {
       const panel = page.locator('[data-availability-status]');
       await expect(panel).toHaveAttribute('data-active-platform', 'linux');
-      await expect(panel).toHaveAttribute('data-availability-status', 'UNSUPPORTED');
-      await expect(page.getByText('Crane 目前不提供 Linux 桌面版。')).toBeVisible();
+      await expect(panel).toHaveAttribute('data-availability-status', linuxStatus);
+      await expect(
+        page.getByText(LINUX_HEADLINES[linuxStatus] ?? LINUX_HEADLINES.UNSUPPORTED),
+      ).toBeVisible();
+      if (linuxAvailable) {
+        const downloadable = linuxArtifacts.filter(
+          (a) => a.status === 'AVAILABLE' && a.downloadUrl,
+        );
+        await expect(page.locator('[data-analytics-event="download_click"]')).toHaveCount(
+          downloadable.length,
+        );
+        expect(await page.locator('a[href$=".AppImage"]').count()).toBeGreaterThan(0);
+        expect(await page.locator('a[href$=".deb"]').count()).toBeGreaterThan(0);
+      } else {
+        expect(await page.locator('a[href$=".AppImage"]').count()).toBe(0);
+        expect(await page.locator('a[href$=".deb"]').count()).toBe(0);
+      }
       await page.locator('[data-platform-tab="windows"]').click();
       await expect(panel).toHaveAttribute('data-active-platform', 'windows');
     } finally {
@@ -214,7 +243,7 @@ test.describe('Download page · platform detection and status gating', () => {
 
       await page.locator('[data-platform-tab="linux"]').click();
       await expect(panel).toHaveAttribute('data-active-platform', 'linux');
-      await expect(panel).toHaveAttribute('data-availability-status', 'UNSUPPORTED');
+      await expect(panel).toHaveAttribute('data-availability-status', linuxStatus);
     } finally {
       await context.close();
     }
@@ -230,7 +259,7 @@ test.describe('Download page · platform detection and status gating', () => {
     try {
       await expect(
         page.getByText(
-          '检测到你的设备为 ARM64，当前 Beta 仅提供 x64 安装包，请确认兼容性后再安装。',
+          '检测到你的设备为 ARM64，当前 Windows 版仅提供 x64 安装包，请确认兼容性后再安装。',
         ),
       ).toBeVisible();
     } finally {
@@ -247,7 +276,7 @@ test.describe('Download page · platform detection and status gating', () => {
     await expect(page.locator('#install-title')).toBeVisible();
     await expect(page.locator('#release-notes-title')).toBeVisible();
     await expect(page.locator('#faq-title')).toBeVisible();
-    await expect(page.locator('#faq details')).toHaveCount(6);
+    await expect(page.locator('#faq details')).toHaveCount(13);
     await expect(page.locator('#faq details').first().locator('summary')).toBeVisible();
     await expect(page.locator('#verify')).toHaveCount(windowsAvailable ? 1 : 0);
 
@@ -256,7 +285,7 @@ test.describe('Download page · platform detection and status gating', () => {
     await page.locator('[data-platform-tab="windows"]').click();
     await expect(page.locator('#install-title')).toContainText('Install on Windows');
     await expect(page.locator('#faq-title')).toContainText('Frequently asked questions');
-    await expect(page.locator('#faq details')).toHaveCount(6);
+    await expect(page.locator('#faq details')).toHaveCount(13);
   });
 
   test('Consent stays off by default and no download_click event is sent before consent', async ({

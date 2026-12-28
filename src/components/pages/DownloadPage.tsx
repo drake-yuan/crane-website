@@ -9,7 +9,7 @@ import { trackEvent } from '@/lib/analytics';
 import { detectClientPlatform, type DetectedPlatform } from '@/lib/platform';
 import {
   formatBytes,
-  getArtifact,
+  getArtifacts,
   isArtifactDownloadable,
   releaseManifest,
   type ArtifactStatus,
@@ -24,11 +24,17 @@ function toChoice(platform: string | undefined): PlatformChoice | null {
   return null;
 }
 
+function artifactsFor(platform: PlatformChoice): ReleaseArtifact[] {
+  if (platform === 'windows') return getArtifacts('windows', 'x64');
+  if (platform === 'macos') return getArtifacts('macos', 'arm64');
+  return getArtifacts('linux', 'x64');
+}
+
 function statusFor(platform: PlatformChoice): ArtifactStatus {
-  if (platform === 'linux') return 'UNSUPPORTED';
-  const artifact =
-    platform === 'windows' ? getArtifact('windows', 'x64') : getArtifact('macos', 'arm64');
-  return (artifact?.status as ArtifactStatus | undefined) ?? 'UNSUPPORTED';
+  const list = artifactsFor(platform);
+  if (list.length === 0) return 'UNSUPPORTED';
+  if (list.some((artifact) => isArtifactDownloadable(artifact))) return 'AVAILABLE';
+  return (list[0]?.status as ArtifactStatus | undefined) ?? 'UNSUPPORTED';
 }
 
 export function DownloadPage({ locale }: { locale: Locale }) {
@@ -62,14 +68,10 @@ export function DownloadPage({ locale }: { locale: Locale }) {
   const isUnknown = detected?.source === 'none';
   const isRecommended = selected === null && detectedChoice !== null;
 
-  const artifact: ReleaseArtifact | undefined =
-    active === 'windows'
-      ? getArtifact('windows', 'x64')
-      : active === 'macos'
-        ? getArtifact('macos', 'arm64')
-        : undefined;
+  const artifacts = active ? artifactsFor(active) : [];
+  const downloadable = artifacts.filter(isArtifactDownloadable);
+  const primary = downloadable[0];
   const status: ArtifactStatus = active ? statusFor(active) : 'UNSUPPORTED';
-  const downloadable = isArtifactDownloadable(artifact);
 
   function selectPlatform(platform: PlatformChoice) {
     setSelected(platform);
@@ -83,6 +85,14 @@ export function DownloadPage({ locale }: { locale: Locale }) {
       },
       siteConfig.basePath,
     );
+  }
+
+  function downloadLabel(artifact: ReleaseArtifact): string {
+    if (artifact.platform === 'windows') return c.status.downloadWindows;
+    if (artifact.platform === 'macos') return c.status.downloadMacos;
+    return artifact.packageType === 'deb'
+      ? c.status.downloadLinuxDeb
+      : c.status.downloadLinuxAppImage;
   }
 
   const platformTabs: Array<{ id: PlatformChoice; label: string }> = [
@@ -99,37 +109,58 @@ export function DownloadPage({ locale }: { locale: Locale }) {
     statusHeadline = c.status.mobileDesktopOnly;
   } else if (selected === null && (isUnknown || !active)) {
     statusHeadline = c.status.unknownChoose;
-  } else if (active === 'linux') {
-    statusHeadline = c.status.linuxUnsupported;
-  } else if (downloadable && artifact) {
-    statusHeadline = active === 'windows' ? c.status.windowsAvailable : c.status.macosAvailable;
-    statusSub = `${artifact.fileName} · ${formatBytes(artifact.fileSize as number)}`;
+  } else if (downloadable.length > 0 && active) {
+    statusHeadline =
+      active === 'windows'
+        ? c.status.windowsAvailable
+        : active === 'macos'
+          ? c.status.macosAvailable
+          : c.status.linuxAvailable;
+    statusSub = downloadable
+      .map((artifact) => `${artifact.fileName} · ${formatBytes(artifact.fileSize as number)}`)
+      .join('  ·  ');
   } else if (status === 'BLOCKED') {
     statusHeadline = c.status.blocked;
   } else if (status === 'UNSUPPORTED') {
-    statusHeadline = c.status.unknownChoose;
+    statusHeadline = active === 'linux' ? c.status.linuxUnsupported : c.status.unknownChoose;
   } else if (status === 'COMING_SOON') {
-    statusHeadline = active === 'windows' ? c.status.windowsComingSoon : c.status.macosComingSoon;
+    if (active === 'windows') statusHeadline = c.status.windowsComingSoon;
+    else if (active === 'macos') statusHeadline = c.status.macosComingSoon;
+    else statusHeadline = c.status.linuxComingSoon;
   } else if (status === 'BUILD_COMPLETE_PENDING_RELEASE') {
     if (active === 'windows') {
       statusHeadline = c.status.windowsPending;
       statusSub = c.status.windowsPendingSub;
-    } else {
+    } else if (active === 'macos') {
       statusHeadline = c.status.macosPending;
       statusSub = c.status.macosPendingSub;
+    } else {
+      statusHeadline = c.status.linuxPending;
+      statusSub = c.status.linuxPendingSub;
     }
   } else {
-    statusHeadline = c.status.macosComingSoon;
+    statusHeadline = c.status.unknownChoose;
   }
 
-  const installCopy = active === 'macos' ? c.install.macos : c.install.windows;
-  const isSigned =
-    artifact?.signatureStatus === 'signed' &&
-    (active !== 'macos' || artifact?.notarizationStatus === 'notarized');
+  const installCopy =
+    active === 'macos' ? c.install.macos : active === 'linux' ? c.install.linux : c.install.windows;
+  const isSigned = artifacts.some(
+    (artifact) =>
+      artifact.signatureStatus === 'signed' &&
+      (artifact.platform !== 'macos' || artifact.notarizationStatus === 'notarized'),
+  );
   const securityNotice = isSigned ? installCopy.signedNotice : installCopy.unsignedNotice;
 
   const showArchitectureMismatch =
-    active === 'windows' && detected?.architecture === 'arm64' && artifact?.architecture === 'x64';
+    active === 'windows' && detected?.architecture === 'arm64' && primary?.architecture === 'x64';
+
+  const releaseUrl = releaseManifest.artifacts.find((artifact) => artifact.releaseUrl)?.releaseUrl;
+  const verifyCommand =
+    active === 'macos'
+      ? c.verify.macosCommand
+      : active === 'linux'
+        ? c.verify.linuxCommand
+        : c.verify.windowsCommand;
 
   return (
     <main id="main" className={styles.page}>
@@ -195,19 +226,22 @@ export function DownloadPage({ locale }: { locale: Locale }) {
                 <p className={styles.securityNote}>{c.status.architectureMismatch}</p>
               ) : null}
 
-              {downloadable && artifact ? (
+              {downloadable.length > 0 ? (
                 <div className={styles.actionRow}>
-                  <a
-                    className={styles.primaryAction}
-                    href={artifact.downloadUrl as string}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-analytics-event="download_click"
-                    data-platform={active}
-                    data-artifact={artifact.fileName ?? undefined}
-                  >
-                    {active === 'windows' ? c.status.downloadWindows : c.status.downloadMacos}
-                  </a>
+                  {downloadable.map((artifact) => (
+                    <a
+                      key={artifact.fileName}
+                      className={styles.primaryAction}
+                      href={artifact.downloadUrl as string}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-analytics-event="download_click"
+                      data-platform={active}
+                      data-artifact={artifact.fileName ?? undefined}
+                    >
+                      {downloadLabel(artifact)}
+                    </a>
+                  ))}
                   <a className={styles.textLink} href="#release-notes">
                     {c.status.releaseNotesLink}
                   </a>
@@ -230,6 +264,16 @@ export function DownloadPage({ locale }: { locale: Locale }) {
               <li key={step}>{step}</li>
             ))}
           </ol>
+          {installCopy.commands && installCopy.commands.length > 0 ? (
+            <div className={styles.commandList}>
+              {installCopy.commands.map((command) => (
+                <div key={command.label} className={styles.commandBlock}>
+                  <p className={styles.commandLabel}>{command.label}</p>
+                  <code className={styles.command}>{command.value}</code>
+                </div>
+              ))}
+            </div>
+          ) : null}
           <p className={styles.securityNote}>{securityNotice}</p>
         </section>
 
@@ -249,28 +293,46 @@ export function DownloadPage({ locale }: { locale: Locale }) {
               <li key={item}>{item}</li>
             ))}
           </ul>
+          {releaseUrl ? (
+            <p>
+              <a
+                className={styles.textLink}
+                href={releaseUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-analytics-event="github_click"
+                data-placement="download-release-notes"
+              >
+                {c.releaseNotes.releaseLinkLabel} <span aria-hidden="true">↗</span>
+              </a>
+            </p>
+          ) : null}
         </section>
 
-        {downloadable && artifact ? (
+        {downloadable.length > 0 ? (
           <section id="verify" className={styles.section} aria-labelledby="verify-title">
             <details className={styles.disclosure}>
               <summary id="verify-title" className={styles.summary}>
                 {c.verify.title}
               </summary>
               <p className={styles.sectionIntro}>{c.verify.body}</p>
-              <dl className={styles.verifyList}>
-                <div className={styles.verifyRow}>
-                  <dt>{c.verify.sizeLabel}</dt>
-                  <dd>{formatBytes(artifact.fileSize as number)}</dd>
-                </div>
-                <div className={styles.verifyRow}>
-                  <dt>{c.verify.shaLabel}</dt>
-                  <dd className={styles.mono}>{artifact.sha256}</dd>
-                </div>
-              </dl>
-              <code className={styles.command}>
-                {active === 'macos' ? c.verify.macosCommand : c.verify.windowsCommand}
-              </code>
+              {downloadable.map((artifact) => (
+                <dl key={artifact.fileName} className={styles.verifyList}>
+                  <div className={styles.verifyRow}>
+                    <dt>{c.verify.fileLabel}</dt>
+                    <dd className={styles.mono}>{artifact.fileName}</dd>
+                  </div>
+                  <div className={styles.verifyRow}>
+                    <dt>{c.verify.sizeLabel}</dt>
+                    <dd>{formatBytes(artifact.fileSize as number)}</dd>
+                  </div>
+                  <div className={styles.verifyRow}>
+                    <dt>{c.verify.shaLabel}</dt>
+                    <dd className={styles.mono}>{artifact.sha256}</dd>
+                  </div>
+                </dl>
+              ))}
+              <code className={styles.command}>{verifyCommand}</code>
             </details>
           </section>
         ) : null}

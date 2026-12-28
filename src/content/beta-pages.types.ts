@@ -26,6 +26,8 @@ export type DownloadInstallCopy = {
   title: string;
   intro: string;
   steps: string[];
+  /** Copy-paste commands shown under the steps (Linux package install/uninstall). */
+  commands?: { label: string; value: string }[];
   unsignedNotice: string;
   signedNotice: string;
 };
@@ -58,13 +60,19 @@ export type DownloadPageContent = {
     macosPending: string;
     macosPendingSub: string;
     macosComingSoon: string;
+    linuxPending: string;
+    linuxPendingSub: string;
+    linuxComingSoon: string;
     linuxUnsupported: string;
     mobileDesktopOnly: string;
     unknownChoose: string;
     downloadWindows: string;
     downloadMacos: string;
+    downloadLinuxAppImage: string;
+    downloadLinuxDeb: string;
     windowsAvailable: string;
     macosAvailable: string;
+    linuxAvailable: string;
     blocked: string;
     architectureMismatch: string;
     releaseNotesLink: string;
@@ -73,19 +81,23 @@ export type DownloadPageContent = {
   install: {
     windows: DownloadInstallCopy;
     macos: DownloadInstallCopy;
+    linux: DownloadInstallCopy;
   };
   releaseNotes: {
     title: string;
     versionTitle: string;
     items: string[];
+    releaseLinkLabel: string;
   };
   verify: {
     title: string;
     body: string;
     shaLabel: string;
     sizeLabel: string;
+    fileLabel: string;
     windowsCommand: string;
     macosCommand: string;
+    linuxCommand: string;
   };
   faq: {
     title: string;

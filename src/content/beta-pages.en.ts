@@ -3,7 +3,7 @@ import type { BetaPagesContent } from './beta-pages.types';
 export const betaPagesEn: BetaPagesContent = {
   common: {
     breadcrumbHome: 'Home',
-    versionBadge: 'Beta 0.1 · Windows x64',
+    versionBadge: '0.1.0 · Windows · macOS · Linux',
     comingSoon: 'Coming soon',
     backHome: 'Back to home',
     docsLinkLabel: 'Read the docs',
@@ -13,13 +13,13 @@ export const betaPagesEn: BetaPagesContent = {
   },
 
   download: {
-    metaTitle: 'Download Crane — Beta 0.1',
+    metaTitle: 'Download Crane 0.1.0 — Windows, macOS and Linux',
     metaDescription:
-      'Download Crane Desktop: automatic Windows and macOS platform detection, installation guide, security notes, release notes and FAQ.',
-    eyebrow: 'DOWNLOAD · BETA 0.1',
+      'Download Crane 0.1.0 desktop app for Windows x64, macOS Apple Silicon (ARM64) and Linux x64 (AppImage and DEB). Installation guides, SHA-256 checksums, release notes and FAQ.',
+    eyebrow: 'DOWNLOAD · VERSION 0.1.0',
     brandLine: 'Put your agents to work as one.',
     lead: 'Crane brings coding agents together into one coordinated workflow, with independent review, fixes, verification, and delivery.',
-    versionLabel: 'Beta 0.1.0',
+    versionLabel: 'Version 0.1.0 · Released 2026-12-28',
     recommendationLabel: 'Recommended for this device',
     chooseLabel: 'Choose a platform',
     currentDevice: 'This device',
@@ -31,83 +31,114 @@ export const betaPagesEn: BetaPagesContent = {
     },
     requirements: {
       windows: 'Windows 10 / 11 · x64',
-      macos: 'macOS 14+ · Apple Silicon',
-      linux: 'No desktop build yet',
+      macos: 'macOS 14+ · Apple Silicon (ARM64)',
+      linux: 'Linux x64 · AppImage or DEB (Debian / Ubuntu)',
     },
     status: {
       windowsPending: 'Windows build complete · Awaiting public release',
-      windowsPendingSub:
-        'Beta 0.1.0 · Windows 10/11 · x64 · Build complete, awaiting public release',
+      windowsPendingSub: '0.1.0 · Windows 10/11 · x64 · Build complete, awaiting public release',
       windowsComingSoon:
         'The Windows desktop build is being prepared for public release and is not downloadable yet. This page will open the download entry once published.',
       macosPending: 'macOS build complete · Awaiting public release',
-      macosPendingSub:
-        'Beta 0.1.0 · macOS · Apple Silicon · Build complete, awaiting publication and notarization',
+      macosPendingSub: '0.1.0 · macOS · Apple Silicon · Build complete, awaiting publication',
       macosComingSoon:
-        "The macOS ARM64 build has not yet completed build and real-device installation validation. Downloads are not available for Beta 0.1. We'll make it available once validation is complete.",
+        'The macOS ARM64 build is being prepared for public release and is not downloadable yet. This page will open the download entry once published.',
+      linuxPending: 'Linux build complete · Awaiting public release',
+      linuxPendingSub: '0.1.0 · Linux · x64 · AppImage and DEB',
+      linuxComingSoon:
+        'The Linux x64 build is being prepared for public release and is not downloadable yet.',
       linuxUnsupported:
-        'Crane does not offer a Linux desktop build yet. Switch to Windows or macOS to see the status for those platforms.',
+        'No Linux build is available for this architecture. Switch to Windows or macOS to see the status for those platforms.',
       mobileDesktopOnly: 'Crane is a desktop app. Please open this page on a computer to download.',
       unknownChoose: 'Select your operating system to see the available build and download status.',
       downloadWindows: 'Download Windows x64 installer',
-      downloadMacos: 'Download macOS installer',
-      windowsAvailable: 'This release is published and ready to install.',
-      macosAvailable: 'This release is published and ready to install.',
+      downloadMacos: 'Download macOS Apple Silicon DMG',
+      downloadLinuxAppImage: 'Download Linux x64 AppImage',
+      downloadLinuxDeb: 'Download Linux x64 DEB package',
+      windowsAvailable: 'Published and ready to install.',
+      macosAvailable: 'Published and ready to install.',
+      linuxAvailable: 'Published and ready to install.',
       blocked:
         'Downloads are temporarily unavailable. Check back here for the latest release status.',
       architectureMismatch:
-        'Your device reports ARM64, while this Beta ships an x64 installer only. Check compatibility before installing.',
+        'Your device reports ARM64, while the Windows build ships an x64 installer only. Check compatibility before installing.',
       releaseNotesLink: 'View release notes',
       verifyLink: 'Verify the installer',
     },
     install: {
       windows: {
         title: 'Install on Windows',
-        intro:
-          'Follow these steps to install Crane; download availability follows the live status on this page.',
+        intro: 'Follow these steps to install Crane on Windows 10/11 x64.',
         steps: [
-          'Get the installer from the official Crane download page (once downloads are open).',
-          'Run the installer.',
-          'Follow the setup wizard to complete installation.',
-          'Launch Crane from the desktop or Start menu.',
+          'Download Crane-Setup-0.1.0-win-x64.exe from the button above and compare its SHA-256 with the value in the verification section below.',
+          'Run the installer and follow the setup wizard (per-user install, no admin rights needed by default).',
+          'Launch Crane from the Start menu or desktop shortcut.',
+          'Open Agent environment in the sidebar and check that your local coding agent is detected.',
         ],
         unsignedNotice:
-          'This Beta build is not yet signed with a Windows code-signing certificate. Windows may display an unknown publisher warning when you run the installer. Only download Crane from the official website.',
+          'This Windows build is not signed with a Windows code-signing certificate. SmartScreen may show “Windows protected your PC” or an unknown publisher warning. Confirm the file source and SHA-256 first; if you trust it, choose “More info → Run anyway”. Do not turn off security protections or bypass organizational policy.',
         signedNotice:
           'This Windows installer is signed with a publisher code-signing certificate. Only download Crane from the official website and check the published checksum.',
       },
       macos: {
-        title: 'Install on macOS',
+        title: 'Install on macOS (Apple Silicon)',
         intro:
-          'macOS downloads open once build and real-device installation validation pass; follow the published installer instructions.',
+          'Crane 0.1.0 ships an ARM64 DMG for Apple Silicon Macs only. Intel Macs are not supported in this release.',
         steps: [
-          'Get the installer from the official Crane download page (once downloads are open).',
-          'Open the disk image and drag Crane to the Applications folder.',
-          'Complete the system permission prompts on first launch.',
-          'Launch Crane from Applications.',
+          'Download Crane-0.1.0-macos-arm64.dmg from the button above and compare its SHA-256 with the value in the verification section below.',
+          'Open the disk image and drag Crane into the Applications folder.',
+          'The first launch may be blocked by Gatekeeper because this build is not signed or notarized: open System Settings → Privacy & Security, find the Crane notice and choose “Open Anyway”, then confirm.',
+          'Launch Crane from Applications and open Agent environment in the sidebar.',
         ],
         unsignedNotice:
-          'This macOS build has no published signing or notarization confirmation yet, or downloads are not open. Only download Crane from the official website.',
+          'This macOS build is not signed with an Apple Developer ID and has not been notarized by Apple, so macOS Gatekeeper may block the first launch. Confirm the file source and SHA-256 first, and only allow this single app via System Settings → Privacy & Security → Open Anyway. Do not disable Gatekeeper or other system security protections.',
         signedNotice:
           'This macOS installer is developer-signed and notarized by Apple. Only download Crane from the official website and check the published checksum.',
+      },
+      linux: {
+        title: 'Install on Linux (x64)',
+        intro:
+          'Two packages are available for Linux x64: a portable AppImage and a DEB package for Debian / Ubuntu. Only x64 is built and verified (on Ubuntu x64 CI); other distributions and desktop environments were not individually verified.',
+        steps: [
+          'AppImage: download Crane-0.1.0-linux-x64.AppImage, make it executable and run it.',
+          'DEB: download Crane-0.1.0-linux-x64.deb and install it with apt (or dpkg -i).',
+          'After installing the DEB, start Crane from the application menu or run crane.',
+          'Uninstall the DEB package with sudo apt remove crane when you no longer need it.',
+        ],
+        commands: [
+          {
+            label: 'AppImage · make executable and run',
+            value: 'chmod +x Crane-0.1.0-linux-x64.AppImage\n./Crane-0.1.0-linux-x64.AppImage',
+          },
+          { label: 'DEB · install', value: 'sudo apt install ./Crane-0.1.0-linux-x64.deb' },
+          { label: 'DEB · uninstall', value: 'sudo apt remove crane' },
+        ],
+        unsignedNotice:
+          'The Linux packages are not distribution-signed. Some desktops need FUSE (libfuse2) to run an AppImage; if FUSE is unavailable, run ./Crane-0.1.0-linux-x64.AppImage --appimage-extract-and-run. The DEB declares its Electron runtime dependencies (GTK 3, NSS, X11 utilities and others) and installs them through apt. Only download Crane from this official page and check the SHA-256.',
+        signedNotice:
+          'This Linux package is distribution-signed. Only download Crane from the official website and check the published checksum.',
       },
     },
     releaseNotes: {
       title: 'Release notes',
-      versionTitle: 'Beta 0.1.0',
+      versionTitle: 'Crane 0.1.0',
       items: [
-        'Coordinates the coding agents already on your machine inside an isolated workspace and preserves the full execution trail.',
-        'Separates what the agent reports from what tool verification and your own acceptance confirm.',
-        'The Windows x64 installer passed real installation and launch verification; signing and macOS release status follow the current status shown on this page.',
+        'Coordinates the coding agents already on your machine inside an isolated Git worktree and preserves the full execution trail.',
+        'Separates what the agent reports from tool verification, policy checks and your own acceptance.',
+        'Windows x64, macOS Apple Silicon (ARM64) and Linux x64 (AppImage + DEB) builds are published together in this GitHub Release. All builds are unsigned; the macOS DMG is not notarized.',
+        'Desktop usage analytics stay off by default and require explicit opt-in in Settings.',
       ],
+      releaseLinkLabel: 'Open the GitHub Release',
     },
     verify: {
-      title: 'Verify the installer',
-      body: 'Check the file size and SHA-256 here to confirm the installer matches the official release.',
+      title: 'Verify the downloaded file',
+      body: 'Compare the file size and SHA-256 of the file you downloaded with the values published here. Each installer in this release has its own hash; SHA256SUMS.txt on the Release page lists all of them.',
       shaLabel: 'SHA-256',
       sizeLabel: 'File size',
-      windowsCommand: 'Get-FileHash .\\<installer-file-name> -Algorithm SHA256',
-      macosCommand: 'shasum -a 256 <installer-file-name>',
+      fileLabel: 'File',
+      windowsCommand: 'Get-FileHash .\\Crane-Setup-0.1.0-win-x64.exe -Algorithm SHA256',
+      macosCommand: 'shasum -a 256 Crane-0.1.0-macos-arm64.dmg',
+      linuxCommand: 'sha256sum Crane-0.1.0-linux-x64.AppImage Crane-0.1.0-linux-x64.deb',
     },
     faq: {
       title: 'Frequently asked questions',
@@ -115,32 +146,67 @@ export const betaPagesEn: BetaPagesContent = {
         {
           question: 'What is Crane?',
           answer:
-            'Crane is a local-first coordination and delivery platform for coding agents. It runs the agents already installed on your machine and turns code changes, independent review, fixes and verification into one delivery you can inspect.',
+            'Crane is a local-first desktop workspace for coding agents. It runs the agents already installed on your machine inside an isolated Git worktree, recommends an agent for the task, keeps a visible execution record, runs an independent review, verifies the result and hands the delivery back to you for acceptance.',
         },
         {
-          question: 'Which operating systems are supported?',
+          question: 'Which platforms are supported?',
           answer:
-            'Beta 0.1 targets Windows 10/11 (x64); check the live platform status on this page for macOS ARM64 and Linux desktop availability.',
+            'Crane 0.1.0 is published for Windows 10/11 x64 (EXE installer), macOS 14+ on Apple Silicon / ARM64 (DMG) and Linux x64 (AppImage and DEB for Debian / Ubuntu). Linux was built and smoke-verified on Ubuntu x64 CI; other distributions were not individually verified.',
         },
         {
-          question: 'Why is the macOS build not downloadable yet?',
+          question: 'Does Crane support Intel Macs?',
           answer:
-            'The macOS ARM64 build opens for download only after build and real-device installation validation pass. Check the platform switcher on this page for its current status.',
+            'No. The 0.1.0 macOS build is ARM64 only (Apple Silicon). There is no Intel (x64) macOS build in this release, so do not install the ARM64 DMG on an Intel Mac.',
         },
         {
-          question: 'What if Windows shows a security warning?',
+          question: 'How do I install Crane on Windows?',
           answer:
-            'If the current Beta installer is not code-signed, Windows may report an unknown publisher. Only download from the official Crane entry and check the hash if it has been published. If your environment does not allow unsigned installers, do not disable security software or bypass organizational policy; wait for a signed build.',
+            'Download Crane-Setup-0.1.0-win-x64.exe, check its SHA-256, run the installer and follow the wizard. The installer is unsigned, so SmartScreen may warn about an unknown publisher; verify the hash and source first, then choose “More info → Run anyway” if you trust it.',
         },
         {
-          question: 'How do I verify the downloaded file?',
+          question: 'How do I install Crane on macOS?',
           answer:
-            'When this page publishes the installer SHA-256 and file size, check the downloaded file with Get-FileHash in PowerShell. Do not run the installer if the value does not match.',
+            'Download Crane-0.1.0-macos-arm64.dmg, check its SHA-256, open the disk image and drag Crane into Applications. Because the build is unsigned and not notarized, the first launch may be blocked by Gatekeeper: open System Settings → Privacy & Security and choose “Open Anyway” for Crane.',
         },
         {
-          question: 'Where do I get future releases?',
+          question: 'Why does macOS show a security warning?',
           answer:
-            'Future releases will be published on this page. Check the release notes for what changed, or reach out through the docs and feedback links.',
+            'The 0.1.0 macOS build is not signed with an Apple Developer ID and has not been notarized by Apple. macOS therefore cannot verify the developer automatically and may block the first launch. Confirm the SHA-256 and that the file came from this page; only allow this single app in System Settings → Privacy & Security. Do not disable Gatekeeper globally.',
+        },
+        {
+          question: 'How do I run the Linux AppImage?',
+          answer:
+            'Make the file executable with chmod +x Crane-0.1.0-linux-x64.AppImage, then run ./Crane-0.1.0-linux-x64.AppImage. Some desktops require FUSE (libfuse2); if FUSE is missing, run ./Crane-0.1.0-linux-x64.AppImage --appimage-extract-and-run instead.',
+        },
+        {
+          question: 'How do I install the DEB package?',
+          answer:
+            'Run sudo apt install ./Crane-0.1.0-linux-x64.deb (or sudo dpkg -i followed by sudo apt-get -f install if dependencies are missing). Start Crane from the application menu or run crane. Remove it with sudo apt remove crane.',
+        },
+        {
+          question: 'How do I update Crane?',
+          answer:
+            'Crane 0.1.0 has no auto-updater. When a new version is published on this page, download the new installer for your platform, verify its SHA-256 and install it over the existing version. On Windows the installer keeps your local task data; on macOS replace the app in Applications.',
+        },
+        {
+          question: 'How do I uninstall Crane?',
+          answer:
+            'Windows: uninstall Crane from Settings → Apps (or the Start menu). macOS: quit Crane and move it from Applications to the Trash. Linux DEB: run sudo apt remove crane. Uninstalling keeps your local task data directory by default; delete the Crane data directory manually if you also want to remove tasks, logs and settings.',
+        },
+        {
+          question: 'Does Crane collect analytics?',
+          answer:
+            'Desktop analytics are off by default. Nothing is collected until you explicitly enable “Usage analytics” in Crane Settings; only allowlisted anonymous usage events are sent to PostHog EU, and you can turn it off at any time, which stops collection and clears the unsent local queue. Website analytics are also off until you allow them on this site.',
+        },
+        {
+          question: 'Does Crane upload my prompts or source code?',
+          answer:
+            'Crane analytics never include prompts, task titles or descriptions, source code, diffs, file paths, repository URLs, agent output or credentials. Task data stays local in the Crane data directory. Code and task context only leave your machine when the coding agent or model service you configured sends them to its provider.',
+        },
+        {
+          question: 'Where can I report bugs?',
+          answer:
+            'Use the feedback page on this site, which opens a prefilled GitHub Issue in the public crane-website repository, or open an Issue directly on GitHub. Do not paste secrets, private source code or full logs; redact them first.',
         },
       ],
     },
@@ -149,13 +215,13 @@ export const betaPagesEn: BetaPagesContent = {
   docs: {
     metaTitle: 'Crane Docs — Installation, Agent Setup and Task Lifecycle',
     metaDescription:
-      'Crane Beta 0.1 documentation: installation, system requirements, agent setup and compatibility, creating your first task, Builder/Reviewer, Review/Fix/Re-review, diff and delivery, troubleshooting, privacy and telemetry.',
-    eyebrow: 'Documentation · Beta 0.1',
+      'Crane 0.1.0 documentation: installation, system requirements, agent setup and compatibility, creating your first task, Builder/Reviewer, Review/Fix/Re-review, diff and delivery, troubleshooting, privacy and telemetry.',
+    eyebrow: 'Documentation · 0.1.0',
     title: 'Get started with Crane',
-    lead: 'Install Crane, connect the coding agent you already use, and complete your first verifiable delivery in minutes. This guide covers Beta 0.1 (Windows x64).',
+    lead: 'Install Crane, connect the coding agent you already use, and complete your first verifiable delivery in minutes. This guide covers Crane 0.1.0 for Windows x64, macOS Apple Silicon (ARM64) and Linux x64.',
     tocLabel: 'On this page',
     versionNote:
-      'Applies to Beta 0.1 · Windows x64 build and real-device installation verified; check the Download page for macOS and other platform availability.',
+      'Applies to Crane 0.1.0 · Windows x64, macOS Apple Silicon (ARM64) and Linux x64 builds are published in the GitHub Release. All builds are unsigned and the macOS DMG is not notarized; check the Download page for checksums and installation notes.',
     sections: [
       {
         id: 'introduction',
@@ -174,18 +240,38 @@ export const betaPagesEn: BetaPagesContent = {
       },
       {
         id: 'installation',
-        title: 'Install Crane on Windows x64',
+        title: 'Install Crane on Windows, macOS or Linux',
         paragraphs: [
-          'Before you start: Windows 10/11 x64 and the Beta 0.1 installer from your release channel.',
+          'Crane 0.1.0 is published in one GitHub Release with installers for Windows 10/11 x64, macOS 14+ on Apple Silicon (ARM64) and Linux x64 (AppImage and DEB). All builds are unsigned and the macOS DMG is not notarized.',
+          'Always download from the official Download page or GitHub Release, and verify the SHA-256 shown on the Download page before installing.',
         ],
         steps: [
-          'Open the Download page and check version 0.1.0 and the published filename; also check the SHA-256 once it is published. If no public download entry is available yet, do not use an installer from an unverified source.',
-          'Once public downloads and the published checksum are available, run Get-FileHash .\\<installer-file-name> -Algorithm SHA256 in PowerShell and confirm it matches the Download page.',
-          'Run the installer and follow the wizard. If Beta 0.1 is unsigned, SmartScreen may warn about an unknown publisher; verify the source and any published hash first. If your environment does not allow unsigned installers, do not disable security software or bypass organizational policy; wait for a signed build.',
+          'Windows x64: download Crane-Setup-0.1.0-win-x64.exe, verify its SHA-256, then run the installer and follow the wizard. SmartScreen may warn about an unknown publisher because the build is unsigned; confirm the hash first and choose “More info → Run anyway” only if you trust it.',
+          'macOS Apple Silicon: download Crane-0.1.0-macos-arm64.dmg, verify its SHA-256, open the disk image and drag Crane to Applications. If Gatekeeper blocks the first launch, open System Settings → Privacy & Security and choose “Open Anyway” for Crane. Intel Macs are not supported.',
+          'Linux AppImage: download Crane-0.1.0-linux-x64.AppImage, make it executable and start it directly.',
+          'Linux DEB: download Crane-0.1.0-linux-x64.deb and install it with apt; start Crane from the application menu or run crane.',
           'Launch Crane. The bundled local Host comes online automatically; you do not need Node.js, pnpm or Git just to start the app.',
           'Open Agent environment in the sidebar and click Re-check environment to confirm your local agents.',
         ],
-        note: 'Installing a newer version over an existing one keeps your local task data directory. Agent CLI prerequisites depend on how that agent is installed.',
+        code: [
+          {
+            label: 'Windows PowerShell · SHA-256',
+            value: 'Get-FileHash .\\Crane-Setup-0.1.0-win-x64.exe -Algorithm SHA256',
+          },
+          {
+            label: 'macOS · SHA-256',
+            value: 'shasum -a 256 Crane-0.1.0-macos-arm64.dmg',
+          },
+          {
+            label: 'Linux · AppImage',
+            value: 'chmod +x Crane-0.1.0-linux-x64.AppImage\n./Crane-0.1.0-linux-x64.AppImage',
+          },
+          {
+            label: 'Linux · DEB',
+            value: 'sudo apt install ./Crane-0.1.0-linux-x64.deb',
+          },
+        ],
+        note: 'Installing a newer version over an existing one keeps your local task data directory. Uninstalling keeps user data by default. Do not disable system security protections or bypass organizational policy to run an unsigned build.',
       },
       {
         id: 'quick-start',
@@ -207,10 +293,19 @@ export const betaPagesEn: BetaPagesContent = {
         id: 'system-requirements',
         title: 'What your machine needs',
         table: {
-          headers: ['Item', 'Minimum', 'Beta 0.1 status'],
+          headers: ['Item', 'Minimum', '0.1.0 status'],
           rows: [
-            ['OS', 'Windows 10 / 11 x64', 'Verified'],
-            ['macOS', 'macOS 14+ ARM64', 'Not available (pending real-device verification)'],
+            ['OS', 'Windows 10 / 11 x64', 'Available — EXE installer'],
+            [
+              'macOS',
+              'macOS 14+ ARM64 (Apple Silicon)',
+              'Available — DMG (unsigned, not notarized; no Intel build)',
+            ],
+            [
+              'Linux',
+              'Linux x64 (Debian / Ubuntu)',
+              'Available — AppImage + DEB (Ubuntu x64 CI verified)',
+            ],
             [
               'Disk',
               '~650 MB installed, plus workspace and repository space',
@@ -230,7 +325,7 @@ export const betaPagesEn: BetaPagesContent = {
         id: 'agent-setup',
         title: 'Connect your coding agent',
         paragraphs: [
-          'Install and sign in to your coding agent CLI in a terminal first so Crane can detect and invoke it. The agent verified end to end on real development tasks in Beta 0.1 is CodeBuddy CLI.',
+          'Install and sign in to your coding agent CLI in a terminal first so Crane can detect and invoke it. The agent verified end to end on real development tasks in 0.1.0 is CodeBuddy CLI.',
         ],
         steps: [
           'Install CodeBuddy CLI (or your preferred agent) and sign in to its service in a terminal.',
@@ -250,10 +345,10 @@ export const betaPagesEn: BetaPagesContent = {
         id: 'agent-compatibility',
         title: 'Which agents are verified',
         paragraphs: [
-          'Check the status label, not just whether a name appears in the list. This matrix separates Beta 0.1 real-task verification from adapters that are present but unverified.',
+          'Check the status label, not just whether a name appears in the list. This matrix separates 0.1.0 real-task verification from adapters that are present but unverified.',
         ],
         table: {
-          headers: ['Agent', 'Beta 0.1 status', 'Notes'],
+          headers: ['Agent', '0.1.0 status', 'Notes'],
           rows: [
             [
               'CodeBuddy CLI',
@@ -263,12 +358,12 @@ export const betaPagesEn: BetaPagesContent = {
             [
               'Codex CLI',
               'Experimental',
-              'Adapter, detection and configuration exist; not part of Beta 0.1 real-task acceptance.',
+              'Adapter, detection and configuration exist; not part of 0.1.0 real-task acceptance.',
             ],
             [
               'Claude Code / CodeArts / MiniMax Code / Qoder / Cursor / Qwen Code / Trae / WorkBuddy',
               'Adapter present, unverified',
-              'Available for exploration and feedback, but must not be treated as supported in Beta 0.1.',
+              'Available for exploration and feedback, but must not be treated as supported in 0.1.0.',
             ],
           ],
           note: 'Whether an agent supports independent review, Review→Fix→Re-review and recovery depends on its structured output, permission capabilities and account state; report failures with diagnostics through the feedback page.',
@@ -289,7 +384,7 @@ export const betaPagesEn: BetaPagesContent = {
         bullets: [
           'Specific acceptance criteria make the final decision much easier.',
           'Task titles, prompts, source code and paths are never collected by telemetry.',
-          'Do not run Beta 0.1 on repositories with production secrets or personal data.',
+          'Do not run 0.1.0 on repositories with production secrets or personal data.',
         ],
       },
       {
@@ -312,7 +407,7 @@ export const betaPagesEn: BetaPagesContent = {
           'The Builder is the selected agent that executes the task and edits files in the isolated worktree. The independent Reviewer reads a read-only snapshot materialized from Git commit blobs, not the Builder’s writable workspace.',
           'Reviewer output is structurally validated and constrained by an allowlist; if the Reviewer fails or cannot satisfy the isolation policy, the flow fails closed and never treats unverified output as PASS.',
         ],
-        note: 'Security limitation you must know: Reviewer isolation is REVIEWER_SECURITY_PARTIAL in Beta 0.1. OS-level sandboxing, Windows NTFS ACLs and container isolation are not implemented; Beta is limited to invited, controlled developers. Do not run it on repositories with highly sensitive secrets or untrusted content.',
+        note: 'Security limitation you must know: Reviewer isolation is REVIEWER_SECURITY_PARTIAL in 0.1.0. OS-level sandboxing, Windows NTFS ACLs and container isolation are not implemented; the 0.1.0 build is intended for developers who review every delivery. Do not run it on repositories with highly sensitive secrets or untrusted content.',
       },
       {
         id: 'review-fix-re-review',
@@ -355,7 +450,7 @@ export const betaPagesEn: BetaPagesContent = {
           rows: [
             [
               'SmartScreen blocks installation',
-              'Unsigned installer (possible in Beta 0.1)',
+              'Unsigned installer (possible in 0.1.0)',
               'Verify the source and any published SHA-256 first. If your environment does not allow unsigned installers, do not disable security software or bypass organizational policy; wait for a signed build.',
             ],
             [
@@ -418,10 +513,10 @@ export const betaPagesEn: BetaPagesContent = {
         paragraphs: [
           'Is Crane a new coding agent? No. Crane sits above the coding agents you already use and owns task execution, coordination, review, verification and delivery gates.',
           'Do I need Node.js to install Crane? No. The Host runtime is bundled in the installer; your agent CLI may need its own runtime.',
-          'Can I use Claude Code, Codex or other agents? Beta 0.1 completed end-to-end acceptance only on CodeBuddy CLI; Codex CLI is Experimental and the remaining adapters are not Beta-accepted.',
-          'Why does Windows warn about an unknown publisher? An unsigned Beta installer has no publisher code-signing certificate; verify the source and any published SHA-256 before deciding to run it.',
-          'Is macOS supported? macOS ARM64 opens on the download page only after build and real-device install verification pass; check the Download page for current status.',
-          'Does Crane auto-merge to main or auto-update? No. Accepting a delivery does not auto-merge; Beta 0.1 has no auto-updater, and upgrades install over the previous version while keeping user data.',
+          'Can I use Claude Code, Codex or other agents? 0.1.0 completed end-to-end acceptance only on CodeBuddy CLI; Codex CLI is Experimental and the remaining adapters are not accepted for 0.1.0.',
+          'Why does Windows warn about an unknown publisher? An unsigned 0.1.0 installer has no publisher code-signing certificate; verify the source and the published SHA-256 before deciding to run it.',
+          'Is macOS supported? Yes, for Apple Silicon (ARM64) Macs only, as an unsigned and not-notarized DMG; Intel Macs are not supported. Check the Download page for the Gatekeeper notice and installation steps.',
+          'Does Crane auto-merge to main or auto-update? No. Accepting a delivery does not auto-merge; 0.1.0 has no auto-updater, and upgrades install over the previous version while keeping user data.',
         ],
         links: [{ label: 'Tell us what happened', href: '/feedback' }],
       },
@@ -429,12 +524,12 @@ export const betaPagesEn: BetaPagesContent = {
   },
 
   feedback: {
-    metaTitle: 'Feedback — Crane Beta 0.1',
+    metaTitle: 'Feedback — Crane 0.1.0',
     metaDescription:
-      'Report a bug, request a feature or agent integration, or send general feedback for Crane Beta 0.1. The form submits through public GitHub Issues; diagnostics are never uploaded automatically.',
+      'Report a bug, request a feature or agent integration, or send general feedback for Crane 0.1.0. The form submits through public GitHub Issues; diagnostics are never uploaded automatically.',
     eyebrow: 'FEEDBACK · BETA 0.1',
     title: 'Send feedback',
-    lead: 'Beta 0.1 is driven by real usage feedback. This static page collects nothing in the background: when you finish the form it opens a prefilled GitHub Issue in a new tab for you to confirm and submit.',
+    lead: '0.1.0 is driven by real usage feedback. This static page collects nothing in the background: when you finish the form it opens a prefilled GitHub Issue in a new tab for you to confirm and submit.',
     intakeTitle: 'How feedback is received',
     intakeBody:
       'All feedback goes to Issues in the public GitHub repository crane-website, where it is triaged as classify → reproduce → prioritize → fix → regression test → release → notify reporter. Filing an Issue requires a GitHub account; make sure it contains no secrets, source code or private data.',
@@ -524,7 +619,7 @@ export const betaPagesEn: BetaPagesContent = {
     title: 'Privacy policy & telemetry disclosure',
     lead: 'Crane is a local-first desktop tool. This page explains what the website and desktop app process, when anything is sent, where it goes, and how you view, disable or delete it.',
     updatedLabel: 'Last updated',
-    updatedValue: '2026-12-27',
+    updatedValue: '2026-12-28',
     consentTitle: 'Website analytics choice',
     consentBody:
       'Website analytics are off by default and no event is sent to any analytics platform before you explicitly allow it. This release uses PostHog Cloud EU as its only website analytics platform. You can change this choice at any time here; declining or withdrawing clears the anonymous id and attribution stored in your browser.',
@@ -611,7 +706,7 @@ export const betaPagesEn: BetaPagesContent = {
           ],
         },
         paragraphs: [
-          'Website analytics in this release uses PostHog Cloud EU only; the Baidu Analytics adapter is retained but not enabled and receives no data. Beta 0.1 has no other third-party analytics SDKs, ad services or data brokers.',
+          'Website analytics in this release uses PostHog Cloud EU only; the Baidu Analytics adapter is retained but not enabled and receives no data. 0.1.0 has no other third-party analytics SDKs, ad services or data brokers.',
         ],
       },
       {
