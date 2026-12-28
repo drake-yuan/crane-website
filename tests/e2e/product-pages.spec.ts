@@ -13,10 +13,12 @@ type ManifestArtifact = {
   platform: string;
   architecture: string;
   version: string;
-  status: 'AVAILABLE' | 'COMING_SOON' | 'BLOCKED';
+  status:
+    'AVAILABLE' | 'BUILD_COMPLETE_PENDING_RELEASE' | 'COMING_SOON' | 'UNSUPPORTED' | 'BLOCKED';
   fileName: string | null;
   fileSize: number | null;
   sha256: string | null;
+  signatureStatus?: string;
   downloadUrl: string | null;
   releaseUrl: string | null;
 };
@@ -42,6 +44,9 @@ const ALLOWED_PROPERTY_KEYS = new Set([
   'app_version',
   'event_id',
   'platform',
+  'architecture',
+  'availability_status',
+  'version',
   'placement',
   'feedback_type',
   'artifact',
@@ -250,7 +255,7 @@ test.describe('Beta 0.1 product pages', () => {
     await expect(enHero.locator('[role="tabpanel"] img[src*="en-light-delivery"]')).toBeVisible();
   });
 
-  test('download page is manifest-driven, exposes SHA-256, and never renders a fake download URL', async ({
+  test('download page is product-facing, manifest-driven and never renders a fake download URL', async ({
     page,
   }) => {
     expect(windowsArtifact).toBeTruthy();
@@ -261,52 +266,85 @@ test.describe('Beta 0.1 product pages', () => {
 
     await page.goto('/download/');
 
-    await expect(page.locator('h1')).toContainText('下载 Crane Beta 0.1');
+    await expect(page.locator('h1')).toContainText('让每一个 Agent，各司其职，协同交付。');
+    await expect(page.locator('[data-availability-text]')).not.toHaveText('正在识别当前设备…');
+    await page.locator('[data-platform-tab="windows"]').click();
     const text = await page.locator('main').innerText();
+    const windowsSigned = artifact.status === 'AVAILABLE' && artifact.signatureStatus === 'signed';
     expect(text).toContain(manifest.version);
-    expect(text).toContain(artifact.fileName as string);
-    expect(text).toContain(artifact.sha256 as string);
-    expect(text).toContain('未签名');
-    expect(text).toContain('受控测试包');
-    expect(text).toContain('不适用（Windows）');
-    expect(text).toContain('已完成真实安装与启动验证');
-    expect(text).toContain('macOS ARM64');
-    if (!macosAvailable) expect(text).toContain('即将开放');
+    expect(text).toContain(
+      windowsAvailable
+        ? (artifact.fileName as string)
+        : artifact.status === 'BLOCKED'
+          ? '当前版本暂不可下载，请稍后回到本页查看最新发布状态。'
+          : 'Windows 版已完成构建，正式下载入口即将开放。',
+    );
+    expect(text).toContain(
+      windowsSigned
+        ? '当前 Windows 安装包已使用发布者代码签名'
+        : '当前 Beta 版本尚未提供 Windows 发布者代码签名',
+    );
+    expect(text).toContain('常见问题');
 
+    // Internal engineering metadata must not appear on the product-facing page.
+    const forbidden = [
+      'downloadUrl = null',
+      'REVIEWER_SECURITY_PARTIAL',
+      '构建 Commit',
+      '公证状态',
+      '历史版本',
+      '系统要求',
+    ];
+    if (!windowsAvailable) {
+      forbidden.push(artifact.sha256 as string, `${artifact.fileSize}`);
+    }
+    for (const entry of forbidden) {
+      expect(text).not.toContain(entry);
+    }
     if (windowsAvailable) {
-      // A real, verified GitHub Release asset: the button is a link to it.
-      const link = page.getByRole('link', { name: '下载 Windows x64 安装包' });
-      await expect(link).toHaveAttribute('href', artifact.downloadUrl as string);
-      await expect(link).toHaveAttribute('data-analytics-event', 'download_click');
-      await expect(link).toHaveAttribute('data-platform', 'windows');
-      await expect(link).toHaveAttribute('data-artifact', artifact.fileName as string);
-      expect(artifact.downloadUrl).toContain('/releases/download/v');
-      expect(artifact.downloadUrl).toContain(`/${artifact.fileName}`);
-      expect(artifact.releaseUrl).toContain('/releases/tag/');
-    } else {
-      // Not AVAILABLE → never render a link or a download event.
+      const verifyText = await page.locator('#verify').textContent();
+      expect(verifyText).toContain(artifact.sha256 as string);
+    }
+
+    if (!windowsAvailable) {
       expect(await page.locator('a[href$=".exe"]').count()).toBe(0);
       await expect(page.getByRole('link', { name: '下载 Windows x64 安装包' })).toHaveCount(0);
       await expect(page.locator('[data-analytics-event="download_click"]')).toHaveCount(0);
     }
 
-    // macOS is never downloadable before a real, verified asset exists.
+    await page.locator('[data-platform-tab="macos"]').click();
+    const macosHeadline = {
+      AVAILABLE: '版本已发布，可直接下载安装。',
+      BUILD_COMPLETE_PENDING_RELEASE: 'macOS 版已完成构建，正式下载入口即将开放。',
+      COMING_SOON: 'macOS ARM64 版本尚未完成构建与真机安装验证',
+      BLOCKED: '当前版本暂不可下载，请稍后回到本页查看最新发布状态。',
+      UNSUPPORTED: '请选择你的操作系统，查看对应的版本与下载状态。',
+    }[macosArtifact?.status ?? 'UNSUPPORTED'];
+    await expect(page.locator('[data-availability-text]')).toContainText(macosHeadline);
     if (!macosAvailable) {
       expect(await page.locator('a[href$=".dmg"]').count()).toBe(0);
-      await expect(page.getByRole('link', { name: 'macOS 版本即将开放' })).toHaveCount(0);
     }
-    await expect(page.locator('[aria-disabled="true"]')).toHaveCount(
-      (windowsAvailable ? 0 : 1) + (macosAvailable ? 0 : 1),
-    );
 
     await expect(page.locator('#install-title')).toBeVisible();
-    await expect(page.locator('#requirements-title')).toBeVisible();
+    await expect(page.locator('#release-notes-title')).toBeVisible();
+    await expect(page.locator('#faq-title')).toBeVisible();
 
     await page.goto('/en/download/');
-    await expect(page.locator('h1')).toContainText('Download Crane Beta 0.1');
+    await expect(page.locator('h1')).toContainText('Put your agents to work as one.');
+    await expect(page.locator('[data-availability-text]')).not.toHaveText('Detecting your device…');
+    await page.locator('[data-platform-tab="windows"]').click();
     const enText = await page.locator('main').innerText();
-    expect(enText).toContain('Coming soon');
-    expect(enText).toContain('Unsigned');
+    expect(enText).toContain(
+      windowsAvailable
+        ? 'This release is published and ready to install.'
+        : artifact.status === 'BLOCKED'
+          ? 'Downloads are temporarily unavailable. Check back here for the latest release status.'
+          : 'Windows build complete · Awaiting public release',
+    );
+    expect(enText).toContain(
+      windowsSigned ? 'publisher code-signing certificate' : 'Windows code-signing certificate',
+    );
+    expect(enText).toContain('Frequently asked questions');
     if (!windowsAvailable) {
       expect(await page.locator('a[href$=".exe"]').count()).toBe(0);
     }
@@ -488,6 +526,15 @@ test.describe('Website analytics consent & funnel', () => {
     expect(heroClick.properties.placement).toBeUndefined();
     await waitForEvent(events, 'download_page_view');
     await waitForEvent(events, 'page_view', (event) => event.properties.page === '/download');
+    const recommended = await waitForEvent(events, 'platform_recommended');
+    assertSafeEvent(recommended);
+    await page.locator('[data-platform-tab="macos"]').click();
+    const platformSelected = await waitForEvent(events, 'platform_selected');
+    assertSafeEvent(platformSelected);
+    expect(platformSelected.properties.platform).toBe('macos');
+    expect(platformSelected.properties.availability_status).toBe(
+      macosArtifact?.status ?? 'COMING_SOON',
+    );
     expect(events.some((event) => event.event === 'download_click')).toBe(false);
     await page.waitForTimeout(300);
     expect(
@@ -544,6 +591,8 @@ test.describe('Website analytics consent & funnel', () => {
       'page_view',
       'hero_download_click',
       'download_page_view',
+      'platform_recommended',
+      'platform_selected',
       'docs_view',
       'github_click',
       'language_switch',
@@ -695,7 +744,7 @@ test.describe('Website analytics consent & funnel', () => {
     await page.locator('[data-analytics-consent="allowed"]').click();
     await page.locator('#top a[data-analytics-event="hero_download_click"]').first().click();
     await expect(page).toHaveURL(/\/download\/$/u);
-    await expect(page.locator('h1')).toContainText('下载 Crane Beta 0.1');
+    await expect(page.locator('h1')).toContainText('让每一个 Agent，各司其职，协同交付。');
   });
 });
 

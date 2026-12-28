@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 2,
+  "product": "Crane",
+  "version": "0.1.0",
+  "tag": "v0.1.0",
+  "channel": "closed-beta",
+  "releaseDate": "2026-12-27",
+  "gitCommit": "214f2f04aa1847b19885972e50851448a02b29f0",
+  "generatedAt": "2026-12-27T03:07:18.133Z",
+  "workflowUrl": null,
+  "releaseRepository": "example-owner/crane-releases",
+  "artifacts": [
+    {
+      "platform": "windows",
+      "architecture": "x64",
+      "version": "0.1.0",
+      "status": "AVAILABLE",
+      "fileName": "Crane-Setup-0.1.0-win-x64.exe",
+      "fileSize": 181750742,
+      "sha256": "0b953ebf6c7fe6423e10e2acc17f0a9b93b0c79395222b1cf1941334a373f11c",
+      "signatureStatus": "unsigned",
+      "notarizationStatus": "not_applicable",
+      "installVerification": "verified",
+      "downloadUrl": "https://github.com/example-owner/crane-releases/releases/download/v0.1.0/Crane-Setup-0.1.0-win-x64.exe",
+      "releaseUrl": "https://github.com/example-owner/crane-releases/releases/tag/v0.1.0",
+      "workflowUrl": null
+    },
+    {
+      "platform": "macos",
+      "architecture": "arm64",
+      "version": "0.1.0",
+      "status": "COMING_SOON",
+      "fileName": null,
+      "fileSize": null,
+      "sha256": null,
+      "signatureStatus": "unknown",
+      "notarizationStatus": "unknown",
+      "installVerification": "unverified",
+      "downloadUrl": null,
+      "releaseUrl": null,
+      "workflowUrl": null
+    }
+  ]
+}
