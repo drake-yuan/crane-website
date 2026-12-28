@@ -6,11 +6,7 @@ export function AgentsSection({ content }: { content: AgentsContent }) {
   return (
     <section id="agents" className="section" aria-labelledby="agents-title">
       <div className="container">
-        <SectionHeader
-          titleLines={content.titleLines}
-          lead={content.lead}
-          id="agents-title"
-        />
+        <SectionHeader titleLines={content.titleLines} lead={content.lead} id="agents-title" />
 
         <div className={styles.layout}>
           <div className={styles.tableWrap}>

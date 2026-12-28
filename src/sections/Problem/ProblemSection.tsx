@@ -6,11 +6,7 @@ export function ProblemSection({ content }: { content: ProblemContent }) {
   return (
     <section className="section" aria-labelledby="problem-title">
       <div className="container">
-        <SectionHeader
-          titleLines={content.titleLines}
-          lead={content.lead}
-          id="problem-title"
-        />
+        <SectionHeader titleLines={content.titleLines} lead={content.lead} id="problem-title" />
         <div className={styles.compare}>
           <div className={styles.column} data-tone="today">
             <h3 className={styles.columnTitle}>

@@ -9,11 +9,7 @@ export function ReviewSection({ content }: { content: TrustContent }) {
   return (
     <section id="trust" className="section" aria-labelledby="review-title">
       <div className="container">
-        <SectionHeader
-          titleLines={content.titleLines}
-          lead={content.lead}
-          id="review-title"
-        />
+        <SectionHeader titleLines={content.titleLines} lead={content.lead} id="review-title" />
 
         <div className={styles.main}>
           <div className={styles.ledger}>

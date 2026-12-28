@@ -196,8 +196,12 @@ test.describe('Consent bar design contract', () => {
     const layout = await page.evaluate(() => {
       const bannerEl = document.querySelector('[data-analytics-consent-banner]');
       const bar = bannerEl?.parentElement ?? null;
-      const allow = document.querySelector('[data-analytics-consent="allowed"]') as HTMLElement | null;
-      const deny = document.querySelector('[data-analytics-consent="denied"]') as HTMLElement | null;
+      const allow = document.querySelector(
+        '[data-analytics-consent="allowed"]',
+      ) as HTMLElement | null;
+      const deny = document.querySelector(
+        '[data-analytics-consent="denied"]',
+      ) as HTMLElement | null;
       const cta = document.querySelector('#top [data-analytics-event="hero_download_click"]');
       const rect = (el: Element | null) => (el ? el.getBoundingClientRect().toJSON() : null);
       return {
@@ -215,7 +219,9 @@ test.describe('Consent bar design contract', () => {
     expect(layout.bar?.bottom).toBeLessThanOrEqual((page.viewportSize()?.height ?? 900) + 1);
     expect(layout.allow?.height).toBeGreaterThanOrEqual(44);
     expect(layout.deny?.height).toBeGreaterThanOrEqual(44);
-    expect(Math.abs((layout.allow?.height ?? 0) - (layout.deny?.height ?? 0))).toBeLessThanOrEqual(1);
+    expect(Math.abs((layout.allow?.height ?? 0) - (layout.deny?.height ?? 0))).toBeLessThanOrEqual(
+      1,
+    );
     // Equal visual weight: ink fill vs paper outline, never bright accept + grey text reject.
     expect(layout.allowBg).toBe('rgb(23, 25, 23)');
     expect(layout.denyBg).toBe('rgb(255, 255, 255)');

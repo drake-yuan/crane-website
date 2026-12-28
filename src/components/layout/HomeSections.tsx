@@ -21,7 +21,11 @@ export function HomeSections({ locale }: { locale: Locale }) {
       <HeroSection hero={content.hero} locale={locale} />
       <ProofStrip label={content.proof.label} items={content.proof.items} />
       <ProblemSection content={content.problem} />
-      <WorkflowSection content={content.workflow} stages={content.hero.visual.stages} locale={locale} />
+      <WorkflowSection
+        content={content.workflow}
+        stages={content.hero.visual.stages}
+        locale={locale}
+      />
       <ReviewSection content={content.trust} />
       <AgentsSection content={content.agents} />
       <FaqSection content={content.faq} />
