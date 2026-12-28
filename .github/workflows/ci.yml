@@ -92,3 +92,34 @@ jobs:
         # artifacts (base path, origin, asset existence) and serves each one in
         # Chromium at its real host layout.
         run: npm run verify:deploy
+
+      - name: Verify AVAILABLE and BLOCKED download states (isolated fixtures)
+        # Compiles isolated fixtures via CRANE_TEST_MANIFEST without modifying
+        # the production manifest, then exercises the real download link gate.
+        run: |
+          set -e
+          AVAIL_PID=""
+          BLOCKED_PID=""
+          cleanup() {
+            [ -n "$AVAIL_PID" ] && kill "$AVAIL_PID" 2>/dev/null || true
+            [ -n "$BLOCKED_PID" ] && kill "$BLOCKED_PID" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          CRANE_TEST_MANIFEST=tests/fixtures/manifest-available.json npm run build
+          PORT=3221 node scripts/serve-out.mjs &
+          AVAIL_PID=$!
+          node -e "const f=async()=>{for(let i=0;i<50;i++){try{if((await fetch('http://127.0.0.1:3221/')).ok)return}catch{}await new Promise(r=>setTimeout(r,200))}process.exit(1)};f();"
+          CRANE_AVAILABLE_FIXTURE=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3221 npx playwright test tests/e2e/download-available.spec.ts
+          kill "$AVAIL_PID"
+          wait "$AVAIL_PID" || true
+          AVAIL_PID=""
+
+          CRANE_TEST_MANIFEST=tests/fixtures/manifest-blocked.json npm run build
+          PORT=3222 node scripts/serve-out.mjs &
+          BLOCKED_PID=$!
+          node -e "const f=async()=>{for(let i=0;i<50;i++){try{if((await fetch('http://127.0.0.1:3222/')).ok)return}catch{}await new Promise(r=>setTimeout(r,200))}process.exit(1)};f();"
+          CRANE_BLOCKED_FIXTURE=1 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3222 npx playwright test tests/e2e/download-blocked.spec.ts
+          kill "$BLOCKED_PID"
+          wait "$BLOCKED_PID" || true
+          BLOCKED_PID=""

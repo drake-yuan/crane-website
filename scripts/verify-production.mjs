@@ -11,7 +11,7 @@
  * add any dependencies.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 
@@ -218,19 +218,68 @@ try {
       .map((anchor) => anchor.getAttribute('href') ?? '')
       .filter((href) => /\.(exe|dmg|zip|msi)(\?|$)/iu.test(href)),
     text: document.body.innerText,
+    verifyText: document.querySelector('#verify')?.textContent ?? '',
   }));
-  for (const required of [
-    'Crane-Setup-0.1.0-win-x64.exe',
-    '0b953ebf6c7fe6423e10e2acc17f0a9b93b0c79395222b1cf1941334a373f11c',
-    '0.1.0',
-  ]) {
+  const productionManifest = JSON.parse(
+    readFileSync(new URL('../src/content/release-manifest.json', import.meta.url), 'utf8'),
+  );
+  const windowsArtifact = productionManifest.artifacts.find(
+    (artifact) => artifact.platform === 'windows',
+  );
+  const windowsAvailable = windowsArtifact?.status === 'AVAILABLE';
+  const expectedWindowsCopy = windowsAvailable
+    ? windowsArtifact.fileName
+    : windowsArtifact?.status === 'BLOCKED'
+      ? '当前版本暂不可下载，请稍后回到本页查看最新发布状态。'
+      : 'Windows 版已完成构建，正式下载入口即将开放。';
+  const windowsSigned = windowsAvailable && windowsArtifact.signatureStatus === 'signed';
+  const requiredCopy = [
+    productionManifest.version,
+    '让每一个 Agent，各司其职，协同交付。',
+    windowsSigned ? '当前 Windows 安装包已使用发布者代码签名' : '尚未提供 Windows 发布者代码签名',
+    expectedWindowsCopy,
+    '常见问题',
+  ];
+  for (const required of requiredCopy) {
     if (!downloadInfo.text.includes(required))
-      errors.push(`download page missing manifest string: ${required}`);
+      errors.push(`download page missing required string: ${required}`);
   }
-  if (downloadInfo.executableAnchors.length > 0)
-    errors.push(
-      `download page exposes unavailable artifact links: ${downloadInfo.executableAnchors.join(', ')}`,
-    );
+  if (windowsAvailable) {
+    // The hash lives inside a collapsed <details>; innerText excludes hidden text.
+    if (!downloadInfo.verifyText.includes(windowsArtifact.sha256))
+      errors.push('AVAILABLE download page missing SHA-256 in the verification section');
+  } else {
+    if (downloadInfo.executableAnchors.length > 0)
+      errors.push(
+        `download page exposes unavailable artifact links: ${downloadInfo.executableAnchors.join(', ')}`,
+      );
+    if (downloadInfo.text.includes(windowsArtifact?.sha256 ?? '___never___'))
+      errors.push('download page exposes a SHA-256 before public release');
+
+    // Unpublished metadata must not leak into the public JS bundle either.
+    const staticDir = resolve('out', '_next', 'static');
+    const bundleFiles = [];
+    const walk = (dir) => {
+      if (!existsSync(dir)) return;
+      for (const name of readdirSync(dir)) {
+        const full = resolve(dir, name);
+        if (statSync(full).isDirectory()) walk(full);
+        else if (full.endsWith('.js')) bundleFiles.push(full);
+      }
+    };
+    walk(staticDir);
+    const bundleText = bundleFiles.map((file) => readFileSync(file, 'utf8')).join('\n');
+    const forbidden = [
+      ...(windowsArtifact?.sha256 ? [windowsArtifact.sha256] : []),
+      ...(windowsArtifact?.fileSize ? [String(windowsArtifact.fileSize)] : []),
+      ...(productionManifest.gitCommit ? [productionManifest.gitCommit] : []),
+      'installVerification',
+    ];
+    for (const secret of forbidden) {
+      if (bundleText.includes(secret))
+        errors.push(`public JS bundle exposes unpublished metadata: ${secret.slice(0, 24)}`);
+    }
+  }
 
   await page.goto(`${baseUrl}/docs/`, { waitUntil: 'networkidle' });
   const langHref = await page

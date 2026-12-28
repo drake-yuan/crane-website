@@ -35,6 +35,11 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Verify release manifest
+        # Static consistency gate for the real download links: an invalid or
+        # half-configured AVAILABLE artifact fails the deploy before publishing.
+        run: npm run verify:manifest
+
       - name: Build
         # The github-pages target sets basePath=/crane-website (src/config/deploy-targets.json).
         run: npm run build:github-pages

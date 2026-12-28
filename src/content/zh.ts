@@ -206,7 +206,8 @@ export const zhCN: SiteContent = {
     titleLines: ['不是又一个聊天窗口。', '这是任务真正发生的地方。'],
     lead: '在一个连续的任务上下文中查看工作台、Agent 环境、执行过程、变更与验证信息。你看到的不只是 Agent 说了什么，而是任务推进到了哪一步。',
     previewBadge: '实机界面',
-    previewNote: '以下为 Crane Desktop Beta 0.1 真实运行界面，同一条任务流：写下目标 → 执行过程 → 交付验证。',
+    previewNote:
+      '以下为 Crane Desktop Beta 0.1 真实运行界面，同一条任务流：写下目标 → 执行过程 → 交付验证。',
     screens: [
       {
         id: 'workbench',
@@ -215,7 +216,10 @@ export const zhCN: SiteContent = {
         title: '一句目标，代替一整套指挥流程',
         body: '用自然语言描述目标，选定本地 Agent 与策略边界，点击「确认并启动」。不需要先决定用哪个 Agent，注意力从「操作工具」回到「交付结果」。',
         source: 'Crane Desktop · Windows',
-        image: { ...productImage('light-workbench'), alt: 'Crane Desktop 工作台：目标输入框、本地候选 Agent 与策略选择。' },
+        image: {
+          ...productImage('light-workbench'),
+          alt: 'Crane Desktop 工作台：目标输入框、本地候选 Agent 与策略选择。',
+        },
       },
       {
         id: 'execution',
@@ -224,7 +228,10 @@ export const zhCN: SiteContent = {
         title: '每一次执行，都留下可读的过程',
         body: '执行详情把目标理解、路由理由、隔离工作区、上下文交接与验证结果串成一条时间线，并保留这次尝试的边界与证据状态。',
         source: 'Crane Desktop · Windows',
-        image: { ...productImage('light-run'), alt: 'Crane Desktop 执行过程：执行流、事件时间线与右侧执行边界。' },
+        image: {
+          ...productImage('light-run'),
+          alt: 'Crane Desktop 执行过程：执行流、事件时间线与右侧执行边界。',
+        },
       },
       {
         id: 'delivery',
@@ -233,7 +240,10 @@ export const zhCN: SiteContent = {
         title: '交付不是一个绿灯，而是四层证据',
         body: '代码变更、工具验证、独立评审与人工接受分别呈现。没有通过的检查就显示未通过，尚未实现的状态就显示尚未实现。',
         source: 'Crane Desktop · Windows',
-        image: { ...productImage('light-delivery'), alt: 'Crane Desktop 交付验证：变更文件、工具验证结果与分层证据。' },
+        image: {
+          ...productImage('light-delivery'),
+          alt: 'Crane Desktop 交付验证：变更文件、工具验证结果与分层证据。',
+        },
       },
     ],
   },
@@ -526,12 +536,12 @@ export const zhCN: SiteContent = {
       {
         question: 'Crane 目前支持哪些平台？',
         answer:
-          '当前提供 Windows x64 桌面版，安装包已完成真实安装与启动验证。macOS 与 Linux 仍在验证中，不会提供未经实测的下载入口。',
+          'Windows x64 桌面安装包已完成构建与真实安装、启动验证。macOS 与 Linux 仍在验证中，不会提供未经实测的下载入口；具体开放状态以官网下载页为准。',
       },
       {
         question: '在哪里可以下载或开始使用？',
         answer:
-          '请查看下载页了解 Windows Beta 0.1 的版本信息、SHA-256 校验值、安装步骤与当前能力边界。文档页已覆盖安装与完整任务工作流。',
+          '请查看下载页了解 Windows Beta 0.1 的版本信息、安装步骤与当前能力边界；公开下载入口与校验值以下载页实时发布状态为准。文档页已覆盖安装与完整任务工作流。',
       },
     ],
   },
@@ -539,15 +549,18 @@ export const zhCN: SiteContent = {
   closing: {
     kicker: '开始使用',
     titleLines: ['从 Windows Beta 0.1 开始。'],
-    body: 'Windows x64 安装包已完成真实安装与启动验证。下载页提供版本校验信息、系统要求与当前能力边界，帮助你快速上手。',
-    primaryCta: { label: '下载 Crane Beta 0.1', href: '/download' },
+    body: 'Windows x64 安装包已完成构建与真实安装、启动验证。下载页提供版本信息、安装步骤与当前能力边界，并随正式发布更新下载入口与校验值。',
+    primaryCta: { label: '查看下载页', href: '/download' },
     secondaryCta: { label: '查看使用文档', href: '/docs' },
-    note: 'v0.1.0 · Windows x64 · SHA-256 已公布 · 本地 Host + SQLite',
+    note: 'v0.1.0 · Windows x64 · 本地 Host + SQLite',
   },
 
   footer: {
     tagline: 'Put your agents to work as one.',
-    categoryLines: ['本地优先的 Coding Agent 任务执行与交付验证层', '面向 AI Native 软件研发工作流'],
+    categoryLines: [
+      '本地优先的 Coding Agent 任务执行与交付验证层',
+      '面向 AI Native 软件研发工作流',
+    ],
     comingSoon: '即将开放',
     columns: [
       {

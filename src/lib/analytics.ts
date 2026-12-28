@@ -5,6 +5,8 @@ export const WEBSITE_EVENTS = [
   'page_view',
   'hero_download_click',
   'download_page_view',
+  'platform_recommended',
+  'platform_selected',
   'download_click',
   'docs_view',
   'github_click',
@@ -21,6 +23,9 @@ type EventProperties = {
   page?: string;
   locale?: string;
   platform?: string;
+  architecture?: string;
+  availability_status?: string;
+  version?: string;
   placement?: string;
   feedback_type?: string;
   artifact?: string;
@@ -284,6 +289,12 @@ function buildProperties(
 
   const platform = safeValue(overrides.platform);
   if (platform) properties.platform = platform;
+  const architecture = safeValue(overrides.architecture);
+  if (architecture) properties.architecture = architecture;
+  const availabilityStatus = safeValue(overrides.availability_status);
+  if (availabilityStatus) properties.availability_status = availabilityStatus;
+  const version = safeValue(overrides.version);
+  if (version) properties.version = version;
   const placement = safeValue(overrides.placement);
   if (placement) properties.placement = placement;
   const feedbackType = safeValue(overrides.feedback_type);

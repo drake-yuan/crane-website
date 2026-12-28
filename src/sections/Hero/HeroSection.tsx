@@ -5,7 +5,7 @@ import type { HeroContent } from '@/content/types';
 import { siteConfig } from '@/config/site';
 import { localePath, type Locale } from '@/i18n/config';
 import { assetPath, assetSrcSet } from '@/lib/asset';
-import { getArtifact, isPubliclyDownloadable } from '@/lib/release';
+import { getArtifact, isArtifactDownloadable } from '@/lib/release';
 import { Button } from '@/components/ui/Button';
 import styles from './HeroSection.module.css';
 
@@ -17,7 +17,7 @@ type Props = {
 export function HeroSection({ hero, locale }: Props) {
   const [activeTab, setActiveTab] = useState(hero.tabs[0]?.id ?? '');
   const macArtifact = getArtifact('macos', 'arm64');
-  const macDownloadable = isPubliclyDownloadable(macArtifact);
+  const macDownloadable = isArtifactDownloadable(macArtifact);
   const current = hero.tabs.find((tab) => tab.id === activeTab) ?? hero.tabs[0];
 
   return (
@@ -42,7 +42,9 @@ export function HeroSection({ hero, locale }: Props) {
 
           <div className={styles.platformRow} role="group" aria-label="Platform">
             <span className={styles.platformActive}>
-              <span className={styles.platformGlyph} aria-hidden="true">✓</span>
+              <span className={styles.platformGlyph} aria-hidden="true">
+                ✓
+              </span>
               {hero.windowsLabel}
             </span>
             {macDownloadable ? (

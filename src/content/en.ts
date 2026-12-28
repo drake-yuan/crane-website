@@ -134,7 +134,11 @@ export const en: SiteContent = {
       { title: 'Beta 0.1', detail: 'Windows x64 desktop', icon: 'task' },
       { title: 'Local host + SQLite', detail: 'Task state stays on your machine', icon: 'handoff' },
       { title: 'Git worktree isolation', detail: 'Main branch untouched', icon: 'trace' },
-      { title: 'Deterministic evidence', detail: 'Diff, tests & review, layer by layer', icon: 'evidence' },
+      {
+        title: 'Deterministic evidence',
+        detail: 'Diff, tests & review, layer by layer',
+        icon: 'evidence',
+      },
     ],
   },
 
@@ -167,34 +171,40 @@ export const en: SiteContent = {
         name: 'End-to-end task execution',
         state: 'Verified on real tasks',
         tone: 'ok',
-        detail: 'Beta 0.1 completed real development tasks on CodeBuddy CLI, including handoff, retry and recovery.',
+        detail:
+          'Beta 0.1 completed real development tasks on CodeBuddy CLI, including handoff, retry and recovery.',
       },
       {
         name: 'Independent review & failover',
         state: 'Verified on real tasks',
         tone: 'ok',
-        detail: 'Builder and Reviewer use different providers; on failure Crane switches or resumes only the interrupted node.',
+        detail:
+          'Builder and Reviewer use different providers; on failure Crane switches or resumes only the interrupted node.',
       },
       {
         name: 'Adding new agents',
         state: 'Verified by contract',
         tone: 'pending',
-        detail: 'An adapter enters the candidate pool only after passing the shared contract suite — no unverified support counts.',
+        detail:
+          'An adapter enters the candidate pool only after passing the shared contract suite — no unverified support counts.',
       },
     ],
     guardsTitle: 'Execution boundaries',
     guards: [
       {
         title: 'Capability and constraints first',
-        detail: 'Meet capability, quality, security, permission and deadline requirements before optimizing resources.',
+        detail:
+          'Meet capability, quality, security, permission and deadline requirements before optimizing resources.',
       },
       {
         title: 'Keep the process visible',
-        detail: 'Execution activity, changes and exceptions return to the task context instead of a one-line summary.',
+        detail:
+          'Execution activity, changes and exceptions return to the task context instead of a one-line summary.',
       },
       {
         title: 'High-risk operations are gated',
-        detail: 'Push, merge, credential access and system installs are governed by policy, never decided by the agent alone.',
+        detail:
+          'Push, merge, credential access and system installs are governed by policy, never decided by the agent alone.',
       },
       {
         title: 'Humans keep the final say',
@@ -218,7 +228,10 @@ export const en: SiteContent = {
         title: 'One sentence of intent instead of a chain of instructions',
         body: 'Describe the goal in natural language, pick a local agent and strategy boundary, then click Confirm and launch. Attention moves from operating tools back to the outcome.',
         source: 'Crane Desktop · Windows',
-        image: { ...productImage('light-workbench'), alt: 'Crane Desktop workbench: goal composer, local agent candidates and strategy selection.' },
+        image: {
+          ...productImage('light-workbench'),
+          alt: 'Crane Desktop workbench: goal composer, local agent candidates and strategy selection.',
+        },
       },
       {
         id: 'execution',
@@ -227,7 +240,10 @@ export const en: SiteContent = {
         title: 'Every run leaves a process you can read',
         body: 'The execution workspace threads intent, routing rationale, the isolated worktree, context handoffs and verification into one timeline, with boundaries kept beside it.',
         source: 'Crane Desktop · Windows',
-        image: { ...productImage('light-run'), alt: 'Crane Desktop execution process: flow, timeline and boundaries.' },
+        image: {
+          ...productImage('light-run'),
+          alt: 'Crane Desktop execution process: flow, timeline and boundaries.',
+        },
       },
       {
         id: 'delivery',
@@ -236,7 +252,10 @@ export const en: SiteContent = {
         title: 'Delivery is four layers of evidence, not one green light',
         body: 'Code changes, tool verification, independent review and human acceptance are shown separately. A check that did not pass shows as not passed.',
         source: 'Crane Desktop · Windows',
-        image: { ...productImage('light-delivery'), alt: 'Crane Desktop delivery verification: changed files and layered evidence.' },
+        image: {
+          ...productImage('light-delivery'),
+          alt: 'Crane Desktop delivery verification: changed files and layered evidence.',
+        },
       },
     ],
   },
@@ -383,7 +402,8 @@ export const en: SiteContent = {
     },
     disclaimer:
       'You set the goal and boundaries. Crane keeps the execution chain traceable, recoverable and inspectable. See the Download page and docs for current platform coverage and release boundaries.',
-    screenshotAlt: 'Crane Desktop execution process: six-stage flow, event timeline and boundaries.',
+    screenshotAlt:
+      'Crane Desktop execution process: six-stage flow, event timeline and boundaries.',
     screenshotCaption: 'Crane Desktop · Windows',
   },
 
@@ -407,7 +427,8 @@ export const en: SiteContent = {
         },
         {
           title: 'High-risk operations are gated',
-          detail: 'Push, merge, credential access and system installs are governed by policy, never decided by the agent alone.',
+          detail:
+            'Push, merge, credential access and system installs are governed by policy, never decided by the agent alone.',
         },
         {
           title: 'Humans keep the final say',
@@ -423,7 +444,8 @@ export const en: SiteContent = {
         {
           key: 'AGENT REPORTED',
           label: 'Agent reported',
-          detail: 'The executor’s own account of the result, recorded as process context rather than a pass condition.',
+          detail:
+            'The executor’s own account of the result, recorded as process context rather than a pass condition.',
           state: 'recorded',
           stateLabel: 'Recorded only',
         },
@@ -444,7 +466,8 @@ export const en: SiteContent = {
         {
           key: 'HUMAN ACCEPTED',
           label: 'Human accepted',
-          detail: 'The decision you make after reviewing the diff and the evidence. The final call stays with you.',
+          detail:
+            'The decision you make after reviewing the diff and the evidence. The final call stays with you.',
           state: 'pending',
           stateLabel: 'Your decision',
         },
@@ -476,7 +499,8 @@ export const en: SiteContent = {
       items: [
         {
           eyebrow: 'DELIVERY EVIDENCE',
-          caption: 'Changed files, tool verification and four evidence layers are shown separately, with clear provenance.',
+          caption:
+            'Changed files, tool verification and four evidence layers are shown separately, with clear provenance.',
           alt: 'Crane Desktop delivery verification: changed files, tool verification and layered evidence states.',
           ...productImage('light-delivery'),
         },
@@ -532,12 +556,12 @@ export const en: SiteContent = {
       {
         question: 'Which platforms does Crane support?',
         answer:
-          'The Windows x64 desktop build is available, with the installer verified through real installation and launch. macOS and Linux are still under validation, so no untested download entry is offered.',
+          'The Windows x64 desktop installer has completed build and real installation and launch verification. macOS and Linux are still under validation, so no untested download entry is offered; check the Download page for current availability.',
       },
       {
         question: 'Where can I download Crane or get started?',
         answer:
-          'The Download page provides Windows Beta 0.1 version details, the SHA-256 checksum, installation steps and current capability boundaries. The documentation covers setup and the complete task workflow.',
+          'The Download page provides Windows Beta 0.1 version details, installation steps and current capability boundaries; the public download entry and checksum follow the live release status on that page. The documentation covers setup and the complete task workflow.',
       },
     ],
   },
@@ -545,10 +569,10 @@ export const en: SiteContent = {
   closing: {
     kicker: 'GET STARTED',
     titleLines: ['Start with Windows Beta 0.1.'],
-    body: 'The Windows x64 installer has passed real installation and launch verification. The Download page provides version checksums, system requirements and current capability boundaries.',
-    primaryCta: { label: 'Download Crane Beta 0.1', href: '/download' },
+    body: 'The Windows x64 installer has completed build and real installation and launch verification. The Download page provides version details, installation steps and current capability boundaries, and updates the download entry and checksum with the public release.',
+    primaryCta: { label: 'Open Download page', href: '/download' },
     secondaryCta: { label: 'Read the docs', href: '/docs' },
-    note: 'v0.1.0 · Windows x64 · SHA-256 published · Local host + SQLite',
+    note: 'v0.1.0 · Windows x64 · Local host + SQLite',
   },
 
   footer: {

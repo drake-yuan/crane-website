@@ -17,57 +17,80 @@ export type DocSection = {
   note?: string;
 };
 
+export type DownloadFaqItem = {
+  question: string;
+  answer: string;
+};
+
+export type DownloadInstallCopy = {
+  title: string;
+  intro: string;
+  steps: string[];
+  unsignedNotice: string;
+  signedNotice: string;
+};
+
 export type DownloadPageContent = {
   metaTitle: string;
   metaDescription: string;
   eyebrow: string;
-  title: string;
+  brandLine: string;
   lead: string;
   versionLabel: string;
-  releaseDateLabel: string;
-  channelLabel: string;
-  channelValue: string;
-  commitLabel: string;
-  windowsName: string;
-  windowsRequirement: string;
-  macosName: string;
-  macosRequirement: string;
-  verifiedBadge: string;
-  pendingBadge: string;
-  comingSoonBadge: string;
-  downloadLabel: string;
-  pendingLabel: string;
-  comingSoonLabel: string;
-  pendingHint: string;
-  comingSoonHint: string;
-  macosPendingHint: string;
-  macosComingSoonHint: string;
-  artifactTitle: string;
-  labelFilename: string;
-  labelSize: string;
-  labelSha: string;
-  labelSignature: string;
-  labelNotarization: string;
-  labelVerification: string;
-  labelPublished: string;
-  publishedNo: string;
-  installTitle: string;
-  installSteps: string[];
-  unsignedNote: string;
-  verifyTitle: string;
-  verifySteps: string[];
-  requirementsTitle: string;
-  requirements: PageTable;
-  notesTitle: string;
-  notes: string[];
-  knownIssuesTitle: string;
-  knownIssues: string[];
-  historyTitle: string;
-  historyNote: string;
-  historyTable: PageTable;
-  macosTitle: string;
-  macosBody: string;
-  macosGates: string[];
+  recommendationLabel: string;
+  chooseLabel: string;
+  currentDevice: string;
+  detectionPending: string;
+  tabs: {
+    windows: string;
+    macos: string;
+    linux: string;
+  };
+  requirements: {
+    windows: string;
+    macos: string;
+    linux: string;
+  };
+  status: {
+    windowsPending: string;
+    windowsPendingSub: string;
+    windowsComingSoon: string;
+    macosPending: string;
+    macosPendingSub: string;
+    macosComingSoon: string;
+    linuxUnsupported: string;
+    mobileDesktopOnly: string;
+    unknownChoose: string;
+    downloadWindows: string;
+    downloadMacos: string;
+    windowsAvailable: string;
+    macosAvailable: string;
+    blocked: string;
+    architectureMismatch: string;
+    releaseNotesLink: string;
+    verifyLink: string;
+  };
+  install: {
+    windows: DownloadInstallCopy;
+    macos: DownloadInstallCopy;
+  };
+  releaseNotes: {
+    title: string;
+    versionTitle: string;
+    items: string[];
+  };
+  verify: {
+    title: string;
+    body: string;
+    shaLabel: string;
+    sizeLabel: string;
+    windowsCommand: string;
+    macosCommand: string;
+  };
+  faq: {
+    title: string;
+    items: DownloadFaqItem[];
+  };
 };
 
 export type FeedbackTypeOption = {

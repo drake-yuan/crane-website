@@ -15,6 +15,7 @@
     "verify:manifest": "node scripts/verify-release-manifest.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test:unit": "node --test tests/unit/*.test.mjs",
     "test:e2e": "playwright test",
     "test:e2e:update": "playwright test --update-snapshots",
     "preview": "node scripts/serve-out.mjs",

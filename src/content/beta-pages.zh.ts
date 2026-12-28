@@ -13,104 +13,132 @@ export const betaPagesZh: BetaPagesContent = {
   },
 
   download: {
-    metaTitle: '下载 Crane 0.1.0 — Beta 0.1',
+    metaTitle: '下载 Crane — Beta 0.1',
     metaDescription:
-      'Crane Beta 0.1 下载页：Windows x64 安装包、SHA-256、签名状态、安装与升级说明、已知问题。',
+      '下载 Crane 桌面版：自动识别 Windows 与 macOS 版本，查看安装指南、安全说明、版本更新与常见问题。',
     eyebrow: '下载 · Beta 0.1',
-    title: '下载 Crane Beta 0.1',
-    lead: 'Crane 是本地优先的 Coding Agent 任务执行与交付验证层。Windows x64 Beta 0.1 安装包已完成真实安装与启动验证；macOS 版本将在构建与真机安装验证通过后开放。',
-    versionLabel: '版本',
-    releaseDateLabel: '发布日期',
-    channelLabel: '渠道',
-    channelValue: 'Closed Beta（首批体验）',
-    commitLabel: '构建 Commit',
-    windowsName: 'Windows x64 安装包',
-    windowsRequirement: 'Windows 10 / 11（x64）',
-    macosName: 'macOS ARM64 安装包',
-    macosRequirement: 'macOS 14+（Apple Silicon）',
-    verifiedBadge: '真实安装与启动已验证',
-    pendingBadge: '构建完成，等待公开发布',
-    comingSoonBadge: '即将开放',
-    downloadLabel: '下载 Windows x64 安装包',
-    pendingLabel: '下载暂未开放',
-    comingSoonLabel: 'macOS 版本即将开放',
-    pendingHint: '安装包已构建并验证，但公开发布批准尚未完成，因此当前不提供下载链接。',
-    comingSoonHint: '还没有达到发布门禁的 Windows 安装包。',
-    macosPendingHint: 'macOS 构建已完成，但仍需真机安装验证与发布审批。',
-    macosComingSoonHint:
-      'macOS ARM64 版本尚未完成构建与真机安装验证，因此 Beta 0.1 暂不提供 macOS 下载入口，也不会展示虚假的下载按钮。',
-    artifactTitle: '安装包校验信息',
-    labelFilename: '文件名',
-    labelSize: '大小',
-    labelSha: 'SHA-256',
-    labelSignature: '签名状态',
-    labelNotarization: '公证状态',
-    labelVerification: '安装验证',
-    labelPublished: '公开发布',
-    publishedNo: '未发布（downloadUrl = null）',
-    installTitle: 'Windows 安装说明',
-    installSteps: [
-      '从本页提供的正式入口下载 Crane-Setup-0.1.0-win-x64.exe；公开发布前按钮会保持禁用。',
-      '下载后核对 SHA-256（PowerShell：Get-FileHash .\\Crane-Setup-0.1.0-win-x64.exe -Algorithm SHA256）。',
-      '当前 Beta 安装包未使用代码签名证书。Windows SmartScreen 可能提示“Windows 已保护你的电脑”；仅在来源可信且 SHA-256 一致时，选择“更多信息 → 仍要运行”。Crane 不会绕过系统安全机制。',
-      '按安装向导完成安装（支持当前用户安装，无需管理员权限）。安装完成后从开始菜单或桌面快捷方式启动 Crane。',
-      '首次启动会进入系统检查与 Agent 配置流程，详见文档 Quick Start。',
-    ],
-    unsignedNote:
-      '签名状态说明：Beta 0.1 为未签名受控测试包，不代表已获得可信发布签名，也未进行 Apple 公证。',
-    verifyTitle: '自行校验安装包',
-    verifySteps: [
-      '在 PowerShell 中运行 Get-FileHash .\\Crane-Setup-0.1.0-win-x64.exe -Algorithm SHA256，结果应与本页 SHA-256 完全一致。',
-      '运行 Get-AuthenticodeSignature .\\Crane-Setup-0.1.0-win-x64.exe 可确认签名状态为 NotSigned。',
-      '如果你所在环境不允许运行未签名安装包，请不要关闭安全软件或绕过组织策略；等待后续已签名版本。',
-    ],
-    requirementsTitle: '系统要求',
+    brandLine: '让每一个 Agent，各司其职，协同交付。',
+    lead: 'Crane 是一个本地优先的 Coding Agent 协作与任务交付平台。统一调度多个 Coding Agent，让代码生成、独立 Review、修复和验证形成完整交付流程。',
+    versionLabel: 'Beta 0.1.0',
+    recommendationLabel: '为你推荐',
+    chooseLabel: '选择平台',
+    currentDevice: '当前设备',
+    detectionPending: '正在识别当前设备…',
+    tabs: {
+      windows: 'Windows',
+      macos: 'macOS',
+      linux: 'Linux',
+    },
     requirements: {
-      headers: ['系统', '架构', '状态', '说明'],
-      rows: [
-        [
-          'Windows 10 / 11',
-          'x64',
-          'Beta 0.1 支持',
-          '已验证真实安装、首次启动、Host/SQLite、覆盖安装与卸载',
+      windows: 'Windows 10 / 11 · x64',
+      macos: 'macOS 14+ · Apple Silicon',
+      linux: '桌面版暂未提供',
+    },
+    status: {
+      windowsPending: 'Windows 版已完成构建，正式下载入口即将开放。',
+      windowsPendingSub: 'Beta 0.1.0 · Windows 10/11 · x64 · 构建完成，等待正式发布',
+      windowsComingSoon:
+        'Windows 桌面版正在准备正式发布，当前暂不提供下载入口。发布完成后本页会自动开放下载。',
+      macosPending: 'macOS 版已完成构建，正式下载入口即将开放。',
+      macosPendingSub: 'Beta 0.1.0 · macOS · Apple Silicon · 构建完成，等待正式发布与公证',
+      macosComingSoon:
+        'macOS ARM64 版本尚未完成构建与真机安装验证，因此 Beta 0.1 暂不提供 macOS 下载入口。完成验证后我们会开放下载。',
+      linuxUnsupported:
+        'Crane 目前不提供 Linux 桌面版。你可以切换到 Windows 或 macOS 查看对应版本状态。',
+      mobileDesktopOnly: 'Crane 是桌面应用，请在电脑上使用浏览器访问并下载。',
+      unknownChoose: '请选择你的操作系统，查看对应的版本与下载状态。',
+      downloadWindows: '下载 Windows x64 安装包',
+      downloadMacos: '下载 macOS 安装包',
+      windowsAvailable: '版本已发布，可直接下载安装。',
+      macosAvailable: '版本已发布，可直接下载安装。',
+      blocked: '当前版本暂不可下载，请稍后回到本页查看最新发布状态。',
+      architectureMismatch:
+        '检测到你的设备为 ARM64，当前 Beta 仅提供 x64 安装包，请确认兼容性后再安装。',
+      releaseNotesLink: '查看版本说明',
+      verifyLink: '验证下载文件',
+    },
+    install: {
+      windows: {
+        title: '安装 Windows 版',
+        intro: '按以下步骤完成安装；具体下载入口以本页当前发布状态为准。',
+        steps: [
+          '从 Crane 官方下载页面获取安装包（如本页已开放下载）。',
+          '运行安装程序。',
+          '按照安装向导完成安装。',
+          '从桌面或开始菜单启动 Crane。',
         ],
-        ['macOS 14+', 'ARM64 (Apple Silicon)', '尚未开放', '构建与真机安装验证通过后才会开放下载'],
-        ['macOS', 'x64 (Intel)', '不在 Beta 0.1 范围', '未构建、未验证'],
-        ['Linux', '任意', '不支持', '未提供桌面端'],
+        unsignedNotice:
+          '当前 Beta 版本尚未提供 Windows 发布者代码签名。首次运行时，Windows 可能显示发布者未知的安全提示。请仅从 Crane 官方网站提供的下载入口获取安装包。',
+        signedNotice:
+          '当前 Windows 安装包已使用发布者代码签名。请仅从 Crane 官方网站提供的下载入口获取安装包，并核对本页公布的校验值。',
+      },
+      macos: {
+        title: '安装 macOS 版',
+        intro: 'macOS 版本通过构建与真机安装验证后开放下载；安装步骤以实际发布为准。',
+        steps: [
+          '从 Crane 官方下载页面获取安装包（如本页已开放下载）。',
+          '打开磁盘映像并将 Crane 拖入应用程序文件夹。',
+          '首次启动时按系统提示完成权限与隐私设置。',
+          '从应用程序文件夹启动 Crane。',
+        ],
+        unsignedNotice:
+          '当前 macOS 版本尚未完成签名与公证说明，或尚未开放下载。请仅从 Crane 官方网站提供的下载入口获取安装包。',
+        signedNotice:
+          '当前 macOS 安装包已完成开发者签名与 Apple 公证。请仅从 Crane 官方网站提供的下载入口获取安装包，并核对本页公布的校验值。',
+      },
+    },
+    releaseNotes: {
+      title: '版本说明',
+      versionTitle: 'Beta 0.1.0',
+      items: [
+        '统一调度本机已有的 Coding Agent，在独立工作区执行任务并保留完整过程。',
+        '区分 Agent 自述、工具验证与人工接受，把「说完成了」和「已验证通过」分开。',
+        'Windows x64 安装包已完成真实安装与启动验证；签名状态与 macOS 发布情况以本页展示为准。',
       ],
-      note: '普通用户无需安装 Node.js、pnpm 或 Git 即可安装并启动 Crane；使用 Agent 时仍需单独安装该 Agent CLI 及其运行时依赖。',
     },
-    notesTitle: '版本说明（0.1.0）',
-    notes: [
-      '首个 Controlled Beta：Windows x64 安装包改用扁平化 Host runtime，修复了安装后 Host 无法解析工作区依赖的问题。',
-      'Host 随安装包内置，Electron 主进程、Renderer、Host 与 SQLite 在真实安装目录中完成启动冒烟验证。',
-      '移除自动以 --no-sandbox 重启的静默降级；仅在 Renderer 启动失败后由用户明确确认才会以兼容模式重启。',
-      '桌面端使用统计默认关闭，需用户在设置中主动开启；网站统计默认不加载，需用户明确同意。',
-    ],
-    knownIssuesTitle: '已知问题与限制',
-    knownIssues: [
-      '安装包未签名：SmartScreen 会给出警告；没有代码签名证书与 Apple Developer 凭据时不会宣称已签名或已公证。',
-      'macOS ARM64 版本尚未通过真机安装验证，当前不提供下载。',
-      'Reviewer 安全隔离等级仍为 REVIEWER_SECURITY_PARTIAL：独立 Reviewer 基于 Git blob 快照与只读工具白名单，但尚未实现 OS 级沙箱、Windows NTFS ACL 或容器级隔离。',
-      'Beta 0.1 的真实端到端任务验证基于 CodeBuddy CLI；其他 Agent Adapter 仅提供发现/配置能力，未纳入本次验收。',
-      '不包含自动更新器；升级需要下载新版本并覆盖安装，用户数据会保留。',
-      'Host 崩溃恢复会保留中断状态并支持恢复，但不会静默重跑未确认的任务。',
-    ],
-    historyTitle: '历史版本',
-    historyNote: '这是 Crane 的第一个 Controlled Beta 版本，暂无更早的公开版本。',
-    historyTable: {
-      headers: ['版本', '发布日期', '平台', '渠道', '状态'],
-      rows: [['0.1.0', '2026-12-27', 'Windows x64', 'Closed Beta', '等待公开发布审批']],
+    verify: {
+      title: '验证下载文件',
+      body: '可在此核对安装包文件大小与 SHA-256，确认文件与官方发布一致。',
+      shaLabel: 'SHA-256',
+      sizeLabel: '文件大小',
+      windowsCommand: 'Get-FileHash .\\<安装包文件名> -Algorithm SHA256',
+      macosCommand: 'shasum -a 256 <安装包文件名>',
     },
-    macosTitle: 'macOS 支持状态',
-    macosBody:
-      '计划支持 macOS ARM64（Apple Silicon）。下载入口只会在以下门禁全部通过后开放；没有通过之前，页面只显示“即将开放”。',
-    macosGates: [
-      'GitHub Actions 在 macOS ARM64 Runner 上完成构建与安装冒烟。',
-      '在真实 macOS 设备上完成 DMG 挂载、拖入 Applications、首次启动、Host 与 SQLite 验证。',
-      '明确签名与 Gatekeeper 策略：未签名 Beta 包需说明限制，已签名/公证需 Apple Developer 凭据。',
-      '发布审批完成，Release Manifest 提供真实可下载的 macOS Artifact URL。',
-    ],
+    faq: {
+      title: '常见问题',
+      items: [
+        {
+          question: 'Crane 是什么？',
+          answer:
+            'Crane 是一个本地优先的 Coding Agent 协作与任务交付平台，统一调度本机已有的 Coding Agent，把代码生成、独立 Review、修复和验证组织成一份可检查的交付。',
+        },
+        {
+          question: '当前支持哪些操作系统？',
+          answer:
+            'Beta 0.1 面向 Windows 10/11（x64）；macOS ARM64 与 Linux 桌面版的开放状态以本页实时说明为准。',
+        },
+        {
+          question: '为什么 macOS 版本还不能下载？',
+          answer:
+            'macOS ARM64 版本需通过构建与真机安装验证后才会开放下载入口；当前状态请查看本页平台切换区域。',
+        },
+        {
+          question: 'Windows 下载后出现安全提示怎么办？',
+          answer:
+            '若当前 Beta 安装包尚未提供 Windows 发布者代码签名，系统可能提示发布者未知。请仅从 Crane 官方下载入口获取安装包，并在页面已公布校验值时核对；如果所在环境不允许运行未签名程序，请勿绕过安全软件或组织策略，等待后续已签名版本。',
+        },
+        {
+          question: '如何验证下载文件？',
+          answer:
+            '当本页公布安装包的 SHA-256 与文件大小时，下载完成后可在 PowerShell 中使用 Get-FileHash 命令核对；校验值不一致时请勿运行安装包。',
+        },
+        {
+          question: '后续版本从哪里获取？',
+          answer:
+            '后续版本会继续在本页发布。你可以查看版本说明了解更新内容，或通过文档与反馈入口联系我们。',
+        },
+      ],
+    },
   },
 
   docs: {
@@ -122,7 +150,7 @@ export const betaPagesZh: BetaPagesContent = {
     lead: '十分钟内完成安装、连接你已在用的 Coding Agent，并跑通第一个可检查的交付任务。以下适用于 Beta 0.1（Windows x64）。',
     tocLabel: '本页目录',
     versionNote:
-      '适用版本：Beta 0.1 · Windows x64 已验证；macOS ARM64 待真机验证。未验证能力会明确标注。',
+      '适用版本：Beta 0.1 · Windows x64 已完成构建与真机安装验证；macOS 与其他平台的开放状态以官网下载页为准。',
     sections: [
       {
         id: 'introduction',
@@ -144,9 +172,9 @@ export const betaPagesZh: BetaPagesContent = {
         title: '安装 Crane（Windows x64）',
         paragraphs: ['开始前确认：你使用 Windows 10/11 x64，并已从 Beta 发布渠道获取安装包。'],
         steps: [
-          '打开下载页，核对版本号 0.1.0、文件名 Crane-Setup-0.1.0-win-x64.exe 与页面公布的 SHA-256；如页面尚未开放公开下载入口，请勿使用来源不明的安装包。',
-          '在 PowerShell 中运行 Get-FileHash .\\Crane-Setup-0.1.0-win-x64.exe -Algorithm SHA256，确认结果与下载页一致。',
-          '双击安装包按向导完成安装。Beta 0.1 安装包未签名，SmartScreen 提示「发布者未知」时，仅在来源与哈希都核对一致后选择「更多信息 → 仍要运行」。',
+          '打开下载页，核对版本号 0.1.0 与页面公布的文件名；如页面已公布 SHA-256，也请一并核对。如页面尚未开放公开下载入口，请勿使用来源不明的安装包。',
+          '公开下载开放且页面公布校验值后，可在 PowerShell 中运行 Get-FileHash .\\<安装包文件名> -Algorithm SHA256，确认结果与下载页一致。',
+          '双击安装包按向导完成安装。若 Beta 0.1 安装包未签名，SmartScreen 可能提示「发布者未知」；请先核对下载来源与页面公布的校验值（如有）。如果你的环境不允许运行未签名程序，请勿关闭安全软件或绕过组织策略，等待后续已签名版本。',
           '启动 Crane，内置本地 Host 自动上线；无需单独安装 Node.js、pnpm 或 Git 来启动应用。',
           '在左侧进入「Agent 环境」，点击「重新检查环境」确认本机 Agent 状态。',
         ],
@@ -308,8 +336,8 @@ export const betaPagesZh: BetaPagesContent = {
           rows: [
             [
               'SmartScreen 阻止安装',
-              '安装包未签名（Beta 0.1 预期状态）',
-              '先核对 SHA-256；仅在可信来源且哈希一致时选择“更多信息 → 仍要运行”，不要关闭安全软件。',
+              '安装包未签名（未签名版本可能出现）',
+              '先核对下载来源与页面公布的 SHA-256（如已公布）；如所在环境不允许运行未签名程序，请勿关闭安全软件或绕过组织策略，等待后续已签名版本。',
             ],
             [
               'Host 显示 offline',
@@ -358,7 +386,7 @@ export const betaPagesZh: BetaPagesContent = {
         ],
         bullets: [
           '桌面端事件：app_first_launch、onboarding_completed、task_created、run_started、strategy_selected、agent_execution_finished、review_completed、verification_completed、delivery_created、delivery_human_accepted、run_finished。',
-          '网站事件：page_view、hero_download_click、download_page_view、download_click、docs_view、github_click、feedback_start、feedback_submit、language_switch。',
+          '网站事件：page_view、hero_download_click、download_page_view、platform_recommended、platform_selected、download_click、docs_view、github_click、feedback_start、feedback_submit、language_switch；平台事件仅记录操作系统、可靠时的架构、版本与发布状态，不采集完整 User-Agent 或设备指纹。',
           '可随时关闭桌面遥测，或撤回网站统计同意；关闭后不再发送事件。',
         ],
         links: [{ label: '查看完整隐私政策与遥测披露', href: '/privacy' }],
@@ -370,8 +398,8 @@ export const betaPagesZh: BetaPagesContent = {
           'Crane 是新的 Coding Agent 吗？不是。它位于你已有的 Coding Agent 之上，负责组织任务、执行过程、独立审查、验证证据与交付闸门。',
           '需要先装 Node.js 吗？不需要。Host 运行时已打包进安装包；但你的 Agent CLI 可能需要它自己的运行时。',
           '能用 Claude Code、Codex 或其他 Agent 吗？Beta 0.1 仅对 CodeBuddy CLI 完成端到端验收；Codex CLI 为 Experimental，其余 Adapter 未经 Beta 验收。',
-          '为什么 Windows 提示发布者未知？Beta 0.1 安装包未使用代码签名证书；请先核对下载页 SHA-256，再决定是否运行。',
-          '支持 macOS 吗？macOS ARM64 尚在验证，必须通过构建与真机安装验证后才会在下载页开放。',
+          '为什么 Windows 可能提示发布者未知？未签名的 Beta 安装包没有发布者代码签名证书；请先核对下载来源与下载页公布的 SHA-256（如已公布），再决定是否运行。',
+          '支持 macOS 吗？macOS ARM64 需通过构建与真机安装验证后才会在下载页开放；当前状态请查看下载页。',
           '会自动合并到 main 或自动更新吗？不会。接受交付不会自动合并；Beta 0.1 不含自动更新器，升级通过覆盖安装并保留用户数据。',
         ],
         links: [{ label: '把遇到的问题告诉我们', href: '/feedback' }],
@@ -502,8 +530,8 @@ export const betaPagesZh: BetaPagesContent = {
           rows: [
             [
               '网站',
-              'page_view、hero_download_click、download_page_view、download_click、docs_view、github_click、feedback_start、feedback_submit、language_switch',
-              'page、locale、platform、app_version、campaign、referrer、placement、feedback_type、artifact',
+              'page_view、hero_download_click、download_page_view、platform_recommended、platform_selected、download_click、docs_view、github_click、feedback_start、feedback_submit、language_switch',
+              'page、locale、platform、architecture、availability_status、version、app_version、campaign、referrer、placement、feedback_type、artifact、event_id',
             ],
             [
               '桌面端',
