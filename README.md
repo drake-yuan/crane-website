@@ -49,17 +49,17 @@ recoverable and verifiable before widening autonomous decision-making.
 </p>
 
 Screenshots are captured from the built site in this repository. Product screens shown inside the
-page are clearly labelled: four screens are high-fidelity design previews (sample data), and two
-are real host captures of a demo task executed with a mock executor.
+page are real Electron captures of the Crane desktop app, with separate Chinese and English image
+sets so `/en` never shows Chinese UI.
 
 ## Features
 
 - **Bilingual by URL** — Simplified Chinese at `/`, English at `/en/`; language is part of the URL,
   so refresh, bookmarks and sharing keep the chosen language.
-- **Static-first rendering** — every page is prerendered at build time; only the header is a
-  client component.
+- **Static-first rendering** — every page is prerendered at build time; client components are
+  limited to the header, hero tabs, consent bar, feedback form and Download platform selector.
 - **Design tokens** — colors, type, spacing, radius, motion and layout live in CSS variables; no
-  UI framework and no web font requests.
+  UI framework and self-hosted Geist fonts.
 - **Accessible by default** — semantic landmarks, a single `H1`, skip link, visible focus states,
   keyboard-operable FAQ and mobile navigation, WCAG AA contrast, `prefers-reduced-motion` support.
 - **Responsive** — verified at 320 / 375 / 390 / 768 / 1024 / 1280 / 1440 / 1920 px with zero
@@ -67,8 +67,8 @@ are real host captures of a demo task executed with a mock executor.
 - **SEO and machine-readable** — per-language metadata, canonical URLs, `hreflang`, Open Graph,
   Twitter cards, `sitemap.xml`, `robots.txt` (AI crawlers explicitly allowed) and `llms.txt`.
 - **Consent-gated analytics** — off by default; no third-party script loads and no event is sent
-  until the visitor allows anonymous analytics, and only when the build configures a provider
-  (PostHog EU or Baidu Analytics; see [docs/ANALYTICS.md](docs/ANALYTICS.md)).
+  until the visitor allows anonymous analytics, and only when the build configures PostHog EU
+  (Baidu Analytics is hard-off; see [docs/ANALYTICS.md](docs/ANALYTICS.md)).
 
 ## Tech Stack
 
@@ -79,7 +79,7 @@ are real host captures of a demo task executed with a mock executor.
 | Language             | TypeScript (strict, `noUncheckedIndexedAccess`)                |
 | Styling              | CSS Modules + CSS custom properties                            |
 | Linting / formatting | ESLint 9 (`next/core-web-vitals`, `next/typescript`), Prettier |
-| Tests                | Playwright (desktop + mobile projects)                         |
+| Tests                | Node built-in unit tests + Playwright (desktop + mobile)       |
 
 Production dependencies are only `next`, `react` and `react-dom`.
 
@@ -111,9 +111,10 @@ npm run format:check # prettier --check .
 
 ### Content and i18n
 
-All visible copy lives in `src/content/zh.ts` and `src/content/en.ts`, typed by
-`src/content/types.ts`. Headlines are arrays of semantic lines — never HTML strings with `<br>`.
-Routes are produced by `src/app/[locale]` plus a small middleware rewrite: `/` serves the Chinese
+All visible copy lives in `src/content/zh.ts`, `src/content/en.ts`, `src/content/beta-pages.zh.ts`
+and `src/content/beta-pages.en.ts`, typed by `src/content/types.ts` and
+`src/content/beta-pages.types.ts`. Headlines are arrays of semantic lines — never HTML strings
+with `<br>`. Routes are produced by `src/app/(zh)` and `src/app/(en)/en`: `/` serves the Chinese
 page, `/en` serves English, and `/zh` permanently redirects to `/`.
 
 ### Project structure
@@ -124,9 +125,9 @@ src/
 ├── app/(en)/en/         # English root layout (html lang=en) + homepage at /en/
 ├── app/                 # sitemap.ts · robots.ts · llms.txt · 404
 ├── components/          # layout, navigation, common UI
-├── sections/            # Hero · ProductShowcase · CoreAdvantages · HowItWorks
-│                        # TrustAndControl · FAQ · ClosingCta · ProofStrip
-├── content/             # zh.ts · en.ts · types.ts
+├── sections/            # Hero · AgentEnv · Problem · Workflow · Review · Agents · FAQ · Closing
+├── components/pages/    # DownloadPage + Download.module.css (OS detection & status gating)
+├── content/             # zh.ts · en.ts · beta-pages.{zh,en}.ts · types.ts · release-manifest.json
 ├── config/site.ts       # site config; unconfirmed links stay null
 ├── i18n/config.ts       # locales, URL prefixes, hreflang mapping
 └── styles/              # tokens.css · global.css
@@ -185,21 +186,34 @@ script, no `_hmt` queue and no request to `hm.baidu.com` ever happens.
 `src/content/release-manifest.json` (schema v2) is the single source of truth for `/download`. The site
 only hosts HTML/JS — installers are hosted as **GitHub Release assets**, never copied into `public/`.
 
-- Per artifact: `platform`, `architecture`, `version`, `status` (`AVAILABLE` | `COMING_SOON` |
-  `BLOCKED`), `fileName`, `fileSize`, `sha256`, `signatureStatus`, `notarizationStatus`,
-  `installVerification`, `downloadUrl`, `releaseUrl`, `workflowUrl`.
+- Top level: `releaseRepository` (`"owner/repo"` of the real distribution Release repo, `null` until
+  confirmed). AVAILABLE artifacts require it to be pinned, and both URLs must belong to it.
+- Per artifact: `platform`, `architecture`, `version`, `status` (`AVAILABLE` |
+  `BUILD_COMPLETE_PENDING_RELEASE` | `COMING_SOON` | `UNSUPPORTED` | `BLOCKED`), `fileName`,
+  `fileSize`, `sha256`, `signatureStatus`, `notarizationStatus`, `installVerification`,
+  `downloadUrl`, `releaseUrl`, `workflowUrl` (the last three plus `gitCommit`, `generatedAt` and
+  `channel` are internal build metadata).
 - A download button (and the `download_click` event) is rendered only when `status === "AVAILABLE"`
-  **and** `downloadUrl` is a GitHub Release asset URL for this tag ending in `fileName`, with a
-  positive `fileSize`, a 64-hex `sha256` and a matching `releaseUrl`. Configuring a URL alone never
-  makes an artifact downloadable; a file name never implies a status.
-- While `v0.1.0` is not published as a GitHub Release, Windows is `BLOCKED` (no link, details still
-  shown) and macOS is `COMING_SOON` (no button, no invented version/size/SHA-256).
-- `npm run verify:manifest` validates these rules before a build (run in CI).
+  **and** `downloadUrl` is a GitHub Release asset URL for the pinned `releaseRepository` and tag
+  ending in `fileName`, with a positive `fileSize`, a 64-hex `sha256`, a matching `releaseUrl`,
+  known `signatureStatus`/`notarizationStatus`, and `notarized` for macOS. Configuring a URL alone
+  never makes an artifact downloadable; a file name never implies a status.
+- `next.config.ts` compiles a public projection of the manifest: non-`AVAILABLE` artifacts and all
+  internal build metadata are stripped before the client bundle is emitted, so unpublished hashes,
+  exact byte counts and build commits never leak into `out/_next/static/*.js`.
+- While `v0.1.0` is not published as a GitHub Release, Windows is `BUILD_COMPLETE_PENDING_RELEASE`
+  (no link, no SHA-256 disclosure) and macOS is `COMING_SOON` (no button, no invented version/size/SHA-256).
+- `npm run verify:manifest` validates these rules in CI (`ci.yml` and `pages.yml`) and in the
+  Netlify build command (`netlify.toml`). `npm run verify:deploy` separately scans the JS bundle
+  for leaked unpublished metadata. `CRANE_TEST_MANIFEST`
+  is restricted to `tests/fixtures/*.json` and the `local` build target; production builds reject it.
+  Isolated fixtures cover `AVAILABLE` and `BLOCKED` without modifying the production manifest.
 
 ## Deployment
 
 **Netlify is the single official website deployment**: <https://crane-ai-agent.netlify.app/> at the
-domain root. `netlify.toml` runs `npm run build:netlify` and publishes `out/`; settings in that file
+domain root. `netlify.toml` runs `npm run verify:manifest && npm run build:netlify` and publishes
+`out/`; settings in that file
 take precedence over the Netlify UI, so a stale UI build command or variable cannot reintroduce the
 `/crane-website/` prefix. Production analytics variables (`NEXT_PUBLIC_CRANE_POSTHOG_*`) are inlined
 at **build** time — change them in Netlify and redeploy. Owner checklist:
@@ -252,10 +266,10 @@ In Git Bash on Windows, prefix the commands that pass a `/crane-website` environ
 (`npm run build:netlify`), or add your own entry to `src/config/deploy-targets.json`. Nothing else
 in the code changes.
 
-Known limitation of the static host: GitHub Pages cannot set custom response headers, so the
-Content-Security-Policy and related headers used on a Node/Workers deployment are not sent here. The
-site ships no remote fonts and no third-party scripts unless a visitor allows anonymous analytics
-(see `docs/ANALYTICS.md`), and all content is prerendered, which keeps the practical exposure small.
+Known limitation: this static export configures no custom response headers (such as
+Content-Security-Policy or HSTS) on either GitHub Pages or Netlify. The site ships self-hosted fonts
+and no third-party scripts unless a visitor allows anonymous analytics (see `docs/ANALYTICS.md`),
+and all content is prerendered, which keeps the practical exposure small.
 
 ## Security
 
@@ -285,8 +299,8 @@ Third-party licenses for dependencies are listed in [THIRD-PARTY-NOTICES.md](THI
 ## Links
 
 - Repository: <https://github.com/drake-yuan/crane-website>
-- Product site, documentation, downloads and community links are not published yet. They will be
-  added here and on the website once confirmed.
+- Product site: <https://crane-ai-agent.netlify.app/>; documentation, feedback and download status
+  are linked from the site (`/docs`, `/feedback`, `/download`).
 
 ---
 
@@ -319,8 +333,8 @@ npm run test:e2e     # Playwright 端到端回归
 
 ### 说明
 
-- 文案集中在 `src/content/zh.ts` 与 `src/content/en.ts`，标题使用语义行数组，不使用 `<br>` 字符串。
+- 文案集中在 `src/content/zh.ts`、`src/content/en.ts` 与 `src/content/beta-pages.{zh,en}.ts`，下载版本与链接数据源为 `src/content/release-manifest.json`；标题使用语义行数组，不使用 `<br>` 字符串。
 - 官网正式部署为 Netlify（`https://crane-ai-agent.netlify.app/`）；GitHub Pages 仅作为遗留部署目标保留，不再是正式官网入口。
-- 网站统计只启用 PostHog Cloud EU 一个平台，默认关闭：仅在访客明确允许且构建环境配置并启用了 PostHog 时才发送白名单事件；百度统计适配器保留在代码中但当前版本不启用（不加载 `hm.js`、不创建 `_hmt`、不发送数据，详见 `docs/ANALYTICS.md`）。安全响应头配置在 `next.config.ts`。
+- 网站统计只启用 PostHog Cloud EU 一个平台，默认关闭：仅在访客明确允许且构建环境配置并启用了 PostHog 时才发送白名单事件；百度统计适配器保留在代码中但当前版本不启用（不加载 `hm.js`、不创建 `_hmt`、不发送数据，详见 `docs/ANALYTICS.md`）。
 - 本项目仅公开官网实现，不包含 Crane 桌面端产品源码、内部设计资产与研发文档。
 - 本仓库公开供查阅与参考，不授予使用、复制、修改、再分发或衍生创作的许可；版权策略为 All Rights Reserved。

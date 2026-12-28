@@ -74,13 +74,15 @@ fails (see §7).
 
 Allowlisted event names:
 
-`page_view`, `hero_download_click`, `download_page_view`, `download_click`, `docs_view`, `github_click`,
-`feedback_start`, `feedback_submit`, `language_switch`
+`page_view`, `hero_download_click`, `download_page_view`, `platform_recommended`,
+`platform_selected`, `download_click`, `docs_view`, `github_click`, `feedback_start`,
+`feedback_submit`, `language_switch`
 
 Allowlisted property keys:
 
 `page` (locale-neutral route such as `/`, `/download`, `/docs`), `locale` (`zh` | `en`), `platform`,
-`app_version`, `campaign`, `referrer`, `placement`, `feedback_type`, `artifact`, `event_id`
+`architecture`, `availability_status`, `version`, `app_version`, `campaign`, `referrer`,
+`placement`, `feedback_type`, `artifact`, `event_id`
 (+ PostHog envelope fields `distinct_id`, `$lib`, `$process_person_profile`).
 
 Notes:
@@ -88,6 +90,10 @@ Notes:
 - `page_view` fires once per route when consent is allowed; `/download` additionally fires
   `download_page_view`; `/docs` additionally fires `docs_view`.
 - `hero_download_click` fires on the homepage download CTA (it links to `/download`, not a binary).
+- `platform_recommended` fires once after client hydration with the detected `platform`, `architecture`
+  (only when reliably detected), `availability_status` and `version`. `platform_selected` fires when
+  the visitor picks a platform tab. Neither uploads the full User-Agent, screen size or a device
+  fingerprint; detection is client-side only.
 - `download_click` only exists on a real `<a href="https://github.com/...">` rendered from a Release
   Manifest artifact whose `status` is `AVAILABLE`. It carries `platform` (e.g. `windows`),
   `artifact` (the installer file name), `app_version` (release version) and `page` (source page).
@@ -108,7 +114,13 @@ Notes:
 `src/content/release-manifest.json` (schema v2) is the single source of truth. `download_click` is
 only rendered on an `<a>` when `isPubliclyDownloadable()` passes: `status === "AVAILABLE"` **and** a
 GitHub Release asset URL for this tag that ends with `fileName`, a positive `fileSize`, a 64-hex
-`sha256` and a matching `releaseUrl`. `npm run verify:manifest` enforces these rules in CI.
+`sha256`, a pinned `releaseRepository`, a matching `releaseUrl` in the same repository, a valid
+platform installer extension, a known `signatureStatus` (`signed` or `unsigned`), and a known
+`notarizationStatus` (`notarized` or `not_applicable`; macOS requires `notarized`). Static
+validation (`scripts/lib/release-manifest-rules.mjs`) and the runtime gate
+(`src/lib/release-gate.ts`) share the same enum sets. `npm run verify:manifest` enforces these
+rules in `ci.yml`, `pages.yml` and `netlify.toml`; `npm run verify:deploy` separately checks the
+built bundle for leaked unpublished metadata.
 
 ## 6. Verification
 
@@ -137,9 +149,9 @@ NEXT_PUBLIC_CRANE_POSTHOG_KEY=phc_localwebtestkey \
 The suite asserts:
 
 1. Before consent: zero requests to either provider, banner visible, no anonymous id, no `hm.js`.
-2. After allow: `page_view`, `hero_download_click`, `download_page_view`, `docs_view`, `github_click`,
-   `language_switch`, `feedback_start`, `feedback_submit` are delivered with allowlisted properties
-   only and `$process_person_profile: false`.
+2. After allow: `page_view`, `hero_download_click`, `download_page_view`, `platform_recommended`,
+   `platform_selected`, `docs_view`, `github_click`, `language_switch`, `feedback_start`,
+   `feedback_submit` are delivered with allowlisted properties only and `$process_person_profile: false`.
 3. No duplicates: one `page_view` per route on initial load, SPA navigation, browser reload and
    back/forward.
 4. With decline: zero requests, no anonymous id; withdrawal clears the id and stops further events.
