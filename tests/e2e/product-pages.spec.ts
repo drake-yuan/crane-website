@@ -56,6 +56,9 @@ const ALLOWED_PROPERTY_KEYS = new Set([
   'campaign',
   'referrer',
   'distinct_id',
+  '$session_id',
+  '$pathname',
+  '$host',
   '$lib',
   '$process_person_profile',
 ]);
@@ -534,6 +537,9 @@ test.describe('Website analytics consent & funnel', () => {
     expect(
       await page.evaluate(() => localStorage.getItem('crane_analytics_anon_id_v1')),
     ).toBeNull();
+    expect(
+      await page.evaluate(() => sessionStorage.getItem('crane_analytics_session_id_v1')),
+    ).toBeNull();
 
     await page.locator('[data-analytics-consent="allowed"]').click();
     await expect(page.locator('[data-analytics-consent-banner]')).toHaveCount(0);
@@ -544,8 +550,24 @@ test.describe('Website analytics consent & funnel', () => {
     );
     assertSafeEvent(firstView);
     expect(firstView.properties.locale).toBe('zh');
+    const firstStandardView = await waitForEvent(
+      events,
+      '$pageview',
+      (event) => event.properties.page === '/',
+    );
+    assertSafeEvent(firstStandardView);
+    expect(firstStandardView.properties.locale).toBe('zh');
+    expect(firstStandardView.properties.$pathname).toBe('/');
+    expect(typeof firstStandardView.properties.$host).toBe('string');
+    const sessionId = firstStandardView.properties.$session_id;
+    expect(typeof sessionId).toBe('string');
+    expect(sessionId, 'PostHog $session_id must be a UUIDv7 for session aggregation').toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u,
+    );
+    expect(firstView.properties.$session_id).toBe(sessionId);
     await page.waitForTimeout(300);
     expect(events.filter((event) => event.event === 'page_view')).toHaveLength(1);
+    expect(events.filter((event) => event.event === '$pageview')).toHaveLength(1);
 
     await page.locator('#top a[data-analytics-event="hero_download_click"]').first().click();
     await expect(page).toHaveURL(/\/download\/$/u);
@@ -554,6 +576,13 @@ test.describe('Website analytics consent & funnel', () => {
     expect(heroClick.properties.placement).toBeUndefined();
     await waitForEvent(events, 'download_page_view');
     await waitForEvent(events, 'page_view', (event) => event.properties.page === '/download');
+    const downloadStandardView = await waitForEvent(
+      events,
+      '$pageview',
+      (event) => event.properties.page === '/download',
+    );
+    expect(downloadStandardView.properties.$pathname).toBe('/download');
+    expect(downloadStandardView.properties.$session_id).toBe(sessionId);
     const recommended = await waitForEvent(events, 'platform_recommended');
     assertSafeEvent(recommended);
     await page.locator('[data-platform-tab="macos"]').click();
@@ -575,6 +604,13 @@ test.describe('Website analytics consent & funnel', () => {
     await expect(page).toHaveURL(/\/docs\/$/u);
     await waitForEvent(events, 'docs_view');
     await waitForEvent(events, 'page_view', (event) => event.properties.page === '/docs');
+    const docsStandardView = await waitForEvent(
+      events,
+      '$pageview',
+      (event) => event.properties.page === '/docs' && event.properties.locale === 'zh',
+    );
+    expect(docsStandardView.properties.$pathname).toBe('/docs');
+    expect(docsStandardView.properties.$session_id).toBe(sessionId);
 
     await page.evaluate(() => {
       const link = document.querySelector(
@@ -597,6 +633,13 @@ test.describe('Website analytics consent & funnel', () => {
       'page_view',
       (event) => event.properties.page === '/docs' && event.properties.locale === 'en',
     );
+    const enDocsStandardView = await waitForEvent(
+      events,
+      '$pageview',
+      (event) => event.properties.page === '/docs' && event.properties.locale === 'en',
+    );
+    expect(enDocsStandardView.properties.$pathname).toBe('/en/docs');
+    expect(enDocsStandardView.properties.$session_id).toBe(sessionId);
 
     await page.goto('/feedback/');
     await page.locator('#feedback-title').fill('Analytics funnel test');
@@ -614,9 +657,13 @@ test.describe('Website analytics consent & funnel', () => {
     expect(serialized).not.toContain('ANALYTICS-PRIVATE-MARKER');
     expect(serialized).not.toContain('Analytics funnel test');
 
-    for (const event of events) assertSafeEvent(event);
+    for (const event of events) {
+      assertSafeEvent(event);
+      expect(event.properties.$session_id).toBe(sessionId);
+    }
     for (const expected of [
       'page_view',
+      '$pageview',
       'hero_download_click',
       'download_page_view',
       'platform_recommended',
@@ -638,6 +685,9 @@ test.describe('Website analytics consent & funnel', () => {
     await expect(page.locator('[data-analytics-controls]')).toContainText('已拒绝统计');
     expect(
       await page.evaluate(() => localStorage.getItem('crane_analytics_anon_id_v1')),
+    ).toBeNull();
+    expect(
+      await page.evaluate(() => sessionStorage.getItem('crane_analytics_session_id_v1')),
     ).toBeNull();
     const countAfterDeny = events.length;
     await page.goto('/');
@@ -667,6 +717,9 @@ test.describe('Website analytics consent & funnel', () => {
     expect(
       await page.evaluate(() => localStorage.getItem('crane_analytics_anon_id_v1')),
     ).toBeNull();
+    expect(
+      await page.evaluate(() => sessionStorage.getItem('crane_analytics_session_id_v1')),
+    ).toBeNull();
     expect(await page.locator('#crane-baidu-analytics').count()).toBe(0);
     expect(await readBaiduQueue(page)).toBeNull();
   });
@@ -686,7 +739,7 @@ test.describe('Website analytics consent & funnel', () => {
     expect(await readBaiduQueue(page)).toBeNull();
   });
 
-  test('a browser reload reports exactly one page_view, not one per hydration pass', async ({
+  test('a browser reload reports exactly one page_view per document, not one per hydration pass', async ({
     page,
     context,
     isMobile,
@@ -697,17 +750,25 @@ test.describe('Website analytics consent & funnel', () => {
     await page.goto('/');
     await page.locator('[data-analytics-consent="allowed"]').click();
     await waitForEvent(events, 'page_view', (event) => event.properties.page === '/');
+    await waitForEvent(events, '$pageview', (event) => event.properties.page === '/');
     await page.waitForTimeout(300);
     expect(events.filter((event) => event.event === 'page_view')).toHaveLength(1);
+    expect(events.filter((event) => event.event === '$pageview')).toHaveLength(1);
 
     await page.reload();
     await expect
       .poll(() => events.filter((event) => event.event === 'page_view').length, { timeout: 5000 })
       .toBe(2);
+    await expect
+      .poll(() => events.filter((event) => event.event === '$pageview').length, { timeout: 5000 })
+      .toBe(2);
     await page.waitForTimeout(400);
     expect(
       events.filter((event) => event.event === 'page_view' && event.properties.page === '/'),
     ).toHaveLength(2);
+    const standardViews = events.filter((event) => event.event === '$pageview');
+    expect(standardViews).toHaveLength(2);
+    expect(standardViews[0].properties.$session_id).toBe(standardViews[1].properties.$session_id);
   });
 
   test('back and forward each report one page_view per route change', async ({
@@ -735,6 +796,14 @@ test.describe('Website analytics consent & funnel', () => {
         { timeout: 5000 },
       )
       .toBe(2);
+    await expect
+      .poll(
+        () =>
+          events.filter((event) => event.event === '$pageview' && event.properties.page === '/')
+            .length,
+        { timeout: 5000 },
+      )
+      .toBe(2);
     await page.waitForTimeout(300);
     expect(
       events.filter((event) => event.event === 'page_view' && event.properties.page === '/'),
@@ -747,6 +816,15 @@ test.describe('Website analytics consent & funnel', () => {
         () =>
           events.filter(
             (event) => event.event === 'page_view' && event.properties.page === '/download',
+          ).length,
+        { timeout: 5000 },
+      )
+      .toBe(2);
+    await expect
+      .poll(
+        () =>
+          events.filter(
+            (event) => event.event === '$pageview' && event.properties.page === '/download',
           ).length,
         { timeout: 5000 },
       )

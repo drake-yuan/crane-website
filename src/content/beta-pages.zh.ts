@@ -486,7 +486,7 @@ export const betaPagesZh: BetaPagesContent = {
         ],
         bullets: [
           '桌面端事件：app_first_launch、onboarding_completed、task_created、run_started、strategy_selected、agent_execution_finished、review_completed、verification_completed、delivery_created、delivery_human_accepted、run_finished。',
-          '网站事件：page_view、hero_download_click、download_page_view、platform_recommended、platform_selected、download_click、docs_view、github_click、feedback_start、feedback_submit、language_switch；平台事件仅记录操作系统、可靠时的架构、版本与发布状态，不采集完整 User-Agent 或设备指纹。',
+          '网站事件：page_view、$pageview、hero_download_click、download_page_view、platform_recommended、platform_selected、download_click、docs_view、github_click、feedback_start、feedback_submit、language_switch；平台事件仅记录操作系统、可靠时的架构、版本与发布状态，不采集完整 User-Agent 或设备指纹。',
           '可随时关闭桌面遥测，或撤回网站统计同意；关闭后不再发送事件。',
         ],
         links: [{ label: '查看完整隐私政策与遥测披露', href: '/privacy' }],
@@ -593,10 +593,10 @@ export const betaPagesZh: BetaPagesContent = {
     title: '隐私政策与遥测披露',
     lead: 'Crane 是本地优先的桌面工具。本页说明网站和桌面端分别会处理哪些数据、何时发送、发送到哪里，以及你如何查看、关闭和删除这些数据。',
     updatedLabel: '更新日期',
-    updatedValue: '2026-12-28',
+    updatedValue: '2026-12-30',
     consentTitle: '网站统计选择',
     consentBody:
-      '网站统计默认关闭，在你明确同意前不会向任何统计平台发送事件。当前版本只使用 PostHog Cloud EU 一个统计平台。你可以随时在这里更改选择；拒绝或撤回后，浏览器中的匿名标识与归因数据会被清除。',
+      '网站统计默认关闭，在你明确同意前不会向任何统计平台发送事件。当前版本只使用 PostHog Cloud EU 一个统计平台。你可以随时在这里更改选择；拒绝或撤回后，浏览器中的匿名标识、会话标识与归因数据会被清除。',
     consentStateLabel: '当前状态',
     consentStateAllowed: '已允许匿名统计',
     consentStateDenied: '已拒绝统计',
@@ -630,8 +630,8 @@ export const betaPagesZh: BetaPagesContent = {
           rows: [
             [
               '网站',
-              'page_view、hero_download_click、download_page_view、platform_recommended、platform_selected、download_click、docs_view、github_click、feedback_start、feedback_submit、language_switch',
-              'page、locale、platform、architecture、availability_status、version、app_version、campaign、referrer、placement、feedback_type、artifact、event_id',
+              'page_view、$pageview、hero_download_click、download_page_view、platform_recommended、platform_selected、download_click、docs_view、github_click、feedback_start、feedback_submit、language_switch',
+              'page、locale、platform、architecture、availability_status、version、app_version、campaign、referrer、placement、feedback_type、artifact、event_id、$session_id、$pathname、$host',
             ],
             [
               '桌面端',
@@ -683,7 +683,7 @@ export const betaPagesZh: BetaPagesContent = {
         title: '5. Data Retention Policy',
         bullets: [
           '本地数据：任务、日志、SQLite 与 worktree 元数据保留在你的数据目录中，直到你删除它们；卸载 Crane 默认保留用户数据目录，便于覆盖升级或恢复。',
-          '网站匿名标识与归因数据：仅保存在你的浏览器 localStorage 中，归因 90 天过期；撤回同意时立即清除。',
+          '网站匿名标识与归因数据：匿名标识与归因数据仅保存在你的浏览器 localStorage 中，归因 90 天过期；匿名会话标识仅保存在 sessionStorage 中，标签页关闭即失效；撤回同意时立即清除。',
           '分析服务端事件：按 PostHog 项目配置的留存周期保存；未配置项目时不存在任何服务端数据。',
           'GitHub Issues：按仓库公开可见规则长期保留，除非你或维护者删除。',
         ],
@@ -693,7 +693,7 @@ export const betaPagesZh: BetaPagesContent = {
         title: '6. Your Controls: View, Disable, Delete',
         bullets: [
           '关闭桌面遥测：打开 Crane → Settings → 使用情况统计（Usage Analytics），关闭开关；关闭后不再产生或发送事件。',
-          '撤回网站统计：使用本页顶部的“拒绝 / 撤回”按钮，清除匿名 ID 与归因信息。',
+          '撤回网站统计：使用本页顶部的“拒绝 / 撤回”按钮，清除匿名 ID、会话标识与归因信息。',
           '查看本地数据：在 Crane 数据目录查看任务历史、日志与 SQLite 数据库。',
           '删除本地数据：完全退出 Crane 后备份并删除 Crane 数据目录；这会移除任务历史、设置与本地遥测队列，且不可恢复。',
           '卸载行为：Windows 卸载程序默认保留用户数据目录；如需彻底删除，请在卸载后手动删除该目录。',

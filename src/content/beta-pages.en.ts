@@ -505,7 +505,7 @@ export const betaPagesEn: BetaPagesContent = {
         ],
         bullets: [
           'Desktop events: app_first_launch, onboarding_completed, task_created, run_started, strategy_selected, agent_execution_finished, review_completed, verification_completed, delivery_created, delivery_human_accepted, run_finished.',
-          'Website events: page_view, hero_download_click, download_page_view, platform_recommended, platform_selected, download_click, docs_view, github_click, feedback_start, feedback_submit, language_switch. Platform events record only OS, architecture when reliably detected, version and availability status — never the full User-Agent or a device fingerprint.',
+          'Website events: page_view, $pageview, hero_download_click, download_page_view, platform_recommended, platform_selected, download_click, docs_view, github_click, feedback_start, feedback_submit, language_switch. Platform events record only OS, architecture when reliably detected, version and availability status — never the full User-Agent or a device fingerprint.',
           'You can disable desktop telemetry or withdraw website consent at any time; no further events are sent afterwards.',
         ],
         links: [
@@ -624,10 +624,10 @@ export const betaPagesEn: BetaPagesContent = {
     title: 'Privacy policy & telemetry disclosure',
     lead: 'Crane is a local-first desktop tool. This page explains what the website and desktop app process, when anything is sent, where it goes, and how you view, disable or delete it.',
     updatedLabel: 'Last updated',
-    updatedValue: '2026-12-28',
+    updatedValue: '2026-12-30',
     consentTitle: 'Website analytics choice',
     consentBody:
-      'Website analytics are off by default and no event is sent to any analytics platform before you explicitly allow it. This release uses PostHog Cloud EU as its only website analytics platform. You can change this choice at any time here; declining or withdrawing clears the anonymous id and attribution stored in your browser.',
+      'Website analytics are off by default and no event is sent to any analytics platform before you explicitly allow it. This release uses PostHog Cloud EU as its only website analytics platform. You can change this choice at any time here; declining or withdrawing clears the anonymous id, session id and attribution stored in your browser.',
     consentStateLabel: 'Current state',
     consentStateAllowed: 'Analytics allowed',
     consentStateDenied: 'Analytics declined',
@@ -661,8 +661,8 @@ export const betaPagesEn: BetaPagesContent = {
           rows: [
             [
               'Website',
-              'page_view, hero_download_click, download_page_view, platform_recommended, platform_selected, download_click, docs_view, github_click, feedback_start, feedback_submit, language_switch',
-              'page, locale, platform, architecture, availability_status, version, app_version, campaign, referrer, placement, feedback_type, artifact, event_id',
+              'page_view, $pageview, hero_download_click, download_page_view, platform_recommended, platform_selected, download_click, docs_view, github_click, feedback_start, feedback_submit, language_switch',
+              'page, locale, platform, architecture, availability_status, version, app_version, campaign, referrer, placement, feedback_type, artifact, event_id, $session_id, $pathname, $host',
             ],
             [
               'Desktop',
@@ -719,7 +719,7 @@ export const betaPagesEn: BetaPagesContent = {
         title: '5. Data Retention Policy',
         bullets: [
           'Local data: tasks, logs, SQLite and worktree metadata stay in your data directory until you delete them; uninstalling Crane keeps the user data directory by default for upgrades and recovery.',
-          'Website anonymous id and attribution: stored only in your browser localStorage; attribution expires after 90 days and is cleared immediately when consent is withdrawn.',
+          'Website anonymous id and attribution: anonymous id and attribution are stored only in your browser localStorage, attribution expires after 90 days; the anonymous session id is stored only in sessionStorage and ends when the tab closes; all are cleared immediately when consent is withdrawn.',
           'Server-side analytics events: retained according to your PostHog project settings; if no project is configured there is no server-side data.',
           'GitHub Issues: publicly visible on the repository unless deleted by you or a maintainer.',
         ],
@@ -729,7 +729,7 @@ export const betaPagesEn: BetaPagesContent = {
         title: '6. Your Controls: View, Disable, Delete',
         bullets: [
           'Disable desktop telemetry: open Crane → Settings → Usage Analytics and turn the toggle off; no further events are produced or sent.',
-          'Withdraw website consent: use “Decline / withdraw” at the top of this page to clear the anonymous id and attribution.',
+          'Withdraw website consent: use “Decline / withdraw” at the top of this page to clear the anonymous id, session id and attribution.',
           'View local data: inspect task history, logs and the SQLite database in the Crane data directory.',
           'Delete local data: fully quit Crane, back up if needed, then delete the Crane data directory. This removes task history, settings and the local telemetry queue and cannot be undone.',
           'Uninstall behavior: the Windows uninstaller keeps the user data directory by default; delete it manually after uninstalling if you want it gone.',

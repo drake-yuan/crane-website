@@ -1,8 +1,9 @@
 # Website Analytics — Beta 0.1
 
-Status: **CONFIGURED_NOT_LIVE_VERIFIED**. The adapter, consent gate, allowlisted events, verification
-scripts and E2E coverage are implemented and pass locally. **No real production key has been set on a
-deployed build and no real event has been verified in PostHog yet.**
+Status: **LIVE_VERIFIED (2026-12-30)**. The Netlify production build is configured with the PostHog
+EU project variables and website events have been confirmed in PostHog project 420703. The adapter
+also sends standard PostHog `$pageview` events with `$session_id` (covered by the E2E suite) so
+PostHog's default pageview/session metrics can include website traffic.
 
 Architecture decision for this release:
 
@@ -54,10 +55,14 @@ fails (see §7).
   `unset` (default) → `allowed` (accepted) → `denied` (rejected/withdrawn). The internal values
   `allowed` / `denied` are also the `data-analytics-consent` button hooks; they are the accepted /
   rejected states described in the product spec.
-- “拒绝 / Decline” and “拒绝 / 撤回” on `/privacy` clear `crane_analytics_anon_id_v1` and
-  `crane_analytics_attribution_v1` immediately, and no further event is sent until the visitor allows
+- “拒绝 / Decline” and “拒绝 / 撤回” on `/privacy` clear `crane_analytics_anon_id_v1`,
+  `crane_analytics_attribution_v1` and the sessionStorage session id
+  `crane_analytics_session_id_v1` immediately, and no further event is sent until the visitor allows
   again.
 - Anonymous id: random UUID in `crane_analytics_anon_id_v1`, created only after opt-in.
+- Session id: UUIDv7 in `crane_analytics_session_id_v1` stored in `sessionStorage` (per tab, cleared
+  when the tab closes or consent is withdrawn, rotated after 24 hours), attached to every PostHog
+  event as `$session_id` so PostHog can group pageviews and events into a session.
 - Attribution: `utm_source` + `utm_campaign` + external referrer **hostname** only, stored in
   `crane_analytics_attribution_v1` with a 90-day expiry.
 - Event properties come from an allowlist. Free-form text, full URLs, query strings, form contents,
@@ -74,7 +79,7 @@ fails (see §7).
 
 Allowlisted event names:
 
-`page_view`, `hero_download_click`, `download_page_view`, `platform_recommended`,
+`page_view`, `$pageview`, `hero_download_click`, `download_page_view`, `platform_recommended`,
 `platform_selected`, `download_click`, `docs_view`, `github_click`, `feedback_start`,
 `feedback_submit`, `language_switch`
 
@@ -83,12 +88,17 @@ Allowlisted property keys:
 `page` (locale-neutral route such as `/`, `/download`, `/docs`), `locale` (`zh` | `en`), `platform`,
 `architecture`, `availability_status`, `version`, `app_version`, `campaign`, `referrer`,
 `placement`, `feedback_type`, `artifact`, `event_id`
-(+ PostHog envelope fields `distinct_id`, `$lib`, `$process_person_profile`).
+(+ PostHog envelope fields `distinct_id`, `$session_id`, `$pathname`, `$host`, `$lib`,
+`$process_person_profile`).
 
 Notes:
 
-- `page_view` fires once per route when consent is allowed; `/download` additionally fires
-  `download_page_view`; `/docs` additionally fires `docs_view`.
+- `page_view` fires once per route when consent is allowed; the same route also emits one standard
+  `$pageview` with `$pathname` and `$host` (no full URL or query string) so PostHog's default
+  pageview/session metrics work. `/download` additionally fires `download_page_view`; `/docs`
+  additionally fires `docs_view`.
+- Every PostHog event carries `$session_id` (UUIDv7 kept in sessionStorage for the tab, rotated
+  after 24 hours), so sessions and session duration can be computed across routes and events.
 - `hero_download_click` fires on the homepage download CTA (it links to `/download`, not a binary).
 - `platform_recommended` fires once after client hydration with the detected `platform`, `architecture`
   (only when reliably detected), `availability_status` and `version`. `platform_selected` fires when
@@ -107,8 +117,11 @@ Notes:
 - `AnalyticsProvider` watches `usePathname()` and fires `trackPageView` once per route change. A ref
   guard keyed by `pathname|consent` keeps React Strict Mode’s double effects (dev) from reporting
   twice, and a browser reload starts a new document that reports its route once.
-- Back/forward are pathname changes too and each report once.
+- Each route emits `page_view` plus `$pageview` (and `/download` / `/docs` emit their extra route
+  event); the browser reload, back/forward and SPA navigation flows are covered for both events.
 - Each allowlisted event is one `POST {host}/capture/` request — no SDK, no autocapture, no replay.
+  `trackPageView` produces one request for `page_view` and one for `$pageview` per route (plus the
+  route-specific extra event).
 
 ## 5. Download page gating (no fake download events)
 
@@ -151,11 +164,12 @@ NEXT_PUBLIC_CRANE_POSTHOG_KEY=phc_localwebtestkey \
 The suite asserts:
 
 1. Before consent: zero requests to either provider, banner visible, no anonymous id, no `hm.js`.
-2. After allow: `page_view`, `hero_download_click`, `download_page_view`, `platform_recommended`,
-   `platform_selected`, `docs_view`, `github_click`, `language_switch`, `feedback_start`,
-   `feedback_submit` are delivered with allowlisted properties only and `$process_person_profile: false`.
-3. No duplicates: one `page_view` per route on initial load, SPA navigation, browser reload and
-   back/forward.
+2. After allow: `page_view`, `$pageview`, `hero_download_click`, `download_page_view`,
+   `platform_recommended`, `platform_selected`, `docs_view`, `github_click`, `language_switch`,
+   `feedback_start`, `feedback_submit` are delivered with allowlisted properties only,
+   `$session_id` on every event, and `$process_person_profile: false`.
+3. No duplicates: one `page_view` and one `$pageview` per route on initial load, SPA navigation,
+   browser reload and back/forward; the same `$session_id` survives reload in the same tab.
 4. With decline: zero requests, no anonymous id; withdrawal clears the id and stops further events.
 5. Analytics delivery abort does not block navigation.
 6. Form description/contact/diagnostics/title never appear in analytics payloads.
@@ -181,9 +195,10 @@ reload — zero `hm.baidu.com` requests, no `_hmt` queue (recorded in the produc
    request happens before allowing and that `/capture/` requests go to `https://eu.i.posthog.com`.
 3. Browse `/`, `/download`, `/docs`, switch language, trigger the hero CTA, submit a test feedback.
 4. In PostHog → Activity / Web Analytics: confirm each event once with the expected `page`, `locale`,
-   `event_id`, timestamp and referrer/UTM (if any), and confirm events are anonymous (no person
-   profile).
-5. Check that reload and back/forward add exactly one `page_view` each.
+   `event_id`, `$session_id`, timestamp and referrer/UTM (if any), and confirm events are anonymous
+   (no person profile). Verify `$pageview` appears alongside `page_view` with `$pathname`/`$host`.
+5. Check that reload and back/forward add exactly one `page_view` and one `$pageview` each, and the
+   same `$session_id` continues across reloads in the same tab.
 6. Withdraw consent on `/privacy` and confirm no further traffic.
 7. Confirm no request to `hm.baidu.com` and no `window._hmt` anywhere.
 

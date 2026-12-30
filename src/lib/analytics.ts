@@ -33,6 +33,7 @@ type EventProperties = {
 
 const CONSENT_KEY = 'crane_analytics_consent_v1';
 const ANON_ID_KEY = 'crane_analytics_anon_id_v1';
+const SESSION_ID_KEY = 'crane_analytics_session_id_v1';
 const ATTRIBUTION_KEY = 'crane_analytics_attribution_v1';
 const CONSENT_EVENT = 'crane:consent-changed';
 const ATTRIBUTION_TTL_MS = 90 * 24 * 60 * 60 * 1000;
@@ -105,6 +106,25 @@ function writeStorage(key: string, value: string | null): void {
   }
 }
 
+function readSessionStorage(key: string): string | null {
+  if (!hasWindow() || typeof window.sessionStorage === 'undefined') return null;
+  try {
+    return window.sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeSessionStorage(key: string, value: string | null): void {
+  if (!hasWindow() || typeof window.sessionStorage === 'undefined') return;
+  try {
+    if (value === null) window.sessionStorage.removeItem(key);
+    else window.sessionStorage.setItem(key, value);
+  } catch {
+    // Session storage can be unavailable in locked-down browsers; tracking degrades to off.
+  }
+}
+
 export function readConsent(): ConsentState {
   const value = readStorage(CONSENT_KEY);
   if (value === 'allowed' || value === 'denied') return value;
@@ -170,14 +190,67 @@ function captureAttribution(): { campaign?: string; referrer?: string } {
   return attribution;
 }
 
+function randomUuid(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/gu, (char) => {
+    const rand = Math.floor(Math.random() * 16);
+    const value = char === 'x' ? rand : (rand & 0x3) | 0x8;
+    return value.toString(16);
+  });
+}
+
+const UUID_V7_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
+const SESSION_ID_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * PostHog session aggregation requires a valid UUIDv7 `$session_id` whose
+ * embedded timestamp is not after the first event in the session and is less
+ * than 24 hours before the last event. Generate it in the browser (no SDK).
+ */
+function randomUuidV7(now = Date.now()): string {
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  const timestamp = BigInt(now);
+  for (let i = 0; i < 6; i += 1) {
+    bytes[i] = Number((timestamp >> BigInt(8 * (5 - i))) & 0xffn);
+  }
+  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x70; // version 7
+  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80; // RFC 4122 variant
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+function uuidV7Timestamp(id: string): number {
+  return Number.parseInt(id.replace(/-/gu, '').slice(0, 12), 16);
+}
+
 function ensureAnonymousId(): string {
   const existing = readStorage(ANON_ID_KEY);
   if (existing && /^[a-f0-9-]{20,40}$/u.test(existing)) return existing;
-  const generated =
-    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `anon-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  const generated = randomUuid();
   writeStorage(ANON_ID_KEY, generated);
+  return generated;
+}
+
+function ensureSessionId(): string {
+  const existing = readSessionStorage(SESSION_ID_KEY);
+  if (
+    existing &&
+    UUID_V7_PATTERN.test(existing) &&
+    Date.now() - uuidV7Timestamp(existing) < SESSION_ID_MAX_AGE_MS
+  ) {
+    return existing;
+  }
+  const generated = randomUuidV7();
+  writeSessionStorage(SESSION_ID_KEY, generated);
   return generated;
 }
 
@@ -222,6 +295,7 @@ export function setConsent(value: 'allowed' | 'denied'): void {
   if (value === 'denied') {
     writeStorage(ANON_ID_KEY, null);
     writeStorage(ATTRIBUTION_KEY, null);
+    writeSessionStorage(SESSION_ID_KEY, null);
   } else {
     ensureAnonymousId();
     captureAttribution();
@@ -305,13 +379,12 @@ function buildProperties(
 }
 
 function createEventId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return `evt-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  return randomUuid();
 }
 
-function sendPostHog(event: WebsiteEventName, properties: BaseEventProperties): void {
+type PostHogEventName = WebsiteEventName | '$pageview';
+
+function sendPostHog(event: PostHogEventName, properties: BaseEventProperties): void {
   if (!analyticsProviderStatus().posthog) return;
   const payload = {
     api_key: POSTHOG_KEY,
@@ -319,6 +392,7 @@ function sendPostHog(event: WebsiteEventName, properties: BaseEventProperties): 
     properties: {
       ...properties,
       distinct_id: ensureAnonymousId(),
+      $session_id: ensureSessionId(),
       $lib: 'crane-website',
       // Anonymous event: PostHog's capture API treats events as identified by
       // default, which would create a person profile — keep the website on the
@@ -369,9 +443,25 @@ export function trackEvent(
   }
 }
 
+function trackPostHogPageView(context: ReturnType<typeof routeContext>, basePath: string): void {
+  if (!hasWindow() || readConsent() !== 'allowed') return;
+  if (!analyticsProviderStatus().posthog) return;
+  const properties = buildProperties(
+    'page_view',
+    { page: context.page, locale: context.locale },
+    basePath,
+  );
+  sendPostHog('$pageview', {
+    ...properties,
+    $pathname: context.localizedPath,
+    $host: window.location.hostname,
+  });
+}
+
 export function trackPageView(pathname: string, basePath: string): void {
   const context = routeContext(pathname, basePath);
   trackEvent('page_view', { page: context.page, locale: context.locale }, basePath);
+  trackPostHogPageView(context, basePath);
   if (context.page === '/download') {
     trackEvent('download_page_view', { page: context.page, locale: context.locale }, basePath);
   }
